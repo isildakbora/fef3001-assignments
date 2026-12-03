@@ -25,6 +25,11 @@ a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 sub{font-size:.55em;line-height:0;vertical-align:-.12em}
 footer{margin-top:40px;font-size:16px;color:var(--graphite)}
 h2{font:700 28px/1.1 'Archivo','Arial Narrow',sans-serif;font-stretch:87.5%;margin:2em 0 .6em}
+.btn{display:inline-block;margin:0 0 1.2em;padding:10px 18px;border:2px solid var(--red);background:var(--red);color:#fff;font:700 18px/1.2 'Archivo','Arial Narrow',sans-serif;font-stretch:87.5%;text-decoration:none}
+.btn:hover{background:var(--ink);border-color:var(--ink)}
+.btn[aria-disabled=true]{background:none;color:var(--graphite);border-color:var(--grid);cursor:default}
+.steps{list-style:decimal;border:0;padding-left:1.3em;margin:0 0 1.6em;color:var(--graphite)}
+.steps li{padding:2px 0;border:0}
 </style>
 </head>
 <body>
@@ -35,6 +40,23 @@ h2{font:700 28px/1.1 'Archivo','Arial Narrow',sans-serif;font-stretch:87.5%;marg
 <main>
   <h1>FEF3001 assignments</h1>
   <p>Introduction to Artificial Intelligence, Yıldız Technical University, fall 2026.</p>
+  <h2 id="notebooks">Weekly notebooks</h2>
+  <p>Each week has a Colab notebook. Run it, fill every “Your turn” cell, and submit it with the form.</p>
+  <ol>
+    <li><a href="https://colab.research.google.com/github/isildakbora/fef3001-assignments/blob/main/week06/FEF3001_W6_ML_Basics.ipynb">Week 6: Machine learning basics</a>
+      <span>Regression, training / validation / test, overfitting and underfitting.</span></li>
+    <li><a href="https://colab.research.google.com/github/isildakbora/fef3001-assignments/blob/main/week07/FEF3001_W7_Classification.ipynb">Week 7: Classification, gradient descent and clustering</a>
+      <span>kNN, confusion matrix, logistic regression as one neuron, k-means.</span></li>
+  </ol>
+  <h2 id="submit">Submitting a notebook</h2>
+  <ol class="steps">
+    <li>Open the notebook link, then File → Save a copy in Drive. Work in your copy and run all cells.</li>
+    <li>Share → General access: Anyone with the link, Viewer. Copy the link.</li>
+    <li>File → Download → Download .ipynb.</li>
+    <li>Press the button, choose the week, paste the link and upload the .ipynb file. To change a submission, submit
+      again for the same week: the latest one counts.</li>
+  </ol>
+  <a class="btn" id="submitbtn" href="#submit" aria-disabled="true">Submission form opens soon</a>
   <ol>
     <li><a href="midterm-practice/">Midterm practice exam</a>
       <span>50 multiple-choice questions on weeks 1–5, with explanations after you submit. The midterm is on Thursday 19 November 2026, 15:00–16:00.</span></li>
@@ -53,5 +75,10 @@ h2{font:700 28px/1.1 'Archivo','Arial Narrow',sans-serif;font-stretch:87.5%;marg
       <span>PDF, 61 slides, 10 MB.</span></li>
   </ol>
 </main>
+<script>
+// Set FORM to the Google Form link; the button then opens the form.
+const FORM = '';
+if (FORM) { const b = document.getElementById('submitbtn'); b.href = FORM; b.removeAttribute('aria-disabled'); b.textContent = 'Submit a notebook'; }
+</script>
 </body>
 </html>
