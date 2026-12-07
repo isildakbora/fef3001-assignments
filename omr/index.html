@@ -9,10 +9,13 @@
 :root { --bg:#f6f6f4; --fg:#1d1d1b; --muted:#6b6b66; --line:#d4d4ce; --accent:#1f4e79; --ok:#2a7a2a; --bad:#b3261e; --warn:#b8650a; --card:#fff; }
 @media (prefers-color-scheme: dark) { :root { --bg:#161615; --fg:#ececea; --muted:#9a9a94; --line:#3a3a37; --accent:#8db4dc; --ok:#7cc47c; --bad:#f08b84; --warn:#f0a85a; --card:#20201e; } }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-header { display:flex; align-items:center; gap:8px; padding:8px 16px; border-bottom:1px solid var(--line); }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+       padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+       display:flex; flex-direction:column; height:100vh; height:100dvh; }
+header { flex:none; display:flex; align-items:center; gap:8px; padding:8px 16px; border-bottom:1px solid var(--line); }
 header h1 { font-size:17px; margin:0; flex:1; }
-main { padding:12px 16px; max-width:720px; margin:0 auto; }
+main { flex:1; min-height:0; overflow-y:auto; }
+#vSettings, #vConfirm { max-width:720px; margin:0 auto; padding:12px 16px; }
 button, select, input { font:inherit; color:inherit; }
 button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:10px 14px; min-height:44px; cursor:pointer; }
 button.primary { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
@@ -21,10 +24,25 @@ label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
 .row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
 .row > * { flex:1 1 auto; }
 .hidden { display:none !important; }
-#camwrap { position:relative; width:100%; background:#000; border-radius:8px; overflow:hidden; aspect-ratio:4/3; }
-#video, #guide { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+/* scan view: preview edge to edge; portrait = preview above the controls, landscape = preview full height, controls beside */
+#vScan { display:flex; flex-direction:column; min-height:100%; }
+#camwrap { position:relative; flex:1 1 0; min-height:max(240px, 45vh); background:#000; overflow:hidden; }
+#side { flex:none; padding:0 16px 12px; }
+#vScan:has(#done:not(.hidden)) #camwrap { min-height:max(200px, 30vh); }   /* portrait: room for the coloured result */
+#video, #guide { position:absolute; inset:0; width:100%; height:100%; }
+#video { object-fit:cover; }
+#doneImg { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
+#legend { margin:4px 0 8px; }
+.sw { display:inline-block; width:0.9em; height:0.9em; vertical-align:-0.1em; margin:0 3px 0 10px; border-radius:2px; }
+@media (orientation: landscape) {
+  header { padding:2px 12px; }
+  #vScan { flex-direction:row; height:100%; min-height:0; }
+  #camwrap { min-height:0; }
+  #side { width:clamp(240px, 34%, 400px); overflow-y:auto; padding:0 12px 8px; }
+  .tip { display:none; }
+}
 #status { margin:8px 0; min-height:1.4em; color:var(--muted); }
-#result { padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); margin:8px 0; }
+#result { white-space:pre-line; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); margin:8px 0; }
 #result.ok { border-color:var(--ok); } #result.bad { border-color:var(--bad); }
 #checked { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; touch-action:manipulation; background:#fff; }
 .mono { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:0.5px; word-break:break-all; }
@@ -49,15 +67,20 @@ label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
 
   <section id="vScan">
     <div id="camwrap"><video id="video" playsinline muted autoplay></video><canvas id="guide"></canvas></div>
-    <div id="status">Starting camera…</div>
-    <div class="row">
-      <button id="btnCapture" class="primary">Capture</button>
-      <button id="btnPick">Choose photo</button>
-      <input id="file" type="file" accept="image/*" class="hidden">
+    <div id="side">
+      <div id="status">Starting camera…</div>
+      <div class="row">
+        <button id="btnCapture" class="primary">Capture</button>
+        <button id="btnPick">Choose photo</button>
+        <input id="file" type="file" accept="image/*" class="hidden">
+      </div>
+      <div id="suggest" class="row hidden"></div>
+      <div id="done" class="hidden"><canvas id="doneImg"></canvas><div id="legend" class="hint"></div></div>
+      <div id="result" class="hidden"></div>
+      <div class="row hidden" id="retryRow"><button id="btnRetry">Send unsent scans</button></div>
+      <p class="hint">Hold the phone above the top half of page 1 so that the four black corner squares are inside the frame. It captures by itself when the squares are steady.</p>
+      <p class="hint tip">Tip: turn the phone sideways for a bigger view.</p>
     </div>
-    <div id="result" class="hidden"></div>
-    <div class="row hidden" id="retryRow"><button id="btnRetry">Send unsent scans</button></div>
-    <p class="hint">Hold the phone above the top half of page 1 so that the four black corner squares are inside the frame. It captures by itself when the squares are steady.</p>
   </section>
 
   <section id="vConfirm" class="hidden">
@@ -273,7 +296,7 @@ function straighten(im) {
   return {
     gray: warp(gray, im.w, im.h, 1, best.H, 0, 0, W, BAND),
     rgba: warp(im.rgba, im.w, im.h, 4, best.H, 0, 0, W, BAND),
-    corners: src,
+    corners: src, H: best.H,
   };
 }
 
@@ -357,22 +380,28 @@ function readSheet(im) {
     if (fl) flags.push(`Q${q + 1}: ${fl}`);
   }
   return { student_no: chars.join(''), chars, group, answers: answers.join(''), flags: flags.join('; '), flagList: flags,
-           rgba: st.rgba, fills: { id: fid, group: fgr, answers: fan } };
+           rgba: st.rgba, H: st.H, fills: { id: fid, group: fgr, answers: fan } };
 }
 
 // ---------- drawing the checked block (as omr.py's _checked.jpg, without the key) ----------
 const CROP = [Math.trunc((S.FID[0][1] - 8) * PX), Math.trunc((S.FID[2][1] + 5) * PX)];
-function drawChecked(canvas, rgba, st) {
+// marks (from the Sheet after Send): '+' correct, 'x' wrong, '-' blank, '*' two marks, '?' not graded
+function drawChecked(canvas, rgba, st, marks) {
   const h = CROP[1] - CROP[0], foot = 110;
   canvas.width = W; canvas.height = h + foot;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, h + foot);
   ctx.putImageData(new ImageData(rgba.slice(CROP[0] * W * 4, CROP[1] * W * 4), W, h), 0, 0);
   const ring = (x, y, rr, color, lw) => { ctx.beginPath(); ctx.arc(x * PX, y * PX - CROP[0], rr, 0, 2 * Math.PI); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); };
-  const r = S.R * PX + 3, green = 'rgb(40,160,40)', orange = 'rgb(255,140,0)';
+  const r = S.R * PX + 3, green = 'rgb(40,160,40)', orange = 'rgb(255,140,0)', red = 'rgb(220,30,30)', grey = 'rgb(110,110,110)';
+  if (marks) for (let q = 0; q < S.N_Q; q++) {     // blank: yellow band over the question number and its row; two marks: red frame
+    const x0 = (S.Q_X[Math.floor(q / 10)][0] - 9) * PX, x1 = (S.Q_X[Math.floor(q / 10)][4] + 3.5) * PX, y0 = (S.ROW_Y[q % 10] - 2.5) * PX - CROP[0];
+    if (marks[q] === '-') { ctx.fillStyle = 'rgba(255,205,0,0.55)'; ctx.fillRect(x0, y0, x1 - x0, 5 * PX); }
+    if (marks[q] === '*') { ctx.strokeStyle = red; ctx.lineWidth = 4; ctx.strokeRect(x0, y0, x1 - x0, 5 * PX); }
+  }
   for (const [q, j, x, y] of answerBubbles()) {
-    if (st.answers[q] === S.OPTS[j]) ring(x, y, r, green, 4);
-    if (st.answers[q] === '-' || st.answers[q] === '*' || st.flagged.has(q) || st.edited.has('Q' + (q + 1))) ring(x, y, r + 5, orange, 2);
+    if (st.answers[q] === S.OPTS[j]) ring(x, y, r, !marks ? green : marks[q] === 'x' ? red : marks[q] === '+' ? green : grey, marks ? 5 : 4);
+    if (!marks && (st.answers[q] === '-' || st.answers[q] === '*' || st.flagged.has(q) || st.edited.has('Q' + (q + 1)))) ring(x, y, r + 5, orange, 2);
   }
   for (const [c, lab, x, y] of idBubbles()) if (st.chars[c] === lab) ring(x, y, r, green, 3);
   for (const [, g, x, y] of groupBubbles()) if (g === st.group) ring(x, y, r, green, 3);
@@ -388,6 +417,23 @@ function drawChecked(canvas, rgba, st) {
   ctx.fillText(line, 14 * PX, y);
 }
 
+// the name box at 10 px/mm, grey, contrast stretched: the Sheet reads the handwritten name from it (Drive OCR)
+function nameCrop(im, H) {
+  const K = 10, m = 0.6, [bx0, by0, bx1, by1] = S.NAME_BOX;   // inside the frame, but 1.5 mm below it: writing crosses the line
+  const Hk = H.map((v, i) => [0, 1, 3, 4, 6, 7].includes(i) ? v * PX / K : v);   // sheet px at K px/mm -> photo
+  const x0 = Math.round((bx0 + m) * K), y0 = Math.round((by0 + m) * K), w = Math.round((bx1 - bx0 - 2 * m) * K), h = Math.round((by1 + 1.5 - by0 - m) * K);
+  const g = warp(toGray(im.rgba, im.w * im.h), im.w, im.h, 1, Hk, x0, y0, w, h);
+  const srt = Uint8Array.from(g).sort(), lo = srt[Math.floor(0.02 * g.length)], hi = srt[Math.floor(0.9 * g.length)];
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'), id = ctx.createImageData(w, h);
+  for (let i = 0; i < g.length; i++) {
+    const v = hi - lo < 10 ? g[i] : Math.max(0, Math.min(255, Math.round((g[i] - lo) * 255 / (hi - lo))));
+    id.data[4 * i] = id.data[4 * i + 1] = id.data[4 * i + 2] = v; id.data[4 * i + 3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
 // ---------- app ----------
 const $ = id => document.getElementById(id);
 const store = {
@@ -396,22 +442,24 @@ const store = {
 };
 let cfg = store.get('omr_cfg', { url: '', token: '' });
 let cur = null;                // the sheet on the confirm screen
-let stream = null, armed = true, stableN = 0, lastC = null, busy = false, timer = null;
+let last = null;               // {body, st} of the sheet sent last: its coloured result and the "Use <no>" resend
+let stream = null, armed = true, stableN = 0, lastC = null, lastScale = 1, busy = false, timer = null;
 
 function show(view) { for (const v of ['vSettings', 'vScan', 'vConfirm']) $(v).classList.toggle('hidden', v !== view); }
 function status(t) { $('status').textContent = t; }
 
 function openConfirm(res) {
   cur = {
-    chars: res.chars.slice(), group: res.group, answers: [...res.answers], rgba: res.rgba,
+    chars: res.chars.slice(), group: res.group, answers: [...res.answers], rgba: res.rgba, nameJpeg: res.nameJpeg,
     readFlags: res.flagList, flagged: new Set(res.flagList.map(f => /^Q(\d+):/.exec(f)).filter(Boolean).map(m => +m[1] - 1)),
     edited: new Set(), typedNo: null,
     number() { return this.typedNo !== null ? this.typedNo : this.chars.join(''); },
+    numberRaw() { return this.typedNo !== null ? this.typedNo : this.chars.map((c, i) => i ? c || '?' : c).join(''); },   // one char per column
     flagsText() { return this.readFlags.concat(this.edited.size ? ['corrected by hand: ' + [...this.edited].join(', ')] : []).join('; '); },
   };
   $('inGroup').innerHTML = '';
   for (const g of ['', ...GROUPS]) { const o = document.createElement('option'); o.value = g; o.textContent = g || '?'; $('inGroup').append(o); }
-  stopCamera();
+  stopCamera(); $('done').classList.add('hidden'); $('suggest').classList.add('hidden');   // the previous result stays until here
   show('vConfirm'); renderConfirm();
 }
 
@@ -451,8 +499,8 @@ function payload() {
   const c = document.createElement('canvas'), s = 0.7;   // small JPEG of the name box + checked block, for disputes
   c.width = Math.round($('checked').width * s); c.height = Math.round($('checked').height * s);
   c.getContext('2d').drawImage($('checked'), 0, 0, c.width, c.height);
-  return { token: cfg.token, student_no: cur.number(), group: cur.group, answers: cur.answers.join(''), flags: cur.flagsText(),
-           timestamp: new Date().toISOString(), image: c.toDataURL('image/jpeg', 0.75).split(',')[1] };
+  return { token: cfg.token, student_no: cur.number(), number_raw: cur.numberRaw(), group: cur.group, answers: cur.answers.join(''), flags: cur.flagsText(),
+           timestamp: new Date().toISOString(), image: c.toDataURL('image/jpeg', 0.75).split(',')[1], name_image: cur.nameJpeg };
 }
 
 async function post(body) {                        // text/plain: a "simple" request, no CORS preflight
@@ -469,8 +517,28 @@ function refreshPending() {
   $('pending').textContent = n ? `${n} unsent` : ''; $('retryRow').classList.toggle('hidden', !n);
 }
 function describe(j) {
+  const fl = String(j.flags || '').split('; ').filter(f => f && !/^number read as /.test(f)).join('; ');   // the resolution has its own line
   return `${j.name || '(number not on the class list)'} ${j.student_no || ''} — ${j.score === '' ? 'not graded' : j.score + '/' + j.max} ✓ saved` +
-         (j.replaced ? ' (replaced an earlier scan)' : '') + (j.flags ? `  ·  check: ${j.flags}` : '');
+         (j.replaced ? ' (replaced an earlier scan)' : '') +
+         (/^resolved/.test(j.match || '') ? `\nread ${j.no_read || '(empty)'} → resolved ${j.student_no} ${j.name} (${j.match.replace('resolved: ', '')})` : '') +
+         (j.name_read ? `\nread name: ${j.name_read}` : '') + (fl ? `\ncheck: ${fl}` : '');
+}
+function showReply(j) {
+  showResult(describe(j), !j.flags); showDone(j.marks);
+  const sug = j.match === 'unresolved' && Array.isArray(j.suggest) ? j.suggest : [];
+  $('suggest').replaceChildren(...sug.map(x => {
+    const b = document.createElement('button'); b.textContent = `Use ${x.no} ${x.name}`;
+    b.onclick = () => useSuggestion(x.no, j); return b;
+  }));
+  $('suggest').classList.toggle('hidden', !sug.length);
+}
+async function useSuggestion(no, j) {               // resend the last sheet under a roster number; it replaces the row just written
+  const body = { ...last.body, student_no: no, chosen: true, replace_no: j.student_no, name_read: j.name_read || '', timestamp: new Date().toISOString(),
+                 flags: [last.body.flags, 'number chosen on the phone from the suggestions'].filter(Boolean).join('; ') };
+  delete body.name_image;
+  for (const b of $('suggest').children) b.disabled = true;
+  try { const k = await post(body); last.body = body; showReply(k); }
+  catch (e) { showResult(`NOT sent (${e.message}). Try again.`, false); for (const b of $('suggest').children) b.disabled = false; }
 }
 
 $('btnSend').addEventListener('click', async () => {
@@ -479,14 +547,25 @@ $('btnSend').addEventListener('click', async () => {
   $('btnSend').disabled = true;
   try {
     const j = await post(body);
-    showResult(describe(j), !j.flags);
+    last = { body, st: cur }; showReply(j);
   } catch (e) {
+    $('done').classList.add('hidden'); $('suggest').classList.add('hidden');
     const q = store.get('omr_pending', []); q.push(body);
-    if (!store.set('omr_pending', q)) { delete body.image; store.set('omr_pending', q); }
+    if (!store.set('omr_pending', q)) { delete body.image; delete body.name_image; store.set('omr_pending', q); }
     showResult(`NOT sent (${e.message}). Kept on this phone: use "Send unsent scans".`, false);
   } finally { $('btnSend').disabled = false; }
   refreshPending(); cur = null; armed = false; show('vScan'); startCamera();
 });
+
+function showDone(marks) {                         // the checked block again, coloured by the Sheet's verdict
+  const ok = typeof marks === 'string' && marks.length === S.N_Q;
+  $('done').classList.toggle('hidden', !ok); if (!ok) return;
+  drawChecked($('doneImg'), last.st.rgba, last.st, marks);
+  const n = c => [...marks].filter(m => c.includes(m)).length;
+  const sw = c => `<span class="sw" style="background:${c}"></span>`;
+  $('legend').innerHTML = `<b>${marks.includes('?') ? 'not graded' : n('x*') + ' wrong'}, ${n('-')} blank</b>` +
+    sw('rgb(220,30,30)') + 'wrong or two marks' + sw('rgb(255,205,0)') + 'blank' + sw('rgb(40,160,40)') + 'correct';
+}
 
 $('btnRetry').addEventListener('click', async () => {
   const q = store.get('omr_pending', []), left = [], done = [];
@@ -522,7 +601,7 @@ $('file').addEventListener('change', async () => {
 async function readAndConfirm(src) {
   busy = true; status('Reading…');
   await new Promise(r => setTimeout(r, 30));       // let the status paint
-  try { openConfirm(readSheet(loadToCanvas(src))); }
+  try { const im = loadToCanvas(src), res = readSheet(im); res.nameJpeg = nameCrop(im, res.H); openConfirm(res); }
   catch (e) { status(e.message); }
   finally { busy = false; }
 }
@@ -540,7 +619,7 @@ async function startCamera() {
   }
   $('video').srcObject = stream;
   try { await $('video').play(); } catch {}
-  status('Looking for the four corner squares…');
+  status('Looking for the four corner squares…'); drawGuide(null);
   timer = setInterval(detectTick, 300);
 }
 function stopCamera() {
@@ -552,13 +631,15 @@ function stopCamera() {
 function drawGuide(corners, scale) {
   const v = $('video'), g = $('guide'), b = g.getBoundingClientRect();
   g.width = b.width * devicePixelRatio; g.height = b.height * devicePixelRatio;
-  const ctx = g.getContext('2d'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
-  const k = Math.min(g.width / vw, g.height / vh), ox = (g.width - vw * k) / 2, oy = (g.height - vh * k) / 2;
-  // frame guide: the coding block (182 x 86 mm between square centres) should fill about 85 % of the width
-  const gw = vw * k * 0.85, gh = gw * 86 / 182;
-  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2 * devicePixelRatio; ctx.setLineDash([10, 8]);
+  const ctx = g.getContext('2d'), vw = v.videoWidth, vh = v.videoHeight;
+  // frame guide: the coding block (182 x 86 mm between the corner-square centres) across 92 % of the preview
+  const fw = S.FID[1][0] - S.FID[0][0], fh = S.FID[2][1] - S.FID[1][1];
+  const gw = Math.min(0.92 * g.width, 0.92 * g.height * fw / fh), gh = gw * fh / fw;
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2 * devicePixelRatio; ctx.setLineDash([10 * devicePixelRatio, 8 * devicePixelRatio]);
   ctx.strokeRect((g.width - gw) / 2, (g.height - gh) / 2, gw, gh); ctx.setLineDash([]);
-  if (!corners) return;
+  if (!corners || !vw) return;
+  // the whole video frame is analysed; the preview shows it with object-fit: cover (scaled up, centred, edges cut)
+  const k = Math.max(g.width / vw, g.height / vh), ox = (g.width - vw * k) / 2, oy = (g.height - vh * k) / 2;
   ctx.strokeStyle = stableN ? 'rgb(80,200,80)' : 'rgb(255,190,0)'; ctx.lineWidth = 3 * devicePixelRatio;
   ctx.beginPath();
   corners.forEach(([x, y], i) => { const X = ox + x / scale * k, Y = oy + y / scale * k; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
@@ -574,11 +655,12 @@ function detectTick() {
   if (!c) { armed = true; stableN = 0; lastC = null; drawGuide(null); status('Looking for the four corner squares…'); return; }
   const move = lastC ? Math.max(...c.map((p, i) => Math.hypot(p[0] - lastC[i][0], p[1] - lastC[i][1]))) : 1e9;
   stableN = move < 0.01 * small.w ? stableN + 1 : 0; lastC = c;
-  drawGuide(c, Math.min(1, scale));
+  lastScale = Math.min(1, scale); drawGuide(c, lastScale);
   if (!armed) { status('Saved. Put the next sheet under the camera.'); return; }
   status(stableN ? 'Hold still…' : 'Squares found.');
   if (stableN >= 2) { armed = false; stableN = 0; readAndConfirm(v); }
 }
+for (const ev of ['resize', 'orientationchange']) addEventListener(ev, () => { if (stream) drawGuide(lastC, lastScale); });
 $('btnCapture').addEventListener('click', () => { if ($('video').videoWidth) readAndConfirm($('video')); else status('No camera picture: use "Choose photo".'); });
 
 window.OMR = { readSheet, loadToCanvas, cornerSquares, toGray, S };
