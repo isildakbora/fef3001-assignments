@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sheet Scanner</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg:#f6f6f4; --fg:#1d1d1b; --muted:#6b6b66; --line:#d4d4ce; --accent:#1f4e79; --ok:#2a7a2a; --bad:#b3261e; --warn:#b8650a; --card:#fff; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161615; --fg:#ececea; --muted:#9a9a94; --line:#3a3a37; --accent:#8db4dc; --ok:#7cc47c; --bad:#f08b84; --warn:#f0a85a; --card:#20201e; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+header { display:flex; align-items:center; gap:8px; padding:8px 16px; border-bottom:1px solid var(--line); }
+header h1 { font-size:17px; margin:0; flex:1; }
+main { padding:12px 16px; max-width:720px; margin:0 auto; }
+button, select, input { font:inherit; color:inherit; }
+button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:10px 14px; min-height:44px; cursor:pointer; }
+button.primary { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
+input, select { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:8px 10px; min-height:44px; width:100%; }
+label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.row > * { flex:1 1 auto; }
+.hidden { display:none !important; }
+#camwrap { position:relative; width:100%; background:#000; border-radius:8px; overflow:hidden; aspect-ratio:4/3; }
+#video, #guide { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+#status { margin:8px 0; min-height:1.4em; color:var(--muted); }
+#result { padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); margin:8px 0; }
+#result.ok { border-color:var(--ok); } #result.bad { border-color:var(--bad); }
+#checked { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; touch-action:manipulation; background:#fff; }
+.mono { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:0.5px; word-break:break-all; }
+#flags { color:var(--warn); font-size:14px; margin:6px 0; }
+.hint { font-size:13px; color:var(--muted); }
+.grid2 { display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+#answers { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
+#answers button { padding:4px; min-height:44px; }
+#answers button.flag { border-color:var(--warn); color:var(--warn); }
+</style>
+</head>
+<body>
+<header><h1>Answer sheet scanner</h1><span id="pending" class="hint"></span><button id="btnSettings" aria-label="Settings">Settings</button></header>
+<main>
+  <section id="vSettings" class="hidden">
+    <p class="hint">Enter the Apps Script web app URL and the token once. They stay on this phone only.</p>
+    <label for="inUrl">Web app URL (…/exec)</label><input id="inUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="inToken">Token</label><input id="inToken" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row"><button id="btnSave" class="primary">Save</button><button id="btnTest">Test connection</button></div>
+    <div id="setMsg" class="hint"></div>
+  </section>
+
+  <section id="vScan">
+    <div id="camwrap"><video id="video" playsinline muted autoplay></video><canvas id="guide"></canvas></div>
+    <div id="status">Starting camera…</div>
+    <div class="row">
+      <button id="btnCapture" class="primary">Capture</button>
+      <button id="btnPick">Choose photo</button>
+      <input id="file" type="file" accept="image/*" class="hidden">
+    </div>
+    <div id="result" class="hidden"></div>
+    <div class="row hidden" id="retryRow"><button id="btnRetry">Send unsent scans</button></div>
+    <p class="hint">Hold the phone above the top half of page 1 so that the four black corner squares are inside the frame. It captures by itself when the squares are steady.</p>
+  </section>
+
+  <section id="vConfirm" class="hidden">
+    <canvas id="checked"></canvas>
+    <p class="hint">Check the green rings against the pen marks. To correct: tap a bubble in the picture (zoom in with two fingers), or use the fields below.</p>
+    <div class="grid2">
+      <div><label for="inNo">Student number</label><input id="inNo" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div><label for="inGroup">Group</label><select id="inGroup"></select></div>
+    </div>
+    <label>Answers (- blank, * two marks): tap one to change it</label>
+    <div id="answers" class="mono"></div>
+    <div id="flags"></div>
+    <div class="row"><button id="btnSend" class="primary">Send</button><button id="btnRetake">Retake</button></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+// ---------- sheet geometry (port of ../midterm2-instructor/sheet.py, mm from the top-left of page 1) ----------
+const LAYOUTS = { ABCD: [151, 9], AB: [157, 14] };   // group bubbles: first x and step (Midterm 1: A-D, default; Midterm 2: ?groups=AB)
+const GROUPS = (new URLSearchParams(location.search).get('groups') || 'ABCD').toUpperCase();
+if (!LAYOUTS[GROUPS]) throw new Error('unknown group layout ' + GROUPS);
+const S = {
+  PAGE: [210, 297], FID: [[14, 31], [196, 31], [196, 117], [14, 117]], ORIENT: [22, 31, 3], R: 2.15,
+  NAME_BOX: [24, 34, 134, 44], GROUP_BOX: [140, 34, 188, 44], GROUP_Y: 40.5, ID_WRITE: [50.5, 55.5],
+  GROUP_X: [...GROUPS].map((_, k) => LAYOUTS[GROUPS][0] + LAYOUTS[GROUPS][1] * k),
+  ROW_Y: Array.from({ length: 11 }, (_, k) => 59.0 + 5.2 * k),
+  ID_X: Array.from({ length: 9 }, (_, c) => 24.0 + 5.8 * c),
+  N_Q: 20, OPTS: 'ABCDE',
+};
+S.ID_LABELS = [['E']].concat(Array.from({ length: 8 }, (_, i) => [...'0123456789'].concat(i + 1 === 5 ? ['D'] : [])));
+S.Q_X = [0, 1].map(b => Array.from({ length: 5 }, (_, j) => (b ? 128 : 90) + 6.0 * j));
+const idBubbles = () => S.ID_LABELS.flatMap((labs, c) => labs.map((lab, k) => [c, lab, S.ID_X[c], S.ROW_Y[k]]));
+const groupBubbles = () => [...GROUPS].map((g, k) => [k, g, S.GROUP_X[k], S.GROUP_Y]);
+const answerBubbles = () => Array.from({ length: S.N_Q * 5 }, (_, i) => { const q = Math.floor(i / 5), j = i % 5; return [q, j, S.Q_X[Math.floor(q / 10)][j], S.ROW_Y[q % 10]]; });
+
+// ---------- reader (port of omr.py; same constants, same decisions) ----------
+const PX = 5, W = S.PAGE[0] * PX, BAND = 650;     // straightened sheet: 5 px/mm; only rows 0-130 mm are needed
+const FILLED = 0.42, FAINT = 0.22, MARGIN = 0.25;
+const pyRound = v => { const f = Math.floor(v), d = v - f; return d > 0.5 ? f + 1 : d < 0.5 ? f : (f % 2 === 0 ? f : f + 1); };
+
+function toGray(rgba, n) {                         // cv2.COLOR_RGB2GRAY fixed point
+  const g = new Uint8Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += 4) g[i] = (rgba[p] * 4899 + rgba[p + 1] * 9617 + rgba[p + 2] * 1868 + 8192) >> 14;
+  return g;
+}
+
+function loadToCanvas(src, maxSide = 2400) {       // omr.load: about 2400 px on the long side, never upscaled
+  const w0 = src.videoWidth || src.width, h0 = src.videoHeight || src.height;
+  const s = Math.min(1, maxSide / Math.max(w0, h0));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return { w: c.width, h: c.height, rgba: ctx.getImageData(0, 0, c.width, c.height).data };
+}
+
+function blur5(g, w, h) {                          // cv2.GaussianBlur(5x5, sigma 0): kernel 1 4 6 4 1 / 16, reflect-101
+  const k = [1, 4, 6, 4, 1], t = new Float32Array(w * h), o = new Uint8Array(w * h);
+  const rf = (i, n) => i < 0 ? -i : i >= n ? 2 * n - 2 - i : i;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0; for (let d = -2; d <= 2; d++) s += k[d + 2] * g[y * w + rf(x + d, w)]; t[y * w + x] = s;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0; for (let d = -2; d <= 2; d++) s += k[d + 2] * t[rf(y + d, h) * w + x]; o[y * w + x] = Math.round(s / 256);
+  }
+  return o;
+}
+
+function adaptiveInv(g, w, h, B = 51, C = 15) {    // cv2.adaptiveThreshold(MEAN_C, BINARY_INV, 51, 15): 1 = dark
+  const r = B >> 1, t = new Float64Array(w * h), bw = new Uint8Array(w * h);
+  const cl = (i, n) => i < 0 ? 0 : i >= n ? n - 1 : i;
+  for (let y = 0; y < h; y++) {
+    const o = y * w; let s = 0;
+    for (let d = -r; d <= r; d++) s += g[o + cl(d, w)];
+    for (let x = 0; x < w; x++) { t[o + x] = s; s += g[o + cl(x + r + 1, w)] - g[o + cl(x - r, w)]; }
+  }
+  const col = new Float64Array(w);
+  for (let x = 0; x < w; x++) { let s = 0; for (let d = -r; d <= r; d++) s += t[cl(d, h) * w + x]; col[x] = s; }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const mean = Math.round(col[x] / (B * B));
+      bw[y * w + x] = g[y * w + x] - mean <= -C ? 1 : 0;
+      col[x] += t[cl(y + r + 1, h) * w + x] - t[cl(y - r, h) * w + x];
+    }
+  }
+  return bw;
+}
+
+// The four largest solid squares (omr.corner_squares). Contours are replaced by 8-connected components; a component's
+// area is that of its outer outline (holes filled), as cv2.contourArea of the outer contour; the squareness test is
+// the area / minimum-area-rectangle ratio (filled bubbles are discs: ratio about 0.79 < 0.88).
+function cornerSquares(gray, w, h) {
+  const bw = adaptiveInv(blur5(gray, w, h), w, h);
+  const lab = new Int32Array(w * h), stack = new Int32Array(w * h);
+  const M = Math.max(w, h), lo = (0.006 * M) ** 2, hi = (0.06 * M) ** 2;
+  const cands = [];
+  let nl = 0;
+  for (let p0 = 0; p0 < w * h; p0++) {
+    if (!bw[p0] || lab[p0]) continue;
+    nl++; let sp = 0, n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+    stack[sp++] = p0; lab[p0] = nl;
+    while (sp) {
+      const p = stack[--sp], x = p % w, y = (p - x) / w; n++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx; if (xx < 0 || xx >= w) continue;
+          const q = yy * w + xx; if (bw[q] && !lab[q]) { lab[q] = nl; stack[sp++] = q; }
+        }
+      }
+    }
+    const bwid = x1 - x0 + 1, bhei = y1 - y0 + 1;
+    if (bwid * bhei <= lo || n >= hi || bwid > 2 * bhei || bhei > 2 * bwid) continue;
+    const sq = squareness(lab, nl, w, x0, y0, bwid, bhei);
+    if (sq && lo < sq.area && sq.area < hi && sq.ratio > 0.7 && sq.ratio < 1.4 && sq.fill >= 0.88) cands.push(sq);
+  }
+  cands.sort((a, b) => b.area - a.area); cornerSquares.last = cands;   // kept for debugging
+  if (cands.length < 4 || cands[3].area < 0.45 * cands[0].area)
+    throw new Error('could not find the four black squares around the coding block: photograph the top half of page 1, flat and in focus');
+  const pts = cands.slice(0, 4).map(c => [c.cx, c.cy]);
+  const s = pts.map(p => p[0] + p[1]), d = pts.map(p => p[1] - p[0]);
+  const am = (a, f) => a.indexOf(f(...a));
+  const out = [pts[am(s, Math.min)], pts[am(d, Math.min)], pts[am(s, Math.max)], pts[am(d, Math.max)]];
+  if (new Set(out.map(p => p.join())).size < 4) throw new Error('the corner squares are ambiguous: hold the camera straight above the page');
+  return out;
+}
+
+function squareness(lab, id, w, x0, y0, bw, bh) {
+  const pw = bw + 2, ph = bh + 2, out = new Uint8Array(pw * ph), st = new Int32Array(pw * ph);
+  const own = (x, y) => x >= 1 && y >= 1 && x <= bw && y <= bh && lab[(y0 + y - 1) * w + x0 + x - 1] === id;
+  let sp = 0; st[sp++] = 0; out[0] = 1;            // flood the outside (4-connected) from the padded border
+  while (sp) {
+    const p = st[--sp], x = p % pw, y = (p - x) / pw;
+    for (const [xx, yy] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+      if (xx < 0 || yy < 0 || xx >= pw || yy >= ph) continue;
+      const q = yy * pw + xx; if (!out[q] && !own(xx, yy)) { out[q] = 1; st[sp++] = q; }
+    }
+  }
+  let area = 0, sx = 0, sy = 0; const edge = [];
+  for (let y = 1; y <= bh; y++) for (let x = 1; x <= bw; x++) {
+    if (out[y * pw + x]) continue;
+    area++; sx += x; sy += y;
+    if (out[y * pw + x - 1] || out[y * pw + x + 1] || out[(y - 1) * pw + x] || out[(y + 1) * pw + x]) edge.push(x, y);
+  }
+  if (!area) return null;
+  let best = null;
+  for (let a = 0; a < 90; a++) {                   // minimum-area rectangle, 1 degree steps
+    const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180);
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+    for (let i = 0; i < edge.length; i += 2) {
+      const u = edge[i] * c + edge[i + 1] * s, v = edge[i + 1] * c - edge[i] * s;
+      if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v;
+    }
+    const rw = u1 - u0 + 1, rh = v1 - v0 + 1;
+    if (!best || rw * rh < best[0] * best[1]) best = [rw, rh];
+  }
+  return { area, cx: x0 - 1 + sx / area, cy: y0 - 1 + sy / area, ratio: best[0] / best[1], fill: area / (best[0] * best[1]) };
+}
+
+function homography(from, to) {                    // 3x3 H with to ~ H * from (4 point pairs), Gaussian elimination
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = from[i], [u, v] = to[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) {
+      const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c];
+    }
+  }
+  return b.map((v, i) => v / A[i][i]).concat(1);
+}
+
+// bilinear sample of a w x h image with `ch` channels at the sheet pixel (x, y) through H (sheet -> photo); border white
+function warp(img, w, h, ch, H, x0, y0, ww, hh) {
+  const out = new Uint8ClampedArray(ww * hh * ch);
+  for (let y = 0; y < hh; y++) for (let x = 0; x < ww; x++) {
+    const X = x0 + x, Y = y0 + y, z = H[6] * X + H[7] * Y + H[8];
+    const sx = (H[0] * X + H[1] * Y + H[2]) / z, sy = (H[3] * X + H[4] * Y + H[5]) / z;
+    const ix = Math.floor(sx), iy = Math.floor(sy), fx = sx - ix, fy = sy - iy;
+    const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+    const inX0 = ix >= 0 && ix < w, inX1 = ix + 1 >= 0 && ix + 1 < w, inY0 = iy >= 0 && iy < h, inY1 = iy + 1 >= 0 && iy + 1 < h;
+    const p00 = (iy * w + ix) * ch, p01 = p00 + w * ch, o = (y * ww + x) * ch;
+    for (let c = 0; c < ch; c++) {
+      out[o + c] = Math.round(
+        (inX0 && inY0 ? img[p00 + c] : 255) * w00 + (inX1 && inY0 ? img[p00 + ch + c] : 255) * w10 +
+        (inX0 && inY1 ? img[p01 + c] : 255) * w01 + (inX1 && inY1 ? img[p01 + ch + c] : 255) * w11);
+    }
+  }
+  return out;
+}
+
+function straighten(im) {
+  const gray = toGray(im.rgba, im.w * im.h);
+  const src = cornerSquares(gray, im.w, im.h);
+  const dst = S.FID.map(([x, y]) => [x * PX, y * PX]);
+  const [ox, oy, os] = S.ORIENT;
+  const r0 = Math.trunc((oy - os / 3) * PX), r1 = Math.trunc((oy + os / 3) * PX), c0 = Math.trunc((ox - os / 3) * PX), c1 = Math.trunc((ox + os / 3) * PX);
+  let best = null;
+  for (let k = 0; k < 4; k++) {                    // the sheet may be rotated: the orientation mark decides
+    const H = homography(dst, [0, 1, 2, 3].map(i => src[(i + k) % 4]));
+    const patch = warp(gray, im.w, im.h, 1, H, c0, r0, c1 - c0, r1 - r0);
+    const d = 255 - patch.reduce((a, v) => a + v, 0) / patch.length;
+    if (!best || d > best.d) best = { d, H };
+  }
+  if (best.d < 100) throw new Error('orientation mark not found: is this the answer sheet?');
+  return {
+    gray: warp(gray, im.w, im.h, 1, best.H, 0, 0, W, BAND),
+    rgba: warp(im.rgba, im.w, im.h, 4, best.H, 0, 0, W, BAND),
+    corners: src,
+  };
+}
+
+// grey dilation with the 61x61 elliptical kernel of cv2.getStructuringElement(MORPH_ELLIPSE); border pixels ignored
+function dilate(g, w, h) {
+  const R = 30, n = w * h, hw = [];
+  for (let dy = -R; dy <= R; dy++) hw.push(Math.round(30 * Math.sqrt((900 - dy * dy) / 900)));
+  const L = new Uint8Array((R + 1) * n);           // L[k] = 1-D maximum over [x-k, x+k] of each row
+  L.set(g, 0);
+  for (let k = 1; k <= R; k++) {
+    const a = (k - 1) * n, o = k * n;
+    for (let y = 0; y < h; y++) for (let x = 0, i = y * w; x < w; x++, i++) {
+      let v = L[a + i], u;
+      if (x > 0 && (u = L[a + i - 1]) > v) v = u;
+      if (x < w - 1 && (u = L[a + i + 1]) > v) v = u;
+      L[o + i] = v;
+    }
+  }
+  const out = new Uint8Array(n);
+  for (let y = 0; y < h; y++) {
+    const d0 = Math.max(-R, -y), d1 = Math.min(R, h - 1 - y);
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let dy = d0; dy <= d1; dy++) { const u = L[hw[dy + R] * n + (y + dy) * w + x]; if (u > v) v = u; }
+      out[y * w + x] = v;
+    }
+  }
+  return out;
+}
+const invert = g => g.map(v => 255 - v);
+const closing = (g, w, h) => invert(dilate(invert(dilate(g, w, h)), w, h));   // cv2.MORPH_CLOSE: dilate, then erode
+
+function fills(gray, bg, bubbles) {               // dark fraction of each bubble's inner disc, relative to the paper
+  const r = Math.trunc(S.R * 0.72 * PX), f06 = Math.fround(0.6);
+  return bubbles.map(([x, y]) => {
+    const cx = pyRound(x * PX), cy = pyRound(y * PX); let n = 0, dark = 0;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy > r * r) continue;
+      const i = (cy + dy) * W + cx + dx; n++;
+      if (Math.fround(gray[i] / Math.max(bg[i], 1)) < f06) dark++;
+    }
+    return dark / n;
+  });
+}
+
+function choose(f, labels) {                       // one row -> [label | '' blank | '*' unreadable, flag]
+  const order = f.map((_, j) => j).sort((a, b) => f[b] - f[a]);
+  const top = f[order[0]], second = f[order[1]];
+  if (top < FAINT) return ['', ''];
+  if (top < FILLED) return ['', 'faint'];
+  if (second >= FILLED && top - second < MARGIN) return ['*', 'two marks'];
+  return [labels[order[0]], second >= FAINT ? 'check' : ''];
+}
+
+function readSheet(im) {
+  const st = straighten(im);
+  const bg = closing(st.gray, W, BAND);
+  const idb = idBubbles(), gb = groupBubbles(), ab = answerBubbles();
+  const fid = fills(st.gray, bg, idb.map(b => [b[2], b[3]]));
+  const fgr = fills(st.gray, bg, gb.map(b => [b[2], b[3]]));
+  const fan = fills(st.gray, bg, ab.map(b => [b[2], b[3]]));
+  const flags = [], chars = [];
+  let k = 0;
+  S.ID_LABELS.forEach((labs, c) => {
+    const f = fid.slice(k, k + labs.length); k += labs.length;
+    if (c === 0) {
+      chars.push(f[0] >= FILLED ? 'E' : '');
+      if (FAINT <= f[0] && f[0] < FILLED) flags.push('number E circle: faint');
+      return;
+    }
+    const [ch, fl] = choose(f, labs);
+    chars.push(ch);
+    if (fl || !ch) flags.push(`number column ${c}: ${fl || 'empty'}`);
+  });
+  let [group, gfl] = choose(fgr, [...GROUPS]);
+  if (!group || group === '*') { flags.push(`exam group unclear (${gfl || 'empty'}): not graded`); group = ''; }
+  const answers = [];
+  for (let q = 0; q < S.N_Q; q++) {
+    const [a, fl] = choose(fan.slice(q * 5, q * 5 + 5), [...S.OPTS]);
+    answers.push(a || '-');
+    if (fl) flags.push(`Q${q + 1}: ${fl}`);
+  }
+  return { student_no: chars.join(''), chars, group, answers: answers.join(''), flags: flags.join('; '), flagList: flags,
+           rgba: st.rgba, fills: { id: fid, group: fgr, answers: fan } };
+}
+
+// ---------- drawing the checked block (as omr.py's _checked.jpg, without the key) ----------
+const CROP = [Math.trunc((S.FID[0][1] - 8) * PX), Math.trunc((S.FID[2][1] + 5) * PX)];
+function drawChecked(canvas, rgba, st) {
+  const h = CROP[1] - CROP[0], foot = 110;
+  canvas.width = W; canvas.height = h + foot;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, h + foot);
+  ctx.putImageData(new ImageData(rgba.slice(CROP[0] * W * 4, CROP[1] * W * 4), W, h), 0, 0);
+  const ring = (x, y, rr, color, lw) => { ctx.beginPath(); ctx.arc(x * PX, y * PX - CROP[0], rr, 0, 2 * Math.PI); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); };
+  const r = S.R * PX + 3, green = 'rgb(40,160,40)', orange = 'rgb(255,140,0)';
+  for (const [q, j, x, y] of answerBubbles()) {
+    if (st.answers[q] === S.OPTS[j]) ring(x, y, r, green, 4);
+    if (st.answers[q] === '-' || st.answers[q] === '*' || st.flagged.has(q) || st.edited.has('Q' + (q + 1))) ring(x, y, r + 5, orange, 2);
+  }
+  for (const [c, lab, x, y] of idBubbles()) if (st.chars[c] === lab) ring(x, y, r, green, 3);
+  for (const [, g, x, y] of groupBubbles()) if (g === st.group) ring(x, y, r, green, 3);
+  const lines = [`${st.number() || '?'}   group ${st.group || '?'}   ${st.answers.join('')}`, st.flagsText() || 'ok'];
+  ctx.fillStyle = st.flagsText() ? 'rgb(220,40,40)' : 'rgb(40,160,40)';
+  ctx.font = 'bold 30px Arial, sans-serif'; ctx.fillText(lines[0], 14 * PX, h + 36);
+  ctx.font = '22px Arial, sans-serif';
+  const words = lines[1].split(' '); let line = '', y = h + 70;
+  for (const wd of words) {
+    if (ctx.measureText(line + wd).width > W - 28 * PX && line) { ctx.fillText(line, 14 * PX, y); y += 26; line = ''; }
+    line += wd + ' ';
+  }
+  ctx.fillText(line, 14 * PX, y);
+}
+
+// ---------- app ----------
+const $ = id => document.getElementById(id);
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+let cfg = store.get('omr_cfg', { url: '', token: '' });
+let cur = null;                // the sheet on the confirm screen
+let stream = null, armed = true, stableN = 0, lastC = null, busy = false, timer = null;
+
+function show(view) { for (const v of ['vSettings', 'vScan', 'vConfirm']) $(v).classList.toggle('hidden', v !== view); }
+function status(t) { $('status').textContent = t; }
+
+function openConfirm(res) {
+  cur = {
+    chars: res.chars.slice(), group: res.group, answers: [...res.answers], rgba: res.rgba,
+    readFlags: res.flagList, flagged: new Set(res.flagList.map(f => /^Q(\d+):/.exec(f)).filter(Boolean).map(m => +m[1] - 1)),
+    edited: new Set(), typedNo: null,
+    number() { return this.typedNo !== null ? this.typedNo : this.chars.join(''); },
+    flagsText() { return this.readFlags.concat(this.edited.size ? ['corrected by hand: ' + [...this.edited].join(', ')] : []).join('; '); },
+  };
+  $('inGroup').innerHTML = '';
+  for (const g of ['', ...GROUPS]) { const o = document.createElement('option'); o.value = g; o.textContent = g || '?'; $('inGroup').append(o); }
+  stopCamera();
+  show('vConfirm'); renderConfirm();
+}
+
+function renderConfirm() {
+  drawChecked($('checked'), cur.rgba, cur);
+  $('inNo').value = cur.number(); $('inGroup').value = cur.group;
+  $('answers').replaceChildren(...cur.answers.map((a, q) => {
+    const b = document.createElement('button'); b.textContent = `${q + 1}: ${a}`; b.dataset.q = q;
+    if (a === '-' || a === '*' || cur.flagged.has(q)) b.className = 'flag';
+    return b;
+  }));
+  $('flags').textContent = cur.flagsText();
+}
+
+$('checked').addEventListener('click', ev => {   // tap a bubble to correct it
+  const c = $('checked'), b = c.getBoundingClientRect();
+  const x = (ev.clientX - b.left) * c.width / b.width / PX, y = ((ev.clientY - b.top) * c.height / b.height + CROP[0]) / PX;
+  const near = (bx, by) => Math.hypot(bx - x, by - y) <= S.R * 1.4;
+  for (const [q, j, bx, by] of answerBubbles()) if (near(bx, by)) {
+    cur.answers[q] = cur.answers[q] === S.OPTS[j] ? '-' : S.OPTS[j]; cur.edited.add('Q' + (q + 1)); return renderConfirm();
+  }
+  for (const [col, lab, bx, by] of idBubbles()) if (near(bx, by)) {
+    cur.chars[col] = cur.chars[col] === lab ? '' : lab; cur.typedNo = null; cur.edited.add('number'); return renderConfirm();
+  }
+  for (const [, g, bx, by] of groupBubbles()) if (near(bx, by)) { cur.group = cur.group === g ? '' : g; cur.edited.add('group'); return renderConfirm(); }
+});
+$('answers').addEventListener('click', ev => {   // cycle A B C D E - for one question
+  const q = ev.target.dataset?.q; if (q === undefined) return;
+  const seq = [...S.OPTS, '-'];
+  cur.answers[q] = seq[(seq.indexOf(cur.answers[q]) + 1) % seq.length]; cur.edited.add('Q' + (+q + 1)); renderConfirm();
+});
+$('inNo').addEventListener('change', () => { cur.typedNo = $('inNo').value.trim().toUpperCase(); cur.edited.add('number'); renderConfirm(); });
+$('inGroup').addEventListener('change', () => { cur.group = $('inGroup').value; cur.edited.add('group'); renderConfirm(); });
+$('btnRetake').addEventListener('click', () => { cur = null; show('vScan'); startCamera(); });
+
+function payload() {
+  const c = document.createElement('canvas'), s = 0.7;   // small JPEG of the name box + checked block, for disputes
+  c.width = Math.round($('checked').width * s); c.height = Math.round($('checked').height * s);
+  c.getContext('2d').drawImage($('checked'), 0, 0, c.width, c.height);
+  return { token: cfg.token, student_no: cur.number(), group: cur.group, answers: cur.answers.join(''), flags: cur.flagsText(),
+           timestamp: new Date().toISOString(), image: c.toDataURL('image/jpeg', 0.75).split(',')[1] };
+}
+
+async function post(body) {                        // text/plain: a "simple" request, no CORS preflight
+  const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
+function showResult(text, ok) { const e = $('result'); e.textContent = text; e.className = ok ? 'ok' : 'bad'; }
+function refreshPending() {
+  const n = store.get('omr_pending', []).length;
+  $('pending').textContent = n ? `${n} unsent` : ''; $('retryRow').classList.toggle('hidden', !n);
+}
+function describe(j) {
+  return `${j.name || '(number not on the class list)'} ${j.student_no || ''} — ${j.score === '' ? 'not graded' : j.score + '/' + j.max} ✓ saved` +
+         (j.replaced ? ' (replaced an earlier scan)' : '') + (j.flags ? `  ·  check: ${j.flags}` : '');
+}
+
+$('btnSend').addEventListener('click', async () => {
+  if (!cfg.url || !cfg.token) { show('vSettings'); $('setMsg').textContent = 'Set the web app URL and token first.'; return; }
+  const body = payload();
+  $('btnSend').disabled = true;
+  try {
+    const j = await post(body);
+    showResult(describe(j), !j.flags);
+  } catch (e) {
+    const q = store.get('omr_pending', []); q.push(body);
+    if (!store.set('omr_pending', q)) { delete body.image; store.set('omr_pending', q); }
+    showResult(`NOT sent (${e.message}). Kept on this phone: use "Send unsent scans".`, false);
+  } finally { $('btnSend').disabled = false; }
+  refreshPending(); cur = null; armed = false; show('vScan'); startCamera();
+});
+
+$('btnRetry').addEventListener('click', async () => {
+  const q = store.get('omr_pending', []), left = [], done = [];
+  for (const body of q) {
+    try { body.token = cfg.token; done.push(describe(await post(body))); } catch { left.push(body); }
+  }
+  store.set('omr_pending', left); refreshPending();
+  showResult(`${done.length} sent, ${left.length} still unsent.` + (done.length ? '\n' + done.join('\n') : ''), !left.length);
+});
+
+// settings
+$('btnSettings').addEventListener('click', () => { $('inUrl').value = cfg.url; $('inToken').value = cfg.token; stopCamera(); show('vSettings'); });
+$('btnSave').addEventListener('click', () => {
+  cfg = { url: $('inUrl').value.trim(), token: $('inToken').value.trim() }; store.set('omr_cfg', cfg);
+  show('vScan'); startCamera();
+});
+$('btnTest').addEventListener('click', async () => {
+  cfg = { url: $('inUrl').value.trim(), token: $('inToken').value.trim() };
+  $('setMsg').textContent = 'Testing…';
+  try { const j = await post({ token: cfg.token, ping: true }); $('setMsg').textContent = `OK: ${j.roster} students and ${j.keys} keys in the Sheet, ${j.scans} scans so far.`; }
+  catch (e) { $('setMsg').textContent = 'Failed: ' + e.message; }
+});
+
+// photo input
+$('btnPick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  const f = $('file').files[0]; $('file').value = ''; if (!f) return;
+  status('Reading the photo…');
+  try { const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); await readAndConfirm(bmp); }
+  catch (e) { status('Cannot read this photo: ' + e.message); }
+});
+
+async function readAndConfirm(src) {
+  busy = true; status('Reading…');
+  await new Promise(r => setTimeout(r, 30));       // let the status paint
+  try { openConfirm(readSheet(loadToCanvas(src))); }
+  catch (e) { status(e.message); }
+  finally { busy = false; }
+}
+
+// camera: live preview, frame guide, auto-capture when the four squares are steady
+async function startCamera() {
+  if (stream) return;
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { status('No camera here (the page must be opened over https). Use "Choose photo".'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+  } catch (e) {
+    status(e.name === 'NotAllowedError' ? 'Camera permission denied. Allow the camera for this site in the browser settings and reload, or use "Choose photo".'
+                                         : 'Camera not available (' + e.name + '). Use "Choose photo".');
+    return;
+  }
+  $('video').srcObject = stream;
+  try { await $('video').play(); } catch {}
+  status('Looking for the four corner squares…');
+  timer = setInterval(detectTick, 300);
+}
+function stopCamera() {
+  clearInterval(timer); timer = null;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('video').srcObject = null;
+}
+
+function drawGuide(corners, scale) {
+  const v = $('video'), g = $('guide'), b = g.getBoundingClientRect();
+  g.width = b.width * devicePixelRatio; g.height = b.height * devicePixelRatio;
+  const ctx = g.getContext('2d'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
+  const k = Math.min(g.width / vw, g.height / vh), ox = (g.width - vw * k) / 2, oy = (g.height - vh * k) / 2;
+  // frame guide: the coding block (182 x 86 mm between square centres) should fill about 85 % of the width
+  const gw = vw * k * 0.85, gh = gw * 86 / 182;
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2 * devicePixelRatio; ctx.setLineDash([10, 8]);
+  ctx.strokeRect((g.width - gw) / 2, (g.height - gh) / 2, gw, gh); ctx.setLineDash([]);
+  if (!corners) return;
+  ctx.strokeStyle = stableN ? 'rgb(80,200,80)' : 'rgb(255,190,0)'; ctx.lineWidth = 3 * devicePixelRatio;
+  ctx.beginPath();
+  corners.forEach(([x, y], i) => { const X = ox + x / scale * k, Y = oy + y / scale * k; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+  ctx.closePath(); ctx.stroke();
+}
+
+function detectTick() {
+  const v = $('video');
+  if (busy || !v.videoWidth) return;
+  const small = loadToCanvas(v, 800), scale = 800 / Math.max(v.videoWidth, v.videoHeight);
+  let c = null;
+  try { c = cornerSquares(toGray(small.rgba, small.w * small.h), small.w, small.h); } catch {}
+  if (!c) { armed = true; stableN = 0; lastC = null; drawGuide(null); status('Looking for the four corner squares…'); return; }
+  const move = lastC ? Math.max(...c.map((p, i) => Math.hypot(p[0] - lastC[i][0], p[1] - lastC[i][1]))) : 1e9;
+  stableN = move < 0.01 * small.w ? stableN + 1 : 0; lastC = c;
+  drawGuide(c, Math.min(1, scale));
+  if (!armed) { status('Saved. Put the next sheet under the camera.'); return; }
+  status(stableN ? 'Hold still…' : 'Squares found.');
+  if (stableN >= 2) { armed = false; stableN = 0; readAndConfirm(v); }
+}
+$('btnCapture').addEventListener('click', () => { if ($('video').videoWidth) readAndConfirm($('video')); else status('No camera picture: use "Choose photo".'); });
+
+window.OMR = { readSheet, loadToCanvas, cornerSquares, toGray, S };
+refreshPending();
+if (!cfg.url || !cfg.token) { show('vSettings'); $('setMsg').textContent = 'First use: enter the web app URL and token.'; }
+else startCamera();
+</script>
+</body>
+</html>
