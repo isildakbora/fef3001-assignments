@@ -101,12 +101,11 @@ label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
 'use strict';
 // ---------- sheet geometry (port of ../midterm2-instructor/sheet.py, mm from the top-left of page 1) ----------
 const LAYOUTS = { ABCD: [151, 9], AB: [157, 14] };   // group bubbles: first x and step
-const EXAMS = { MT1: 'ABCD', MT2: 'AB' };             // ?exam=MT2 (default MT1); the old ?groups=AB still means MT2
+const EXAMS = { MT1: 'ABCD', MT2: 'AB' };             // ?exam=MT2 (default MT1); the old ?groups=AB still means MT2. One Sheet (same URL, token) holds all exams
 const QS = new URLSearchParams(location.search);
 const EXAM = (QS.get('exam') || ((QS.get('groups') || '').toUpperCase() === 'AB' ? 'MT2' : 'MT1')).toUpperCase();
 if (!EXAMS[EXAM]) throw new Error('unknown exam ' + EXAM);
 const GROUPS = EXAMS[EXAM];
-const KEY_SFX = EXAM === 'MT1' ? '' : '_' + EXAM;    // each exam keeps its own Sheet URL, token and offline queue
 const S = {
   PAGE: [210, 297], FID: [[14, 31], [196, 31], [196, 117], [14, 117]], ORIENT: [22, 31, 3], R: 2.15,
   NAME_BOX: [24, 34, 134, 44], GROUP_BOX: [140, 34, 188, 44], GROUP_Y: 40.5, ID_WRITE: [50.5, 55.5],
@@ -445,7 +444,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
 };
 document.title = 'Sheet Scanner ' + EXAM; $('examName').textContent = '· ' + EXAM + ' (' + [...GROUPS].join('/') + ')';
-let cfg = store.get('omr_cfg' + KEY_SFX, { url: '', token: '' });
+let cfg = store.get('omr_cfg', { url: '', token: '' });
 let cur = null;                // the sheet on the confirm screen
 let last = null;               // {body, st} of the sheet sent last: its coloured result and the "Use <no>" resend
 let stream = null, armed = true, stableN = 0, lastC = null, lastScale = 1, busy = false, timer = null;
@@ -504,7 +503,7 @@ function payload() {
   const c = document.createElement('canvas'), s = 0.7;   // small JPEG of the name box + checked block, for disputes
   c.width = Math.round($('checked').width * s); c.height = Math.round($('checked').height * s);
   c.getContext('2d').drawImage($('checked'), 0, 0, c.width, c.height);
-  return { token: cfg.token, student_no: cur.number(), number_raw: cur.numberRaw(), group: cur.group, answers: cur.answers.join(''), flags: cur.flagsText(),
+  return { token: cfg.token, exam: EXAM, student_no: cur.number(), number_raw: cur.numberRaw(), group: cur.group, answers: cur.answers.join(''), flags: cur.flagsText(),
            timestamp: new Date().toISOString(), image: c.toDataURL('image/jpeg', 0.75).split(',')[1], name_image: cur.nameJpeg };
 }
 
@@ -518,7 +517,7 @@ async function post(body) {                        // text/plain: a "simple" req
 
 function showResult(text, ok) { const e = $('result'); e.textContent = text; e.className = ok ? 'ok' : 'bad'; }
 function refreshPending() {
-  const n = store.get('omr_pending' + KEY_SFX, []).length;
+  const n = store.get('omr_pending', []).length;
   $('pending').textContent = n ? `${n} unsent` : ''; $('retryRow').classList.toggle('hidden', !n);
 }
 function describe(j) {
@@ -555,8 +554,8 @@ $('btnSend').addEventListener('click', async () => {
     last = { body, st: cur }; showReply(j);
   } catch (e) {
     $('done').classList.add('hidden'); $('suggest').classList.add('hidden');
-    const q = store.get('omr_pending' + KEY_SFX, []); q.push(body);
-    if (!store.set('omr_pending' + KEY_SFX, q)) { delete body.image; delete body.name_image; store.set('omr_pending' + KEY_SFX, q); }
+    const q = store.get('omr_pending', []); q.push(body);
+    if (!store.set('omr_pending', q)) { delete body.image; delete body.name_image; store.set('omr_pending', q); }
     showResult(`NOT sent (${e.message}). Kept on this phone: use "Send unsent scans".`, false);
   } finally { $('btnSend').disabled = false; }
   refreshPending(); cur = null; armed = false; show('vScan'); startCamera();
@@ -573,24 +572,24 @@ function showDone(marks) {                         // the checked block again, c
 }
 
 $('btnRetry').addEventListener('click', async () => {
-  const q = store.get('omr_pending' + KEY_SFX, []), left = [], done = [];
+  const q = store.get('omr_pending', []), left = [], done = [];
   for (const body of q) {
     try { body.token = cfg.token; done.push(describe(await post(body))); } catch { left.push(body); }
   }
-  store.set('omr_pending' + KEY_SFX, left); refreshPending();
+  store.set('omr_pending', left); refreshPending();
   showResult(`${done.length} sent, ${left.length} still unsent.` + (done.length ? '\n' + done.join('\n') : ''), !left.length);
 });
 
 // settings
 $('btnSettings').addEventListener('click', () => { $('inUrl').value = cfg.url; $('inToken').value = cfg.token; stopCamera(); show('vSettings'); });
 $('btnSave').addEventListener('click', () => {
-  cfg = { url: $('inUrl').value.trim(), token: $('inToken').value.trim() }; store.set('omr_cfg' + KEY_SFX, cfg);
+  cfg = { url: $('inUrl').value.trim(), token: $('inToken').value.trim() }; store.set('omr_cfg', cfg);
   show('vScan'); startCamera();
 });
 $('btnTest').addEventListener('click', async () => {
   cfg = { url: $('inUrl').value.trim(), token: $('inToken').value.trim() };
   $('setMsg').textContent = 'Testing…';
-  try { const j = await post({ token: cfg.token, ping: true }); $('setMsg').textContent = `OK: ${j.roster} students and ${j.keys} keys in the Sheet, ${j.scans} scans so far.`; }
+  try { const j = await post({ token: cfg.token, exam: EXAM, ping: true }); $('setMsg').textContent = `OK (${j.exam || EXAM}): ${j.roster} students and ${j.keys} keys in the Sheet, ${j.scans} scans so far.`; }
   catch (e) { $('setMsg').textContent = 'Failed: ' + e.message; }
 });
 
