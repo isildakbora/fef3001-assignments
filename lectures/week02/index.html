@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 2 · Everyday AI tools and correct use</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:40px 72px 30px;display:none;flex-direction:column;gap:18px}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 64px/1.08 var(--serif);margin:0}
+h2{font:700 44px/1.12 var(--serif);margin:0}
+h3{font:600 24px var(--sans);margin:0 0 8px}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.muted{color:var(--muted)}
+.lead{font-size:28px;color:#3b4046}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px 24px}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.card.compact{padding:14px 18px;border-radius:12px}
+.q{font:600 34px/1.25 var(--serif);border-left:6px solid var(--amber);padding:6px 0 6px 22px}
+.q.small{font-size:29px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+pre{margin:0;font:400 20px/1.45 var(--mono);white-space:pre;overflow:auto;border-radius:10px;padding:14px 18px}
+pre.code{background:#FBFAF6;border:1px solid var(--rule)}
+pre.out{background:#1E2328;color:#EDE8DC}
+pre.out::before{content:"output";display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9aa0a6;margin-bottom:4px}
+.kw{color:var(--indigo);font-weight:600}.str{color:var(--teal)}.com{color:#8a8f96;font-style:italic}.num{color:var(--amber)}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:22px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:9px 12px;text-align:left}
+th{font-weight:600;color:var(--muted);font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+table.compact{font-size:20px}
+table.compact th{font-size:15px;padding:6px 10px}
+table.compact td{padding:6px 10px}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:14px;min-height:0}
+.stack.tight{gap:10px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:6px}
+.pipe div{flex:1;background:var(--card);border:1px solid var(--rule);padding:16px 14px;font-size:20px;position:relative;margin-right:26px;border-radius:10px}
+.pipe div:last-child{margin-right:0}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:22px}
+.pipe b{display:block;font-size:22px;margin-bottom:4px}
+.pipe small{color:var(--muted);font-size:16px}
+.pipe .here{border:2px solid var(--indigo);background:#EEF1FA}
+.bits{display:flex;height:54px;font:600 17px var(--mono);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.bits div{display:flex;align-items:center;justify-content:center;color:#fff}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.widget label{font:600 18px var(--sans);display:flex;gap:14px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--indigo);height:28px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:500 20px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:18px}
+canvas{width:100%;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px;display:block}
+.big{font:700 44px var(--mono)}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+video{height:540px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.97);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+#map h3{font:700 30px var(--serif);margin-bottom:10px}
+#map .sec{font:700 14px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:16px 0 4px}
+#map a{display:flex;gap:12px;font-size:19px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 15px var(--mono);min-width:26px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:18px 40px;font-size:21px;line-height:1.5}
+#notes h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:21px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:center;flex:1}
+.spacer{flex:1}
+/* lesson-specific plain academic additions */
+.logo{height:58px;width:auto;display:block;margin-bottom:6px;filter:brightness(0);opacity:.78}
+.tierlist{display:flex;flex-direction:column}
+.tier{display:grid;grid-template-columns:38px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.tier:last-child{border-bottom:0}
+.tier .n{font:700 21px var(--mono);color:var(--indigo);padding-top:1px}
+.tier b{font:600 21px var(--sans);display:block;line-height:1.25}
+.tier span{font-size:18px;color:#3b4046;line-height:1.3;display:block;margin-top:2px}
+.statbox{display:flex;flex-direction:column;gap:4px}
+.statbox .num{font:700 42px var(--mono);color:var(--indigo);line-height:1.05}
+.statbox .lab{font-size:18px;color:var(--muted);line-height:1.3}
+.minibars{display:flex;flex-direction:column;gap:12px}
+.mb{display:grid;grid-template-columns:150px 1fr 74px;gap:12px;align-items:center;font-size:19px}
+.mb .track{height:20px;background:var(--shade);border-radius:4px;overflow:hidden}
+.mb .fill{height:100%;background:var(--teal)}
+.mb.amber .fill{background:var(--amber)} .mb.coral .fill{background:var(--coral)}
+.mb.indigo .fill{background:var(--indigo)} .mb.muted .fill{background:var(--muted)}
+.mb b{font:600 20px var(--mono);text-align:right}
+.mb span{color:var(--ink)}
+.mini-label{font:600 15px var(--sans);color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:5px 11px;font:500 20px var(--mono)}
+.chip.hi{border-color:var(--amber);background:#FBF0D9;color:#7a5306}
+.chip.bad{border-color:var(--coral);background:#F6DCD6;color:#9b3524}
+.quote{font:600 27px/1.35 var(--serif)}
+.quote small{display:block;font:500 18px var(--sans);color:var(--muted);margin-top:10px}
+.cbox{display:flex;flex-direction:column;gap:8px}
+.cbox label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font:500 19px var(--sans);line-height:1.25}
+.cbox input{accent-color:var(--indigo);margin-top:3px;width:18px;height:18px}
+.portrait{display:flex;gap:12px;align-items:center;border-top:1px solid var(--rule);padding-top:10px}
+.portrait img{height:64px;width:auto;border:1px solid var(--rule);border-radius:6px}
+.portrait small{font-size:14px;color:var(--muted);line-height:1.25}
+.credits{font-size:18px;line-height:1.45;color:#3b4046}
+.credits b{color:var(--ink)}
+.credits ul{font-size:18px;line-height:1.35;gap:5px}
+.case-list{display:flex;flex-direction:column;gap:0}
+.case-item{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.case-item:last-child{border-bottom:0}
+.case-item .n{font:700 20px var(--mono);color:var(--indigo)}
+.case-item b{font:600 23px var(--sans)}
+.case-item em{display:block;font:400 19px var(--sans);color:#3b4046;margin-top:3px}
+.case-item span{font:600 18px var(--mono);color:var(--muted)}
+.steprow{display:grid;grid-template-columns:154px 1fr;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule);align-items:start}
+.steprow:last-child{border-bottom:0}
+.steprow b{font:600 19px var(--sans);color:var(--ink);line-height:1.3}
+.steprow p{font-size:19px;line-height:1.35;color:#2c3136}
+.cap{font-size:16px;color:var(--muted);line-height:1.35;margin-top:6px}
+.katex-display{margin:0.35em 0 !important}
+.formula{font-size:20px}
+.two-col-credits{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.two-col-credits h3{font-size:20px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Introduction to AI · Week 2</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked cases</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+<!-- ============================================================ LECTURE ============================================================ -->
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="2 min" data-title="Title">
+  <div class="title-grid">
+    <div class="stack">
+      <img class="logo" src="media/logo_ytu.svg" alt="Yıldız Technical University">
+      <span class="kicker">FEF3001 · Introduction to Artificial Intelligence · Fall 2026</span>
+      <h1>Everyday tools, <em>effective</em> use</h1>
+      <p class="lead">Week 2 · How a language model turns text into an answer, where that works and where it fails, and how a scientist uses it with discipline.</p>
+      <p style="margin-top:14px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted">Yıldız Technical University · Faculty of Arts and Sciences</span></p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Lecture · ≈90 min</h3><p style="font-size:21px">Five tiers of tools, inside an LLM, prompting, lab work, failure modes, and a four-step protocol.</p></div>
+      <div class="card teal"><h3>Worked cases · 4 cases</h3><p style="font-size:21px">Concrete estimates and checks with a computation notebook, one animation per case, and short exercises.</p></div>
+      <p class="muted" style="font-size:17px">Computation notebook: <a href="notebook.ipynb" style="color:var(--indigo)">notebook.ipynb</a></p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈2 min. Last week: what AI is, its history, and what it changes in work. Today: the tools students actually use, and what happens inside them. Message: AI amplifies what you understand and magnifies what you overlook. Course: FEF3001 Introduction to Artificial Intelligence, Yıldız Technical University, Faculty of Arts and Sciences, Fall 2026. Instructor: Prof. Dr. Bora Işıldak. Language: English.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="The landscape" data-time="5 min" data-title="Five tiers of everyday tools">
+  <span class="kicker">The landscape</span>
+  <h2>Five tiers of <em>everyday</em> tools</h2>
+  <p class="lead" style="font-size:25px">Not one chat window: general assistants, coding agents, tools that read images, search that cites sources, and exact calculators.</p>
+  <div class="cols w64">
+    <div class="tierlist">
+      <div class="tier"><span class="n">1</span><div><b>General assistants: drafting</b><span>ChatGPT, Claude, Gemini, Copilot: explanations, brainstorming, drafts, summaries.</span></div></div>
+      <div class="tier"><span class="n">2</span><div><b>Coding agents: inside your files</b><span>Cursor, GitHub Copilot, command-line agents: they read your project, run code and propose changes.</span></div></div>
+      <div class="tier"><span class="n">3</span><div><b>Vision: reading plots and photos</b><span>Spectra, micrographs, handwritten lab notes: description and interpretation, not precise measurement.</span></div></div>
+      <div class="tier"><span class="n">4</span><div><b>Search with sources</b><span>Perplexity, Semantic Scholar, Consensus, Elicit: they retrieve real papers first and answer from them.</span></div></div>
+      <div class="tier"><span class="n">5</span><div><b>Exact engines: calculate</b><span>Wolfram Alpha, SymPy, AlphaFold, pymatgen: deterministic tools an assistant can call.</span></div></div>
+    </div>
+    <div class="stack">
+      <div class="card compact"><div class="statbox"><span class="num">~900 M</span><span class="lab">ChatGPT weekly users · Feb 2026</span></div></div>
+      <div class="card compact"><div class="statbox"><span class="num">~1 M</span><span class="lab">tokens · largest context windows, 2026</span></div></div>
+      <div class="card amber compact"><p style="font-size:19px">Ask: which tiers do you already use? For science, tiers 2, 4 and 5 are often more reliable than plain chat.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min. Ask which tiers students use (most: tier 1 only). For science, tiers 2, 4 and 5 are often more reliable than plain chat. Sources: OpenAI via TechCrunch, 27 Feb 2026 (900 M weekly active users); context windows: Anthropic and OpenAI model docs, 2026 (about 1 M tokens).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="One job: guess the next token">
+  <span class="kicker">Inside an LLM · the job</span>
+  <h2>One job: guess the <em>next</em> token</h2>
+  <p class="lead" style="font-size:25px">Whatever you ask, a language model does one thing: given the text so far, it scores what could come next.</p>
+  <div class="q small">Predict: complete “The capital of Türkiye is …”. How sure are you, in percent?</div>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="step card indigo compact"><span class="tag model">A probability for every token</span><p style="font-size:21px;margin-top:8px">It gives a score to each of its ~100,000 tokens; softmax turns the scores into probabilities that add up to 1. Here “Ankara” gets 84%, and every other token a sliver.</p></div>
+      <div class="step card teal compact"><span class="tag check">Pick one, append it</span><p style="font-size:21px;margin-top:8px">The app draws one token with these chances, like a roulette wheel whose slices are the probabilities. “Ankara” joins the text.</p></div>
+    </div>
+    <div class="step widget" style="gap:8px">
+      <span class="mini-label">Illustrative scores z · softmax at T = 1</span>
+      <div class="minibars">
+        <div class="mb"><span>Ankara</span><div class="track"><div class="fill" style="width:84.5%"></div></div><b>84.5%</b></div>
+        <div class="mb"><span>a</span><div class="track"><div class="fill" style="width:4.2%"></div></div><b>4.2%</b></div>
+        <div class="mb"><span>located</span><div class="track"><div class="fill" style="width:3.1%"></div></div><b>3.1%</b></div>
+        <div class="mb"><span>Istanbul</span><div class="track"><div class="fill" style="width:2.3%"></div></div><b>2.3%</b></div>
+        <div class="mb"><span>home</span><div class="track"><div class="fill" style="width:1.9%"></div></div><b>1.9%</b></div>
+        <div class="mb muted"><span>others (~100k)</span><div class="track"><div class="fill" style="width:4.0%"></div></div><b>4.0%</b></div>
+      </div>
+      <p class="muted" style="font-size:17px">Scores: Ankara 4.0 · a 1.0 · located 0.7 · Istanbul 0.4 · home 0.2 · all other tokens 0.95 · sum 100.0%</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min. Take the prediction first (most say 90–100%). The wheel is computed: P = softmax(z) of illustrative scores z (Ankara 4.0, a 1.0, located 0.7, Istanbul 0.4, home 0.2, all other tokens 0.95) → 84.5% (shown 84%), 4.2, 3.1, 2.3, 1.9, 4.0%. The model never outputs “the answer”, only this distribution; choosing from it is a separate, simple step.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="Temperature: same prompt, different futures">
+  <span class="kicker">Inside an LLM · temperature</span>
+  <h2>Same prompt, different <em>futures</em></h2>
+  <p class="lead" style="font-size:24px">Three runs of “My favourite subject is…”: the wheel lands in different slices, and each pick sends the text down a different path.</p>
+  <div class="cols w46">
+    <div class="widget">
+      <label>temperature T <input type="range" id="temp-T" min="0.1" max="2" step="0.05" value="1"> <b id="temp-tv" style="font-family:var(--mono)"></b></label>
+      <div class="formula">$P_i = \dfrac{e^{z_i/T}}{\sum_j e^{z_j/T}}$</div>
+      <div class="readout">
+        <span>top token</span><b id="temp-top"></b>
+        <span>P(physics)</span><b id="temp-phys"></b>
+        <span>P(music)</span><b id="temp-music"></b>
+      </div>
+      <div class="card amber compact"><p style="font-size:18px"><b>Cold T = 0.2:</b> the top token wins (P(physics) = 97.5%). <b>Hot T = 1.5:</b> rare tokens get a chance; more variety, more surprises, more errors.</p></div>
+    </div>
+    <div class="stack">
+      <canvas id="temp-canvas" width="1100" height="520"></canvas>
+      <p class="cap">The Boltzmann factor again: at T → 0 the choice concentrates on the highest score (argmax, like a ground state). Low T for code and derivations; higher T for brainstorming. Many chat apps choose T for you. Scores are illustrative: physics 2.6, chemistry 1.8, maths 1.6, history 1.1, music 0.8. At T = 1 the three runs with u = 0.3, 0.6, 0.95 pick physics, chemistry, music.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min. Computed live: scores physics 2.6, chemistry 1.8, maths 1.6, history 1.1, music 0.8 (top five only). T = 1: 45.3 / 20.4 / 16.7 / 10.1 / 7.5% (source rounds to 45 / 20 / 17 / 10 / 8%). T = 0.2: physics 97.49% (shown 97.5%). T = 1.5: 36.1 / 21.2 / 18.5 / 13.3 / 10.9% (36 / 21 / 19 / 13 / 11%). The three runs use fixed random numbers u = 0.3, 0.6, 0.95 (inverse CDF), so the lecture is reproducible. Physics link: T → 0 picks the ground state (argmax). Rule of thumb: low T for code and derivations, higher T for brainstorming; many chat apps choose T for you.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="Autoregression: then do it again">
+  <span class="kicker">Inside an LLM · autoregression</span>
+  <h2>Then do it <em>again</em></h2>
+  <p class="lead" style="font-size:24px">The new token becomes part of the input, and the whole computation runs again for the next one. The answer is never planned in one go: it is grown token by token.</p>
+  <div class="cols w46">
+    <div class="widget">
+      <label>answer length (words) <input type="range" id="pass-w" min="50" max="1000" step="10" value="500"> <b id="pass-wv" style="font-family:var(--mono)"></b></label>
+      <div class="readout">
+        <span>words</span><b id="pass-words"></b>
+        <span>tokens ≈ passes</span><b id="pass-tokens"></b>
+        <span>rounded to 10</span><b id="pass-rule"></b>
+      </div>
+      <div class="card indigo compact"><p style="font-size:19px"><b>Why answers stream:</b> one token ≈ ¾ of an English word, so a 500-word answer takes about 670 full passes through the network. That is why text appears word by word, and why long answers cost more.</p></div>
+    </div>
+    <div class="stack">
+      <canvas id="pass-canvas" width="1100" height="540"></canvas>
+      <p class="cap">One full pass through the network per token. Drag the slider to see the linear cost: passes = words ÷ 0.75. Turkish needs more tokens for the same content (about 1.9× with GPT-4’s tokenizer).</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min. “Autoregressive”: each output is fed back as input (as in an AR time-series model). 500 / 0.75 ≈ 667 (OpenAI’s rule of thumb: 1 token ≈ ¾ English word; Turkish needs more tokens). The continuation on screen (“…which has been the capital since 1923.”) is illustrative; Ankara became the capital on 13 October 1923. A 500-word answer ≈ 670 passes (667 exact).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="Tokens: a model never sees letters">
+  <span class="kicker">Inside · tokens</span>
+  <h2>A model never sees <em>letters</em></h2>
+  <p class="lead" style="font-size:25px">Text is cut into tokens: whole words, pieces of words, punctuation. Each token is a number from a fixed vocabulary.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="q small">Predict: will a Turkish sentence need more tokens than the same sentence in English?</div>
+      <div class="steprow"><b>1 · Cut into pieces</b><p>Common words stay whole; rarer words split: “transform” + “ers”. The space usually belongs to the next token.</p></div>
+      <div class="steprow"><b>2 · Each piece is a number</b><p>The model only receives a list of integers. Each ID selects a learned vector: its embedding.</p></div>
+      <div class="steprow"><b>3 · Turkish costs more tokens</b><p>Tokenizers trained mostly on English cut Turkish finer: about 1.9× the tokens of English with GPT-4’s tokenizer. More cost, less context.</p></div>
+    </div>
+    <div class="stack">
+      <div class="card compact">
+        <span class="mini-label">Illustrative split</span>
+        <div class="chips" style="margin-top:8px"><span class="chip">The</span><span class="chip">students</span><span class="chip">are</span><span class="chip">learning</span><span class="chip">about</span><span class="chip hi">transform</span><span class="chip hi">ers</span><span class="chip">.</span></div>
+        <p class="muted" style="font-size:17px;margin-top:8px">Splits and IDs are illustrative; real tokenizers differ.</p>
+      </div>
+      <div class="card teal compact"><div class="statbox"><span class="num">100k–200k</span><span class="lab">subword tokens in the vocabulary: GPT-4 cl100k ≈ 100k · Llama 3 ≈ 128k · GPT-4o o200k ≈ 200k</span></div></div>
+      <div class="card amber compact"><p style="font-size:19px">Turkish premium: Petrov et al., “Language Model Tokenizers Introduce Unfairness Between Languages”, NeurIPS 2023 (≈1.9× for cl100k on FLORES-200; up to 15× for some languages).</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min. Splits and IDs on screen are illustrative. Vocabulary sizes: GPT-4 (cl100k) ≈ 100 k, Llama 3 ≈ 128 k, GPT-4o (o200k) ≈ 200 k. Turkish premium: Petrov et al., NeurIPS 2023 (≈1.9× for cl100k on FLORES-200; up to 15× for some languages).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="Embeddings: meaning becomes distance">
+  <span class="kicker">Inside · embeddings</span>
+  <h2>Meaning becomes <em>distance</em></h2>
+  <p class="lead" style="font-size:25px">Each token becomes a point in a space with thousands of dimensions. Before training the points are random.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="steprow"><b>Similar words, nearby points</b><p>Training moves words that appear in similar contexts close together: particles with particles, cities with cities.</p></div>
+      <div class="steprow"><b>Directions carry relations</b><p>king − man + woman lands nearest to queen: the step from man to woman points the same way as from king to queen.</p></div>
+      <div class="steprow"><b>Not three dimensions but thousands</b><p>We draw three. GPT-3 uses 12,288 numbers per token.</p></div>
+      <div class="card compact amber"><p style="font-size:18px">Mikolov et al., 2013 (word2vec): the analogy works when the input words are excluded from the nearest-neighbour search. GPT-3 d<sub>model</sub> = 12,288 (Brown et al., 2020). The drawing is illustrative, not a trained model.</p></div>
+    </div>
+    <div class="stack">
+      <canvas id="embed-canvas" width="1000" height="560"></canvas>
+      <p class="cap">Schematic in two dimensions: similar words cluster; the arrow man → woman is parallel to king → queen. Cloud positions are illustrative.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min. Mikolov et al., 2013 (word2vec): the analogy works when the input words are excluded from the nearest-neighbour search. GPT-3 d<sub>model</sub> = 12,288 (Brown et al., 2020). Cloud positions are illustrative.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="The transformer: every word looks back">
+  <span class="kicker">Inside · the transformer</span>
+  <h2>Every word looks <em>back</em></h2>
+  <p class="lead" style="font-size:24px">Input: “The cat sat on the”. Each token’s vector rises through a stack of identical layers.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="q small" style="font-size:25px">Predict: which earlier word matters most for guessing the next one?</div>
+      <div class="steprow"><b>Attention: who is relevant?</b><p>Each token compares itself with all earlier tokens and mixes in information from the relevant ones. It never sees the future. Attention weights = softmax(QKᵀ/√d).</p></div>
+      <div class="steprow"><b>Feed-forward: think alone</b><p>Then each token is transformed on its own by a small neural network: where much of the stored knowledge is thought to live.</p></div>
+      <div class="steprow"><b>Repeat, layer after layer</b><p>Attention + feed-forward, many times: 6 layers in the 2017 original (d = 512, 8 heads), 96 in GPT-3.</p></div>
+      <div class="steprow"><b>The top layer makes the wheel</b><p>The last token’s final vector becomes one score per vocabulary token: the slices of the wheel from the start of the chapter.</p></div>
+      <div class="steprow"><b>And the loop closes</b><p>The picked token is appended and this whole stack runs again: the autoregressive loop, seen from inside.</p></div>
+    </div>
+    <div class="stack">
+      <canvas id="attn-canvas" width="1000" height="560"></canvas>
+      <p class="cap">Illustrative attention from the last token (“the”) to earlier tokens; “cat” is the prediction most students give. Weights are illustrative, not measured. Vaswani et al., “Attention Is All You Need”, 2017; GPT-3: 96 layers (Brown et al., 2020).</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈8 min. The centrepiece. Attention weights = softmax(QKᵀ/√d) (Vaswani et al., “Attention Is All You Need”, 2017; base model 6 layers, d = 512, 8 heads). GPT-3: 96 layers (Brown et al., 2020). Weights and probabilities on screen are illustrative. Ask for the prediction before step 1: most say “cat”.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="Working memory: a long context is not perfect memory">
+  <span class="kicker">Working memory</span>
+  <h2>A long context is not a perfect <em>memory</em></h2>
+  <p class="lead" style="font-size:24px">Everything the model “remembers” in a conversation is the context window: today up to about a million tokens. Long is not the same as reliable.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="card amber compact"><span class="tag predict">Predict</span><p style="font-size:21px;margin-top:8px">With 20 documents, where should the answer sit for the model to find it: first, middle or last?</p></div>
+      <div class="card coral compact"><h3 style="font-size:21px">Worse than nothing</h3><p style="font-size:20px">Closed-book, with no documents, it scored 56%: at the worst positions the documents did not help.</p></div>
+      <div class="card green compact"><p style="font-size:20px"><b>Habit that survives:</b> put the key instruction and question at the start or end. Newer models are better, but the pattern holds.</p></div>
+      <p class="muted" style="font-size:17px">Liu et al., “Lost in the Middle”, TACL 2024 (arXiv 2307.03172), Table 6, GPT-3.5-Turbo, 20 documents. Context sizes: Anthropic and OpenAI docs, 2026.</p>
+    </div>
+    <div class="widget">
+      <span class="mini-label">GPT-3.5-Turbo · 20 documents · % answer found</span>
+      <div class="minibars">
+        <div class="mb"><span>First position</span><div class="track"><div class="fill" style="width:76%"></div></div><b>76%</b></div>
+        <div class="mb coral"><span>Middle (10th)</span><div class="track"><div class="fill" style="width:54%"></div></div><b>54%</b></div>
+        <div class="mb"><span>Last position</span><div class="track"><div class="fill" style="width:63%"></div></div><b>63%</b></div>
+        <div class="mb muted"><span>Closed-book (no docs)</span><div class="track"><div class="fill" style="width:56%"></div></div><b>56%</b></div>
+      </div>
+      <p class="muted" style="font-size:17px">Exact study values: 75.8% first · 53.8% middle (10th) · 63.2% last · 56.1% closed-book.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min. Liu et al., “Lost in the Middle”, TACL 2024 (arXiv 2307.03172), Table 6, GPT-3.5-Turbo, 20 documents: 75.8 / 53.8 (10th) / 63.2; closed-book 56.1. Newer models are better, but the habit holds: put the key instruction and question at the start or end. Context sizes: Anthropic and OpenAI docs, 2026.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Inside an LLM" data-time="41 min" data-title="Training: first it learns to continue text">
+  <span class="kicker">Inside · training</span>
+  <h2>First it learns to <em>continue</em> text</h2>
+  <p class="lead" style="font-size:24px">Pre-training: predict the next token on trillions of tokens, adjusting billions of weights a tiny bit after every mistake.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="steprow"><b>Then people rank its answers</b><p>Fine-tuning with human feedback teaches it to follow instructions. People preferred a 1.3-billion-parameter tuned model over the raw 175-billion one.</p></div>
+      <div class="steprow"><b>From completer to assistant</b><p>The same next-token machine, steered toward helpful answers. It was never trained to be true, only to be preferred.</p></div>
+      <div class="card amber compact"><span class="tag predict">Ask</span><p style="font-size:20px;margin-top:8px">Why might “preferred by people” and “true” sometimes disagree?</p></div>
+      <p class="muted" style="font-size:17px">Ouyang et al., 2022 (InstructGPT, RLHF): labelers preferred 1.3 B InstructGPT outputs to 175 B GPT-3.</p>
+    </div>
+    <div class="stack">
+      <canvas id="train-canvas" width="1000" height="520"></canvas>
+      <p class="cap">Pre-training loss curve: illustrative schematic, not measured data. The closing question sets up sycophancy and hallucination in failure modes.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min. Ouyang et al., 2022 (InstructGPT, RLHF): labelers preferred 1.3 B InstructGPT outputs to 175 B GPT-3. The loss curve on screen is illustrative. The closing question sets up sycophancy and hallucination (failure modes).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Prompting and reasoning" data-time="10 min" data-title="Prompting: a good prompt narrows the answers">
+  <span class="kicker">Prompting</span>
+  <h2>A good prompt narrows the <em>answers</em></h2>
+  <p class="lead" style="font-size:23px">A vague prompt leaves many plausible answers. Each constraint removes some, like boundary conditions on an equation.</p>
+  <div class="cols w46">
+    <div class="widget" style="padding:14px 18px;gap:9px">
+      <span class="mini-label">Layer the constraints</span>
+      <div class="cbox">
+        <label><input type="checkbox" class="pconstraint"> Role: physics teaching assistant</label>
+        <label><input type="checkbox" class="pconstraint"> Task: fit this UV-Vis peak</label>
+        <label><input type="checkbox" class="pconstraint"> Input: CSV columns</label>
+        <label><input type="checkbox" class="pconstraint"> Tools: SciPy only</label>
+        <label><input type="checkbox" class="pconstraint"> Level: second-year student</label>
+        <label><input type="checkbox" class="pconstraint"> Format: table, JSON, LaTeX or Python function</label>
+      </div>
+      <div style="font-size:19px">$H = -\sum_i p_i \log_2 p_i$ <span class="muted" style="font-size:16px">· Shannon (1948)</span></div>
+      <div class="portrait"><img src="media/shannon.jpg" alt="Claude Shannon"><small>Claude Shannon. Portrait: Jacobs, Konrad, CC BY-SA 2.0 de, Wikimedia Commons.</small></div>
+    </div>
+    <div class="stack">
+      <canvas id="prompt-canvas" width="1100" height="440"></canvas>
+      <div class="row" style="justify-content:space-between">
+        <span class="mini-label">Uncertainty</span><b id="prompt-state" style="font:700 21px var(--mono);color:var(--indigo)"></b>
+      </div>
+      <p class="cap">Schematic · not measured entropies. Structured output (a table, JSON, LaTeX or a Python function) is easier to check and to reproduce.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min. Shannon (1948): H = −Σ p log₂ p measures uncertainty; the picture is an analogy, the numbers are not measured. Live demo idea: the same question vague vs constrained. Role (physics teaching assistant) · task (fit this UV-Vis peak) · input (CSV columns) · tools (SciPy only) · level (second-year student). Ask for a format: a table, JSON, LaTeX or a Python function; structured output is easier to check and to reproduce.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Prompting and reasoning" data-time="10 min" data-title="Chain of thought: let it work step by step">
+  <span class="kicker">Reasoning</span>
+  <h2>Let it work <em>step by step</em></h2>
+  <p class="lead" style="font-size:24px">Grade-school maths problems: PaLM 540B solved 17.9% with a plain prompt and 56.9% when the examples showed the steps.</p>
+  <div class="cols w64">
+    <div class="widget">
+      <span class="mini-label">GSM8K · PaLM 540B · Wei et al., 2022</span>
+      <div class="minibars">
+        <div class="mb muted"><span>Plain prompt</span><div class="track"><div class="fill" style="width:17.9%"></div></div><b>17.9%</b></div>
+        <div class="mb"><span>Step-by-step examples</span><div class="track"><div class="fill" style="width:56.9%"></div></div><b>56.9%</b></div>
+      </div>
+      <div class="card teal compact"><div class="statbox"><span class="num">+39 pp</span><span class="lab">GSM8K · Wei et al., 2022 · few-shot worked examples in the prompt: Brown et al., 2020</span></div></div>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3 style="font-size:22px">Written steps are computation</h3><p style="font-size:21px">Each token gets a fixed amount of computation. Writing intermediate steps gives the model more passes to work with.</p></div>
+      <div class="card amber compact"><span class="tag predict">Try</span><p style="font-size:20px;margin-top:8px">“Solve step by step, check the units, then give the final number.” Today’s reasoning models do this on their own.</p></div>
+      <p class="muted" style="font-size:17px">The fixed-compute-per-token explanation is a common interpretation, not the paper’s claim.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min. Wei et al., 2022 (arXiv 2201.11903): PaLM 540B GSM8K 17.9 → 56.9 (+39 pp). Brown et al., 2020: few-shot in-context learning. The fixed-compute-per-token explanation is a common interpretation, not the paper’s claim.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="In the lab" data-time="11 min" data-title="Scientific coding: write the test before the code">
+  <span class="kicker">Scientific coding</span>
+  <h2>Write the test <em>before</em> the code</h2>
+  <p class="lead" style="font-size:23px">Give the data shape, the formula and the checks you expect. Then let the model write the NumPy or SciPy code.</p>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="card indigo compact"><h3 style="font-size:22px">Ask for assertions</h3><p style="font-size:20px">Conservation laws, units, array shapes, a case with a known answer. Code that runs is not code that is right.</p></div>
+      <div class="card amber compact"><span class="tag warn">Classic trap</span><p style="font-size:20px;margin-top:8px">Mixing shapes (N, 1) and (N,) silently gives an (N, N) array: no error, wrong result.</p></div>
+      <div class="card green compact"><p style="font-size:19px"><b>Practice:</b> test on a tiny input (N = 3) with an analytic answer before the real data. Read every line you run.</p></div>
+    </div>
+    <div class="stack" style="gap:10px">
+      <pre class="code">import numpy as np
+N = 3
+a = np.arange(N).reshape(N, 1)
+b = np.arange(N)
+diff = a - b
+print("a.shape =", a.shape)
+print("b.shape =", b.shape)
+print("(a - b).shape =", diff.shape)
+print("(a - b) =")
+print(diff)</pre>
+      <pre class="out">a.shape = (3, 1)
+b.shape = (3,)
+(a - b).shape = (3, 3)
+(a - b) =
+[[ 0 -1 -2]
+ [ 1  0 -1]
+ [ 2  1  0]]</pre>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min. Practice: test on a tiny input (N = 3) with an analytic answer before the real data. Read every line you run. The output block is copied verbatim from out/notebook.ipynb Part 5. Silent bugs are common: code runs, result wrong.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="In the lab" data-time="11 min" data-title="Images: good at shapes, bad at coordinates">
+  <span class="kicker">Images</span>
+  <h2>Good at <em>shapes</em>, bad at coordinates</h2>
+  <p class="lead" style="font-size:23px">Vision-language models can describe spectra, phase diagrams and micrographs. They see the image as patches, not as exact numbers.</p>
+  <div class="cols w46">
+    <div class="widget" style="padding:16px 20px;gap:10px">
+      <label>patch size <input type="range" id="patch-i" min="0" max="4" step="1" value="2"> <b id="patch-px" style="font-family:var(--mono)"></b></label>
+      <div class="readout">
+        <span>grid</span><b id="patch-grid"></b>
+        <span>image tokens</span><b id="patch-n"></b>
+      </div>
+      <p class="muted" style="font-size:17px">A 224 × 224 image cut into patches; larger patches mean fewer tokens. Default: 16 × 16-pixel patches, as in the ViT calculation (Dosovitskiy et al., 2021).</p>
+      <div class="card amber compact"><span class="tag warn">Interpret, don’t digitize</span><p style="font-size:18px;margin-top:7px">Ask for trends, peak assignments, descriptions. For numbers from a plot use a digitizer or the original data: WebPlotDigitizer or the raw file, never an AI reading of pixel positions.</p></div>
+    </div>
+    <div class="stack">
+      <canvas id="patch-canvas" width="1000" height="560"></canvas>
+      <p class="cap">Current models use various resolutions and patch sizes; the principle holds. The image becomes a sequence of patch tokens.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min. Dosovitskiy et al., 2021 (ViT): 224/16 = 14, 14 × 14 = 196 patches. Current models use various resolutions and patch sizes; the principle holds. 196 patches, each treated like a token. A patch is 16 × 16 = 256 pixels. For numbers from a plot use WebPlotDigitizer or the raw file, never an AI reading of pixel positions.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Failure modes" data-time="13 min" data-title="Failure modes: no way back">
+  <span class="kicker">Failure modes</span>
+  <h2>No way <em>back</em></h2>
+  <p class="lead" style="font-size:23px">Back to “The capital of Türkiye is …”, now at a high temperature: the wheel is flatter, and wrong tokens get real slices.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="step card coral compact"><span class="tag warn">A wrong pick</span><p style="font-size:21px;margin-top:8px">At T = 2 “Istanbul” has 8.5% of the wheel: about 1 run in 12 lands there. Once picked, it is part of the text.</p></div>
+      <div class="step card amber compact"><span class="tag">Fluent after the error</span><p style="font-size:21px;margin-top:8px">“…is Istanbul, a city of over 15 million.” Every later token is predicted from the text so far, mistake included. Each piece sounds right; the claim is false.</p></div>
+      <p class="muted" style="font-size:17px">Real chat apps use lower T, but the mechanism is general: the model conditions on its own output and never revises a token. Istanbul’s population is over 15 million (TÜİK, 2023), which makes the false claim more convincing.</p>
+    </div>
+    <div class="widget">
+      <span class="mini-label">Same scores, divided by T = 2</span>
+      <div class="chips"><span class="chip">The</span><span class="chip">capital</span><span class="chip">of</span><span class="chip">Türkiye</span><span class="chip">is</span><span class="chip bad">Istanbul</span><span class="muted" style="align-self:center">→ fluent, false</span></div>
+      <div class="minibars" style="margin-top:4px">
+        <div class="mb"><span>Ankara</span><div class="track"><div class="fill" style="width:51.3%"></div></div><b>51.3%</b></div>
+        <div class="mb coral"><span>Istanbul</span><div class="track"><div class="fill" style="width:8.5%"></div></div><b>8.5%</b></div>
+        <div class="mb muted"><span>a</span><div class="track"><div class="fill" style="width:11.5%"></div></div><b>11.5%</b></div>
+        <div class="mb muted"><span>located</span><div class="track"><div class="fill" style="width:9.9%"></div></div><b>9.9%</b></div>
+        <div class="mb muted"><span>home</span><div class="track"><div class="fill" style="width:7.7%"></div></div><b>7.7%</b></div>
+        <div class="mb muted"><span>others</span><div class="track"><div class="fill" style="width:11.2%"></div></div><b>11.2%</b></div>
+      </div>
+      <p class="muted" style="font-size:17px">softmax(z / 2) of the same illustrative scores: Ankara 51.3%, Istanbul 8.5% (about 1 in 12). If the units do not balance, the derivation is wrong however convincing it sounds: check each fluent piece.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min. Computed: softmax(z / 2) of the same scores → Ankara 51.3%, Istanbul 8.5%. Real chat apps use lower T, but the mechanism is general: the model conditions on its own output and never revises a token, so an early error propagates fluently. Istanbul’s population is over 15 million (TÜİK, 2023), which makes the false claim more convincing. Bridge to hallucination. The continuation “…is Istanbul, a city of over 15 million.” is illustrative.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Failure modes" data-time="13 min" data-title="Fluent is not the same as true">
+  <span class="kicker">Failure modes</span>
+  <h2>Fluent is not the same as <em>true</em></h2>
+  <p class="lead" style="font-size:23px">The model writes the most plausible continuation. When it does not know a fact, a fluent invention is often the most plausible text.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="card amber compact"><span class="tag predict">Predict first</span><p style="font-size:20px;margin-top:7px">In one study, what share of GPT-3.5’s citations did not exist: about 5%, 20%, or 55%?</p></div>
+      <div class="cols" style="gap:16px">
+        <div class="card coral compact"><div class="statbox"><span class="num" style="color:var(--coral)">55%</span><span class="lab">GPT-3.5 citations fabricated</span></div></div>
+        <div class="card compact"><div class="statbox"><span class="num">18%</span><span class="lab">GPT-4 citations fabricated</span></div></div>
+      </div>
+      <div class="card compact"><p style="font-size:20px"><b>The invented reference:</b> real-looking authors, journals and DOIs. Study: Walters &amp; Wilder, Scientific Reports 2023 (636 citations, 84 papers). Search tools with sources (tier 4) reduce, but do not remove, the problem.</p></div>
+      <p class="muted" style="font-size:18px">Also: <b>sycophancy</b> — models tend to agree with the user.</p>
+    </div>
+    <div class="stack">
+      <div class="card quote">“The first principle is that you must not fool yourself — and you are the easiest person to fool.”<small>Richard Feynman, “Cargo Cult Science”, 1974</small></div>
+      <div class="card indigo compact"><p style="font-size:20px">Fluency is high; truth is not guaranteed. The model was trained to be preferred, not to be true. Treat every reference as unverified until you check it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min. Walters &amp; Wilder, Scientific Reports 2023 (636 citations, 84 papers): 55% fabricated (GPT-3.5), 18% (GPT-4). Search tools with sources (tier 4) reduce, but do not remove, the problem. Feynman, “Cargo Cult Science”, 1974. Also mention sycophancy: models tend to agree with the user.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Failure modes" data-time="13 min" data-title="Compute limits: why 357 × 892 is risky">
+  <span class="kicker">Compute limits</span>
+  <h2>Why <em>357 × 892</em> is risky</h2>
+  <p class="lead" style="font-size:23px">Long multiplication needs exact, step-by-step carrying. In 2023 GPT-4 got 3-digit × 3-digit products right 59% of the time, and near zero for longer numbers.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="card compact"><div class="statbox"><span class="num">59%</span><span class="lab">GPT-4, 3 × 3 digits, 2023 · Dziri et al., “Faith and Fate”, NeurIPS 2023 (arXiv 2305.18654)</span></div></div>
+      <div class="card indigo compact"><h3 style="font-size:22px">Let code calculate</h3><p style="font-size:20px">Ask the model to write Python or SymPy, or call a calculator. Newer assistants often do this by themselves; check that they did.</p></div>
+      <div class="card amber compact"><h3 style="font-size:20px">Division of labour</h3><p style="font-size:20px">Language model: plan and write the code. Deterministic tool: the arithmetic.</p></div>
+      <p class="muted" style="font-size:17px">2026 models are better without tools but still degrade with digit count.</p>
+    </div>
+    <div class="stack">
+      <pre class="code">a, b = 357, 892
+print(f"{a} × {b} = {a*b:,}")</pre>
+      <pre class="out">357 × 892 = 318,444</pre>
+      <div class="card green compact"><span class="tag check">Check</span><p style="font-size:21px;margin-top:8px"><b>357 × 892 = 318,444</b><br>With code, exact. Worked case 4 shows the full split and the modulo-9 check.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min. Dziri et al., “Faith and Fate”, NeurIPS 2023 (arXiv 2305.18654): GPT-4 59% on 3×3-digit multiplication, accuracy falling toward zero as size grows. 2026 models are better without tools but still degrade with digit count. 357 × 892 = 318,444. The output block is copied verbatim from out/notebook.ipynb Part 4.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Protocol and recap" data-time="9 min" data-title="The protocol: never trust without an independent check">
+  <span class="kicker">The protocol</span>
+  <h2>Never trust without an <em>independent</em> check</h2>
+  <p class="lead" style="font-size:24px">Four habits for using AI in coursework, lab reports and research.</p>
+  <div class="cols" style="gap:20px">
+    <div class="card indigo"><span class="tag model">1</span><h3 style="font-size:24px;margin-top:8px">Specify and constrain</h3><p style="font-size:21px">Role, data format, units, tools, level. Precise questions get reproducible answers.</p></div>
+    <div class="card teal"><span class="tag setup">2</span><h3 style="font-size:24px;margin-top:8px">Let code compute</h3><p style="font-size:21px">The model writes and explains; Python, SymPy or a calculator does the arithmetic.</p></div>
+    <div class="card amber"><span class="tag check">3</span><h3 style="font-size:24px;margin-top:8px">Test invariants</h3><p style="font-size:21px">Limiting cases, units, a known answer. If the units do not balance, the derivation is wrong however convincing it sounds.</p></div>
+    <div class="card coral"><span class="tag warn">4</span><h3 style="font-size:24px;margin-top:8px">You are responsible</h3><p style="font-size:20px">Your name is on the report. “The AI wrote it” is not a defence. Next weeks: verifying outputs (week 3) and academic integrity (week 4).</p></div>
+  </div>
+  <aside class="notes"><p>≈6 min. Have students write the four steps down. Bridge to weeks 3–4 of the course form.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Protocol and recap" data-time="9 min" data-title="Recap and exit question">
+  <span class="kicker">Recap</span>
+  <h2>Use the tool, don’t be <em>fooled</em> by it</h2>
+  <p class="lead" style="font-size:27px">Tokens, vectors, attention, one token at a time: fluent by design, true only when checked.</p>
+  <div class="q">Exit question: pick one formula from your courses. What one-line check would catch a wrong AI answer?</div>
+  <div class="cols" style="gap:20px">
+    <div class="card compact"><p style="font-size:20px"><b>Tokens and passes:</b> one token ≈ ¾ word; long answers cost more; Turkish about 1.9× English tokens.</p></div>
+    <div class="card compact"><p style="font-size:20px"><b>Temperature and context:</b> high T lets wrong tokens in; long context is not perfect memory.</p></div>
+    <div class="card compact"><p style="font-size:20px"><b>Images and arithmetic:</b> interpret shapes, do not digitize; let code compute exact numbers.</p></div>
+    <div class="card compact"><p style="font-size:20px"><b>Truth:</b> fluent is not true; fabricated references and sycophancy are real failure modes.</p></div>
+  </div>
+  <p class="muted" style="font-size:19px">Next week · Evaluating and verifying AI outputs</p>
+  <aside class="notes"><p>≈3 min. Collect exit answers. Total ≈91 min plus discussion. Next week · Evaluating and verifying AI outputs.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Protocol and recap" data-time="9 min" data-title="Sources and credits">
+  <span class="kicker">Sources and credits</span>
+  <h2>Where the figures come from</h2>
+  <div class="two-col-credits">
+    <div class="credits">
+      <h3>Sources named in the lesson</h3>
+      <ul>
+        <li>OpenAI via TechCrunch, 27 Feb 2026: ChatGPT ~900 M weekly users; Anthropic and OpenAI model docs, 2026: ~1 M-token context windows.</li>
+        <li>Mikolov et al., 2013 (word2vec); Vaswani et al., 2017 (“Attention Is All You Need”, 6 layers, d = 512, 8 heads); Brown et al., 2020 (few-shot, GPT-3 d<sub>model</sub> = 12,288, 96 layers).</li>
+        <li>Petrov et al., NeurIPS 2023 (tokenizer unfairness, ≈1.9×; up to 15× for some languages); Liu et al., TACL 2024 (arXiv 2307.03172, Table 6).</li>
+        <li>Ouyang et al., 2022 (InstructGPT, RLHF; 1.3 B vs 175 B); Shannon, 1948 (H = −Σ p log₂ p); Wei et al., 2022 (arXiv 2201.11903; GSM8K 17.9% → 56.9%).</li>
+      </ul>
+    </div>
+    <div class="credits">
+      <h3>Sources, images and credits</h3>
+      <ul>
+        <li>Dosovitskiy et al., 2021 (ViT: 224/16 = 14, 14 × 14 = 196 patches); Walters &amp; Wilder, Scientific Reports 2023 (636 citations, 84 papers; 55% and 18% fabricated).</li>
+        <li>Feynman, “Cargo Cult Science”, 1974; Dziri et al., “Faith and Fate”, NeurIPS 2023 (arXiv 2305.18654; 59% on 3×3 digits); TÜİK, 2023 (Istanbul over 15 million); Ankara became capital 13 October 1923.</li>
+        <li><b>Credits:</b> All 3D scenes are schematic illustrations drawn in code; figures and sources are named on each stop and in the speaker notes.<br>Portrait: Shannon — Jacobs, Konrad, CC BY-SA 2.0 de (Wikimedia Commons).</li>
+        <li>Yıldız Technical University logo: course asset (<code>media/logo_ytu.svg</code>). Illustrative scores, token splits, embeddings, attention weights, entropy picture and loss curve are schematic, not measured model outputs.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Every factual claim and its source is kept from the Week 2 source stops and speaker notes. Images: Yıldız Technical University logo from the course assets; portrait of Claude Shannon by Jacobs, Konrad, CC BY-SA 2.0 de, Wikimedia Commons. Illustrative material is labelled as such.</p></aside>
+</section>
+
+<!-- ============================================================ WORKED CASES ============================================================ -->
+<section class="slide" data-track="lab" data-section="Worked cases · Orientation" data-time="8 min" data-title="Worked cases: four estimates and checks">
+  <span class="kicker">Worked cases · Orientation</span>
+  <h2>Four estimates and checks</h2>
+  <p class="lead" style="font-size:24px">For this non-technical week, each worked case is a concrete exercise or case analysis taken from the source material: predict first, follow the walkthrough and animation, then try your turn.</p>
+  <div class="cols w64">
+    <div class="case-list">
+      <div class="case-item"><span class="n">1</span><div><b>Reading the next-token wheel</b><em>Softmax at T = 1 and T = 2, and why the ratio is exp(-1.8).</em></div><span>18 min</span></div>
+      <div class="case-item"><span class="n">2</span><div><b>Token budget of an answer</b><em>English vs Turkish passes for a 500-word answer.</em></div><span>18 min</span></div>
+      <div class="case-item"><span class="n">3</span><div><b>How many tokens is an image?</b><em>224 × 224 image cut into 16 × 16 pixel patches.</em></div><span>18 min</span></div>
+      <div class="case-item"><span class="n">4</span><div><b>When to let code do the arithmetic</b><em>Exact 357 × 892 and a one-line modulo-9 check.</em></div><span>18 min</span></div>
+    </div>
+    <div class="stack">
+      <div class="card indigo compact"><h3 style="font-size:21px">How each case runs</h3><p style="font-size:19px">Question with a prediction → walkthrough with stages → animation → your turn with a notebook check.</p></div>
+      <div class="card teal compact"><h3 style="font-size:21px">Computation notebook</h3><p style="font-size:19px">Open <a href="notebook.ipynb" style="color:var(--indigo)">notebook.ipynb</a> beside the lesson. Every figure on the slides is printed there; the Your turn cells start as <code>None</code> and print only “passed” or “not yet”.</p></div>
+      <p class="muted" style="font-size:17px">Timing plan: 8 min introduction · four cases at 18 min each · 10 min wrap-up.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>8 min introduction. Explain the rhythm: commit to a prediction, follow the reasoning, watch the animation with pauses, then solve the short Your turn task in the notebook. Total worked-cases time: 8 + 4 × 18 + 10 = 90 min.</p></aside>
+</section>
+
+<!-- Case 1 -->
+<section class="slide" data-track="lab" data-section="Case 1 · Reading the next-token wheel" data-time="18 min" data-title="Case 1: question">
+  <span class="kicker">Case 1 · Notebook Part 1</span>
+  <h2>Reading the next-token wheel</h2>
+  <div class="q small">The prompt is “The capital of Türkiye is …”. With the illustrative scores below, what is P(Ankara) at T = 1? What happens to P(Istanbul) when T rises to T = 2?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="font-size:22px;margin-top:10px">Write your guess for P(Ankara) at T = 1 (in percent) and say whether P(Istanbul) increases or decreases at T = 2. Commit before computing.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="font-size:20px;margin-top:10px">Illustrative scores: Ankara 4.0 · a 1.0 · located 0.7 · Istanbul 0.4 · home 0.2 · all other tokens 0.95 (one slice for ~100k tokens).</p><p style="font-size:20px;margin-top:6px">$P_i = \dfrac{e^{z_i/T}}{\sum_j e^{z_j/T}}$</p></div>
+  </div>
+  <aside class="notes"><p>18 min total: 3 min predict, 6 min walkthrough, 4 min animation, 5 min your turn. Answer: T = 1 gives Ankara 84.5% (shown 84%), Istanbul 2.3%; T = 2 gives Ankara 51.3%, Istanbul 8.5%, about 1 run in 12. Scores and probabilities are illustrative, as in the source scene.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Reading the next-token wheel" data-time="18 min" data-title="Case 1: walkthrough">
+  <span class="kicker">Case 1 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span><p style="font-size:21px;margin-top:6px">Softmax turns scores into probabilities: $P_i = e^{z_i/T} / \sum_j e^{z_j/T}$. Subtract the maximum score for stable computation; the normalising sum cancels in any ratio.</p></div>
+      <div class="step"><span class="tag">Reasoning · T = 1</span><p style="font-size:21px;margin-top:6px">Exponentiate the scores and divide by their sum. Ankara takes most of the wheel; the wrong capital Istanbul gets only a sliver.</p></div>
+      <div class="step"><span class="tag">Reasoning · T = 2</span><p style="font-size:21px;margin-top:6px">Divide every score by 2 before exponentiating: the distribution flattens. Istanbul rises to 8.5%; 1 / 0.085 ≈ 12, so about 1 run in 12.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span>
+        <table class="compact" style="margin-top:6px">
+          <thead><tr><th>token</th><th>z</th><th>T = 1</th><th>T = 2</th></tr></thead>
+          <tbody>
+            <tr><td>Ankara</td><td>4.0</td><td><b>84.5%</b></td><td><b>51.3%</b></td></tr>
+            <tr><td>a</td><td>1.0</td><td>4.2%</td><td>11.5%</td></tr>
+            <tr><td>located</td><td>0.7</td><td>3.1%</td><td>9.9%</td></tr>
+            <tr><td>Istanbul</td><td>0.4</td><td>2.3%</td><td><b>8.5%</b></td></tr>
+            <tr><td>home</td><td>0.2</td><td>1.9%</td><td>7.7%</td></tr>
+            <tr><td>others (~100k)</td><td>0.95</td><td>4.0%</td><td>11.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="step card green compact"><span class="tag check">Check</span><p style="font-size:20px;margin-top:7px">Sum = 100.0% at both temperatures. Ratio P(Istanbul)/P(Ankara) = 8.5 / 51.3 = 0.166 ≈ exp((0.4 − 4.0)/2) = exp(−1.8) = 0.165. The normalising sum cancels.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Pacing: reveal model, then T = 1, then T = 2, then the table and check. Common mistakes: dividing probabilities instead of scores, forgetting that “others” is one slice representing ~100k tokens, or rounding before exponentiating. Check that each column adds to 100%. Ratio is independent of the partition of the other tokens because it is exp((z_Istanbul − z_Ankara)/T).</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Reading the next-token wheel" data-time="18 min" data-title="Case 1: animation">
+  <span class="kicker">Case 1 · Animation</span>
+  <h2 style="font-size:36px">Softmax at T = 1 and T = 2</h2>
+  <video src="media/p1_next_token.mp4" poster="media/p1_next_token.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation length ≈30 s. Pause after the T = 1 bars and ask which token is largest and by how much. Pause after the T = 2 bars and ask what happened to Ankara and Istanbul. At the check, ask why the ratio equals exp(−1.8) before showing the next slide.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Reading the next-token wheel" data-time="18 min" data-title="Your turn 1">
+  <span class="kicker">Case 1 · Your turn</span>
+  <h2 style="font-size:38px">Why does the ratio equal exp(-1.8)?</h2>
+  <div class="cols">
+    <pre class="code"># At T = 2, compute P(Istanbul) / P(Ankara)
+# from the scores Ankara 4.0 and Istanbul 0.4.
+your_turn_1 = None
+
+check("Your turn 1: ratio at T = 2 is exp(-1.8) ≈ 0.165",
+      your_turn_1 is not None and
+      abs(your_turn_1 - math.exp(-1.8)) &lt; 0.01)</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Write both probabilities with the same normalising sum Z.</li><li>Divide: Z cancels, leaving a ratio of two exponentials.</li><li>Use T = 2 and the score gap 4.0 − 0.4 = 3.6.</li></ul><p style="font-size:20px;margin-top:10px">The answer is about 0.165; check that it matches 8.5 / 51.3 = 0.166.</p></div>
+  </div>
+  <aside class="notes"><p>Answer: exp((0.4 − 4.0)/2) = exp(−1.8) ≈ 0.165. Common mistakes: using T = 1, dividing scores rather than exponentials, or taking the wrong sign in the score gap. The check in the notebook prints passed when your number is within 0.01.</p></aside>
+</section>
+
+<!-- Case 2 -->
+<section class="slide" data-track="lab" data-section="Case 2 · Token budget of an answer" data-time="18 min" data-title="Case 2: question">
+  <span class="kicker">Case 2 · Notebook Part 2</span>
+  <h2>Token budget of an answer</h2>
+  <div class="q small">A 500-word English answer: how many full passes through the network does it take? How many for the same content in Turkish with GPT-4’s tokenizer?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="font-size:22px;margin-top:10px">Guess the pass count for 500 English words. Will the Turkish count be larger by 1.1×, 1.9× or 5×? Write both guesses before computing.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="font-size:21px;margin-top:10px">One token ≈ ¾ of an English word (0.75 word per token). One full pass through the network per token.</p><p style="font-size:21px;margin-top:6px">Turkish ≈ 1.9× the tokens of English with GPT-4’s cl100k tokenizer (Petrov et al., 2023).</p></div>
+  </div>
+  <aside class="notes"><p>18 min total: 3 min predict, 6 min walkthrough, 4 min animation, 5 min your turn. Answer: 500 / 0.75 = 666.7 ≈ 667 English tokens/passes, displayed as ≈670; Turkish 666.7 × 1.9 = 1266.7 ≈ 1267 passes, 600 more passes than English. Ratio 1267/667 = 1.90. Common mistake: multiplying 500 by 0.75 instead of dividing.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Token budget of an answer" data-time="18 min" data-title="Case 2: walkthrough">
+  <span class="kicker">Case 2 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag setup">Setup</span><p style="font-size:22px;margin-top:6px">A token is about ¾ of an English word. A 500-word answer is grown one token at a time, and each token needs one full pass through the network.</p></div>
+      <div class="step"><span class="tag model">Model</span><p style="font-size:22px;margin-top:6px">$\text{tokens} = \dfrac{\text{words}}{0.75}$, and $\text{passes} = \text{tokens}$ because every token is one pass.</p></div>
+      <div class="step"><span class="tag">Reasoning</span><p style="font-size:22px;margin-top:6px">English: 500 ÷ 0.75 = 666.7 ≈ 667 passes; the source displays ≈ 670 passes. Turkish: multiply by 1.9 before rounding: 666.7 × 1.9 = 1266.7 ≈ 1267 passes.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span><div class="card compact" style="margin-top:6px"><div class="minibars">
+        <div class="mb"><span>English</span><div class="track"><div class="fill" style="width:52.6%"></div></div><b>667</b></div>
+        <div class="mb amber"><span>Turkish</span><div class="track"><div class="fill" style="width:100%"></div></div><b>1267</b></div>
+      </div><p style="font-size:20px;margin-top:10px">About 1.9× the passes · +600 passes · more cost, less context.</p></div></div>
+      <div class="step card green compact"><span class="tag check">Check</span><p style="font-size:20px;margin-top:7px">667 × 0.75 = 500.25 ≈ 500 words back. 1267 / 667 = 1.90 ≈ 1.9×. Rounding matters: keep exact values until the final display.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Reveal setup, model, reasoning, then result and check. Emphasise that “≈670” is the rounded rule-of-thumb display while 500/0.75 = 666.7 ≈ 667 exactly. Source notes: 500 / 0.75 ≈ 667 (OpenAI’s rule of thumb: 1 token ≈ ¾ English word; Turkish needs more tokens). Turkish premium: Petrov et al., NeurIPS 2023 (≈1.9× for cl100k on FLORES-200; up to 15× for some languages).</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Token budget of an answer" data-time="18 min" data-title="Case 2: animation">
+  <span class="kicker">Case 2 · Animation</span>
+  <h2 style="font-size:36px">From words to tokens to passes</h2>
+  <video src="media/p2_token_budget.mp4" poster="media/p2_token_budget.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation length ≈30 s. Pause after the English equation and ask students to verify 667 × 0.75. Pause at the Turkish bar and ask why the bar is longer: more tokens for the same content means more cost and less room in the context window.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Token budget of an answer" data-time="18 min" data-title="Your turn 2">
+  <span class="kicker">Case 2 · Your turn</span>
+  <h2 style="font-size:38px">Your turn: 300 words, English and Turkish</h2>
+  <div class="cols">
+    <pre class="code"># English passes and Turkish passes for a 300-word answer.
+your_turn_2 = None
+
+check("Your turn 2: 300 words -> 400 English passes; "
+      "760 Turkish tokens/passes",
+      your_turn_2 is not None and
+      your_turn_2[0] == 400 and your_turn_2[1] == 760)</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Divide 300 by 0.75 for the English pass count.</li><li>Multiply the English token count by 1.9, then round.</li><li>Return a pair: (English, Turkish).</li></ul><p style="font-size:20px;margin-top:10px">300 ÷ 0.75 = 400; 400 × 1.9 = 760, so the pair is (400, 760).</p></div>
+  </div>
+  <aside class="notes"><p>Answer: (400, 760). Common mistakes: using 0.75 as a multiplier (gives 225) or multiplying 300 by 1.9 before converting to tokens. Check that 400 × 0.75 = 300 and 760 / 400 = 1.9.</p></aside>
+</section>
+
+<!-- Case 3 -->
+<section class="slide" data-track="lab" data-section="Case 3 · How many tokens is an image?" data-time="18 min" data-title="Case 3: question">
+  <span class="kicker">Case 3 · Notebook Part 3</span>
+  <h2>How many tokens is an image?</h2>
+  <div class="q small">A 224 × 224 pixel image is cut into 16 × 16 pixel patches. How many patch tokens is that? And if a labmate asks for the exact peak position from a spectrum screenshot, what can you trust?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="font-size:22px;margin-top:10px">Is the patch count closer to 50, 200 or 5,000? Then predict whether patch tokens can preserve exact coordinates of a peak.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="font-size:21px;margin-top:10px">Image side 224 pixels; patch side 16 pixels. Patch count = (image side ÷ patch side)².</p><p style="font-size:21px;margin-top:6px">Vision transformer: Dosovitskiy et al., 2021. Each patch is treated like a token.</p></div>
+  </div>
+  <aside class="notes"><p>18 min total: 3 min predict, 6 min walkthrough, 4 min animation, 5 min your turn. Answer: 224 / 16 = 14; 14 × 14 = 196 patches = 196 tokens. Each patch is 16 × 16 = 256 pixels; 196 × 256 = 50,176 = 224². Interpretation: describe trends, peak assignments and shapes; for exact numbers use WebPlotDigitizer or the raw data file, never an AI reading of pixel positions.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · How many tokens is an image?" data-time="18 min" data-title="Case 3: walkthrough">
+  <span class="kicker">Case 3 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span><p style="font-size:22px;margin-top:6px">Cut the image into a square grid of patches. Both sides use the same patch size, so the grid has $n = 224 / 16$ patches per side and $n^2$ tokens in total.</p></div>
+      <div class="step"><span class="tag">Reasoning</span><p style="font-size:22px;margin-top:6px">224 ÷ 16 = 14 patches per side. Then 14 × 14 = 196 patches. Each patch is 16 × 16 = 256 pixels, so the grid covers 196 × 256 = 50,176 pixels, which equals 224 × 224.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span><div class="card compact" style="margin-top:6px"><div class="statbox"><span class="num" style="color:var(--teal)">196 tokens</span><span class="lab">14 × 14 patches · each 16 × 16 = 256 pixels · 50,176 pixels total</span></div></div></div>
+      <div class="step card green compact"><span class="tag check">Check</span><p style="font-size:20px;margin-top:7px">196 × 256 = 50,176 = 224². The count is exact.</p></div>
+      <div class="step card amber compact"><span class="tag warn">Case analysis · interpret, don’t digitize</span><p style="font-size:20px;margin-top:7px">Vision-language models can describe spectra, phase diagrams and micrographs. They see the image as patches, not as exact numbers. Ask for trends, peak assignments and descriptions; for numbers from a plot use WebPlotDigitizer or the raw data file, never an AI reading of pixel positions.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Reveal model, reasoning, result, check, then the case analysis. Common mistake: dividing by 16 once gives 14, not 196; forgetting to square. Dosovitskiy et al., 2021 (ViT): 224/16 = 14, 14 × 14 = 196 patches. Current models use various resolutions and patch sizes; the principle holds.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · How many tokens is an image?" data-time="18 min" data-title="Case 3: animation">
+  <span class="kicker">Case 3 · Animation</span>
+  <h2 style="font-size:36px">Patches, grid, 196 tokens</h2>
+  <video src="media/p3_image_tokens.mp4" poster="media/p3_image_tokens.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation length ≈27 s. Pause when the 14 × 14 grid is complete and ask students to count one side. Pause at the check 196 × 256 = 50,176 = 224². Then ask why exact peak coordinates are not reliable from patch tokens.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · How many tokens is an image?" data-time="18 min" data-title="Your turn 3">
+  <span class="kicker">Case 3 · Your turn</span>
+  <h2 style="font-size:38px">Your turn: patches in a 384 × 384 image</h2>
+  <div class="cols">
+    <pre class="code"># Number of 16 × 16 patches in a 384 × 384 image.
+your_turn_3 = None
+
+check("Your turn 3: 384 / 16 = 24, 24² = 576 patches",
+      your_turn_3 == 576)</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>First find the number of patches along one side.</li><li>Both sides use 16-pixel patches, so the grid is square.</li><li>Multiply patches per side by itself.</li></ul><p style="font-size:20px;margin-top:10px">384 ÷ 16 = 24; 24 × 24 = 576 patches.</p></div>
+  </div>
+  <aside class="notes"><p>Answer: 384 / 16 = 24; 24² = 576 patches. Common mistake: 384² / 16 instead of (384/16)². This is the same square-grid relation with a different image size.</p></aside>
+</section>
+
+<!-- Case 4 -->
+<section class="slide" data-track="lab" data-section="Case 4 · When to let code do the arithmetic" data-time="18 min" data-title="Case 4: question">
+  <span class="kicker">Case 4 · Notebook Part 4</span>
+  <h2>When to let code do the arithmetic</h2>
+  <div class="q small">A model without tools gets 3-digit × 3-digit products right 59% of the time (GPT-4, 2023). Compute 357 × 892 exactly, and find a one-line check that does not depend on the model.</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="font-size:22px;margin-top:10px">Predict whether a wrong digit would look obviously wrong in fluent text. Then estimate 357 × 900 mentally before computing.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="font-size:20px;margin-top:10px">GPT-4 in 2023: 59% correct on 3-digit × 3-digit products, near zero for longer numbers (Dziri et al., “Faith and Fate”, NeurIPS 2023).</p><p style="font-size:20px;margin-top:6px">One-line check: digit sums modulo 9. A deterministic tool does the arithmetic.</p></div>
+  </div>
+  <aside class="notes"><p>18 min total: 3 min predict, 6 min walkthrough, 4 min animation, 5 min your turn. Answer: 357 × 892 = 318,444. Check modulo 9: 357 → 15 → 6; 892 → 19 → 1; 6 × 1 = 6; 318,444 → 24 → 6. Both sides agree. 2026 models are better without tools but still degrade with digit count.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · When to let code do the arithmetic" data-time="18 min" data-title="Case 4: walkthrough">
+  <span class="kicker">Case 4 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span><p style="font-size:22px;margin-top:6px">Split the multiplier into a nearby round number: $357 \times 892 = 357 \times (900 - 8)$. Exact arithmetic is a deterministic job.</p></div>
+      <div class="step"><span class="tag">Reasoning</span><p style="font-size:22px;margin-top:6px">$= 357 \times 900 - 357 \times 8 = 321{,}300 - 2{,}856 = 318{,}444$.</p></div>
+      <div class="step"><span class="tag result">Result</span><p style="font-size:22px;margin-top:6px">With code: exact. Ask the model to write Python or SymPy, or call a calculator; newer assistants often do this by themselves, so check that they did. Division of labour: the language model plans and writes code; the deterministic tool does the arithmetic.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card green compact"><span class="tag check">Check modulo 9</span><p style="font-size:20px;margin-top:8px">357 → 3+5+7 = 15 → 1+5 = 6<br>892 → 8+9+2 = 19 → 1+9 = 10 → 1<br>6 × 1 = 6<br>318,444 → 3+1+8+4+4+4 = 24 → 2+4 = 6<br><b>Both sides agree.</b></p></div>
+      <div class="card amber compact"><span class="tag warn">Why it matters</span><p style="font-size:20px;margin-top:7px">A wrong product can be written in fluent, confident text. An independent invariant catches errors that fluent prose does not.</p></div>
+      <p class="muted" style="font-size:17px">Dziri et al., “Faith and Fate”, NeurIPS 2023 (arXiv 2305.18654). 59% on 3×3 digits in 2023, near zero for longer numbers.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Reveal model, reasoning, result, then check. Common mistakes: trusting a fluent explanation without checking the product, or forgetting to reduce digit sums to a single digit (15 → 6, 19 → 10 → 1, 24 → 6). Ask students why the mod-9 check is not a proof of the exact answer but catches many digit errors.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · When to let code do the arithmetic" data-time="18 min" data-title="Case 4: animation">
+  <span class="kicker">Case 4 · Animation</span>
+  <h2 style="font-size:36px">Exact product and a modulo-9 check</h2>
+  <video src="media/p4_exact_arithmetic.mp4" poster="media/p4_exact_arithmetic.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation length ≈37 s. Pause after the split 357 × (900 − 8) and ask students to compute 321,300 − 2,856. Pause at the modulo-9 check and ask why both sides reduce to 6. Close by naming the division of labour.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · When to let code do the arithmetic" data-time="18 min" data-title="Your turn 4">
+  <span class="kicker">Case 4 · Your turn</span>
+  <h2 style="font-size:38px">Your turn: compute 486 × 273 and check mod 9</h2>
+  <div class="cols">
+    <pre class="code"># Return (486 * 273, (486 * 273) % 9)
+your_turn_4 = None
+
+check("Your turn 4: 486 × 273 = 132,678 and both sides are 0 mod 9",
+      your_turn_4 is not None and
+      your_turn_4[0] == 486*273 and
+      your_turn_4[1] == (486*273) % 9)</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Split 273 = 300 − 27 and subtract two products.</li><li>Digit sums: 486 → 18 → 9 → 0; 273 → 12 → 3.</li><li>The product must be 0 modulo 9; check the expected pair in the notebook.</li></ul><p style="font-size:20px;margin-top:10px">486 × 273 = 132,678; mod 9 gives 0 on both sides.</p></div>
+  </div>
+  <aside class="notes"><p>Answer: (132678, 0). 486 × 300 = 145,800; 486 × 27 = 13,122; difference = 132,678. Digit sums: 486 → 18 → 9 → 0; 273 → 12 → 3; 0 × 3 = 0 mod 9. Product digit sum 1+3+2+6+7+8 = 27 → 9 → 0, agreeing. Common mistake: comparing 486×273 mod 9 with 3 instead of 0.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Wrap-up" data-time="10 min" data-title="Wrap-up: four cases, one habit">
+  <span class="kicker">Wrap-up</span>
+  <h2 style="font-size:40px">Four cases, one habit: check independently</h2>
+  <div class="cols w64">
+    <table class="compact">
+      <thead><tr><th>case</th><th>result</th><th>independent check</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Next-token wheel</td><td>T = 1 Ankara 84.5%; T = 2 Istanbul 8.5%</td><td>sum 100.0%; ratio 0.165 = exp(−1.8)</td></tr>
+        <tr><td>2 · Token budget</td><td>667 English passes; 1267 Turkish passes</td><td>667 × 0.75 = 500.25; 1267 / 667 = 1.90</td></tr>
+        <tr><td>3 · Image tokens</td><td>14 × 14 = 196 patches</td><td>196 × 256 = 50,176 = 224²</td></tr>
+        <tr><td>4 · Exact arithmetic</td><td>357 × 892 = 318,444</td><td>mod 9: 6 × 1 = 6 on both sides</td></tr>
+      </tbody>
+    </table>
+    <div class="stack">
+      <div class="card indigo compact"><h3 style="font-size:21px">The four-step protocol</h3><p style="font-size:19px">1 Specify and constrain · 2 Let code compute · 3 Test invariants · 4 You are responsible.</p></div>
+      <div class="card amber compact"><p style="font-size:19px"><b>Exit question:</b> pick one formula from your courses. What one-line check would catch a wrong AI answer?</p></div>
+      <p class="muted" style="font-size:17px">Next week · Evaluating and verifying AI outputs. Notebook: out/notebook.ipynb with all figures and Your turn checks.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>10 min wrap-up. Ask each group to name the independent check from one case and one formula from their own courses that admits a one-line check (units, limiting case, sign, known value, modular arithmetic). Collect exit answers. Bridge to next week: evaluating and verifying AI outputs.</p></aside>
+</section>
+
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked cases</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- minimal Python highlighting for pre.code ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW = /^(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|try|except|None|True|False|pass|lambda)$/;
+$$('pre.code').forEach(p => {
+  p.innerHTML = p.textContent.replace(/(#.*$)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*(?:e-?\d+)?)\b|([A-Za-z_]\w*)|([\s\S])/gm,
+    (m, com, str, num, word, other) => com ? `<span class="com">${esc(com)}</span>` : str ? `<span class="str">${esc(str)}</span>`
+      : num ? `<span class="num">${num}</span>` : word ? (KW.test(word) ? `<span class="kw">${word}</span>` : word) : esc(other));
+});
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function fitPre(p){ // shrink wide code until it fits its column (floor 15px)
+  let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 15) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open); $('#b-' + id)?.classList.toggle('on', open);
+  $$('footer .btn').forEach(b => { if (b.id !== 'b-' + id) b.classList.remove('on'); }); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture · ≈90 min' : 'Worked cases · 90 min'}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') $$('.overlay').forEach(x => x.classList.remove('open'));
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F', paper:'#FBFAF6', shade:'#E9E4D8' };
+function frame(cv, pad){ const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  c.font = '22px Inter, Helvetica, sans-serif'; c.lineWidth = 2;
+  return { c, x0: pad.l, y0: cv.height - pad.b, w: cv.width - pad.l - pad.r, h: cv.height - pad.t - pad.b, pb: pad.b }; }
+function axes(f, xl, yl){ const c = f.c; c.strokeStyle = COL.rule; c.beginPath();
+  c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  c.fillStyle = COL.muted; c.fillText(xl, f.x0 + f.w - c.measureText(xl).width, f.y0 + f.pb - 8);
+  c.save(); c.translate(f.x0 - 50, f.y0 - f.h / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(yl, 0, 0); c.restore(); }
+
+/* ---------- widget 1: temperature softmax ---------- */
+const SUBJ = [['physics', 2.6], ['chemistry', 1.8], ['maths', 1.6], ['history', 1.1], ['music', 0.8]];
+function softmaxJS(z, T){ const m = Math.max(...z), e = z.map(v => Math.exp((v - m) / T)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); }
+function drawTemp(){
+  const sl = $('#temp-T'); if (!sl) return;
+  const T = +sl.value, p = softmaxJS(SUBJ.map(d => d[1]), T);
+  $('#temp-tv').textContent = T.toFixed(2);
+  const topI = p.indexOf(Math.max(...p));
+  $('#temp-top').textContent = SUBJ[topI][0];
+  $('#temp-phys').textContent = (100 * p[0]).toFixed(1) + '%';
+  $('#temp-music').textContent = (100 * p[4]).toFixed(1) + '%';
+  const cv = $('#temp-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  const x0 = 215, maxw = 600, y0 = 62, rowH = 84;
+  c.font = '27px Inter, Helvetica, sans-serif'; c.textBaseline = 'middle';
+  p.forEach((pr, i) => {
+    const y = y0 + i * rowH;
+    c.fillStyle = COL.ink; c.textAlign = 'right'; c.fillText(SUBJ[i][0], x0 - 24, y);
+    c.fillStyle = COL.shade; c.fillRect(x0, y - 18, maxw, 36);
+    const w = Math.max(3, maxw * pr);
+    c.fillStyle = i === 0 ? COL.teal : COL.indigo; c.fillRect(x0, y - 18, w, 36);
+    c.fillStyle = COL.ink; c.textAlign = 'left'; c.fillText((100 * pr).toFixed(1) + '%', x0 + maxw + 18, y);
+  });
+  c.fillStyle = COL.muted; c.font = '22px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  c.fillText('T = ' + T.toFixed(2) + ' · scores z = 2.6, 1.8, 1.6, 1.1, 0.8 (illustrative)', 40, cv.height - 34);
+}
+$('#temp-T') && ($('#temp-T').oninput = drawTemp);
+
+/* ---------- widget 2: autoregression passes ---------- */
+function drawPass(){
+  const sl = $('#pass-w'); if (!sl) return;
+  const words = +sl.value, tokens = words / 0.75;
+  $('#pass-wv').textContent = words;
+  $('#pass-words').textContent = words;
+  $('#pass-tokens').textContent = Math.round(tokens);
+  $('#pass-rule').textContent = '≈ ' + Math.round(tokens / 10) * 10;
+  const cv = $('#pass-canvas'); if (!cv) return;
+  const f = frame(cv, { l: 110, r: 40, t: 40, b: 80 }), c = f.c;
+  axes(f, 'words in answer', 'passes (tokens)');
+  const XMAX = 1000, YMAX = 1400;
+  // ticks
+  c.fillStyle = COL.muted; c.font = '20px Inter, Helvetica, sans-serif'; c.textAlign = 'center';
+  [0, 500, 1000].forEach(t => { const px = f.x0 + f.w * t / XMAX; c.fillText(String(t), px, f.y0 + 28); });
+  c.textAlign = 'right'; [0, 700, 1400].forEach(t => { const py = f.y0 - f.h * t / YMAX; c.fillText(String(t), f.x0 - 12, py + 7); });
+  // line passes = words / 0.75
+  c.strokeStyle = COL.teal; c.lineWidth = 4; c.beginPath();
+  c.moveTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0 - f.h * (XMAX / 0.75) / YMAX); c.stroke();
+  // marker
+  const px = f.x0 + f.w * words / XMAX, py = f.y0 - f.h * tokens / YMAX;
+  c.setLineDash([6, 6]); c.strokeStyle = COL.muted; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(px, py); c.lineTo(px, f.y0); c.moveTo(px, py); c.lineTo(f.x0, py); c.stroke(); c.setLineDash([]);
+  c.fillStyle = COL.amber; c.beginPath(); c.arc(px, py, 9, 0, Math.PI * 2); c.fill();
+  c.fillStyle = COL.ink; c.font = '22px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  const lab = `${words} words → ${Math.round(tokens)} passes`;
+  const lx = Math.min(px + 16, cv.width - 330), ly = Math.max(py - 18, 30);
+  c.fillText(lab, lx, ly);
+}
+$('#pass-w') && ($('#pass-w').oninput = drawPass);
+
+/* ---------- widget 3: prompt constraints schematic ---------- */
+function drawPrompt(){
+  const boxes = $$('.pconstraint'); if (!boxes.length) return;
+  const k = boxes.filter(b => b.checked).length;
+  const state = k === 0 ? 'high' : (k <= 2 ? 'lower' : 'low');
+  const el = $('#prompt-state'); if (el) el.textContent = state + ' (illustrative)';
+  const cv = $('#prompt-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  const N = 7, x0 = 110, x1 = cv.width - 70, base = cv.height - 70, top = 50;
+  const ws = [...Array(N)].map((_, i) => Math.exp(-k * 0.52 * Math.pow(i - 3, 2)));
+  const sum = ws.reduce((a, b) => a + b, 0), p = ws.map(w => w / sum);
+  const bw = (x1 - x0) / N;
+  c.strokeStyle = COL.rule; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, base); c.lineTo(x1, base); c.stroke();
+  p.forEach((pr, i) => {
+    const h = (base - top) * pr / Math.max(...p) * 0.92;
+    const x = x0 + i * bw + bw * 0.18, w = bw * 0.64;
+    c.fillStyle = 'rgba(58,79,154,0.18)'; c.fillRect(x, top, w, base - top);
+    c.fillStyle = COL.indigo; c.fillRect(x, base - h, w, h);
+  });
+  c.fillStyle = COL.muted; c.font = '21px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  c.fillText('plausible answers →', x0, cv.height - 28);
+  c.textAlign = 'right'; c.fillText(k === 0 ? 'add constraints →' : 'more constraints →', x1, cv.height - 28);
+}
+$$('.pconstraint').forEach(b => b.onchange = drawPrompt);
+
+/* ---------- widget 4: image patch explorer ---------- */
+const PATCH_SIZES = [8, 14, 16, 28, 32];
+function drawPatch(){
+  const sl = $('#patch-i'); if (!sl) return;
+  const ps = PATCH_SIZES[+sl.value], n = 224 / ps, tokens = n * n;
+  $('#patch-px').textContent = ps + ' px';
+  $('#patch-grid').textContent = n + ' × ' + n;
+  $('#patch-n').textContent = String(tokens);
+  const cv = $('#patch-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  const side = 460, sx = (cv.width - side) / 2, sy = 42;
+  c.fillStyle = COL.paper; c.fillRect(sx, sy, side, side);
+  c.strokeStyle = COL.ink; c.lineWidth = 3; c.strokeRect(sx, sy, side, side);
+  const cell = side / n;
+  c.strokeStyle = COL.rule; c.lineWidth = n >= 28 ? 0.7 : 1.2;
+  for (let i = 1; i < n; i++) {
+    const x = sx + i * cell, y = sy + i * cell;
+    c.beginPath(); c.moveTo(x, sy); c.lineTo(x, sy + side); c.moveTo(sx, y); c.lineTo(sx + side, y); c.stroke();
+  }
+  const ci = Math.floor(n / 2), ri = Math.floor(n / 3);
+  c.fillStyle = 'rgba(201,138,18,0.22)'; c.fillRect(sx + ci * cell, sy + ri * cell, cell, cell);
+  c.strokeStyle = COL.amber; c.lineWidth = 3; c.strokeRect(sx + ci * cell, sy + ri * cell, cell, cell);
+  c.fillStyle = COL.muted; c.font = '20px Inter, Helvetica, sans-serif'; c.textAlign = 'center';
+  c.fillText('224 × 224 px image', sx + side / 2, sy + side + 30);
+  c.textAlign = 'left';
+  c.fillText('patch ' + ps + ' × ' + ps + ' px', sx + side + 100 > cv.width - 150 ? sx - 10 : sx + side + 24, sy + 30);
+}
+$('#patch-i') && ($('#patch-i').oninput = drawPatch);
+
+/* ---------- static illustrative diagrams ---------- */
+function drawEmbed(){
+  const cv = $('#embed-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  const clusters = [
+    { c: COL.teal, x: 180, y: 130, w: ['electron', 'proton', 'neutron', 'photon'] },
+    { c: COL.indigo, x: 500, y: 110, w: ['acid', 'base', 'salt', 'ion'] },
+    { c: COL.amber, x: 190, y: 400, w: ['cat', 'dog', 'horse', 'bird'] },
+    { c: COL.muted, x: 520, y: 390, w: ['Ankara', 'Paris', 'Rome', 'Tokyo'] },
+    { c: COL.green, x: 790, y: 245, w: ['king', 'queen', 'man', 'woman'] }
+  ];
+  c.font = '21px Inter, Helvetica, sans-serif'; c.textBaseline = 'middle';
+  const pos = {};
+  clusters.forEach(cl => {
+    const offs = [[-68, -44], [58, -50], [-56, 46], [62, 46]];
+    cl.w.forEach((w, i) => {
+      const x = cl.x + offs[i][0], y = cl.y + offs[i][1];
+      pos[w] = [x, y];
+      c.fillStyle = cl.c; c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fill();
+      c.fillStyle = COL.ink; c.textAlign = x > 850 ? 'right' : 'center';
+      c.fillText(w, x + (x > 850 ? -12 : 0), y + (x > 850 ? 0 : 22));
+    });
+  });
+  function arrow(a, b, col){
+    const [x1, y1] = pos[a], [x2, y2] = pos[b];
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const sx = x1 + ux * 12, sy = y1 + uy * 12, ex = x2 - ux * 16, ey = y2 - uy * 16;
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3.5;
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
+    c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - ux * 15 - uy * 8, ey - uy * 15 + ux * 8); c.lineTo(ex - ux * 15 + uy * 8, ey - uy * 15 - ux * 8); c.closePath(); c.fill();
+  }
+  arrow('man', 'woman', COL.amber);
+  arrow('king', 'queen', COL.amber);
+  c.fillStyle = COL.ink; c.font = '24px Inter, Helvetica, sans-serif'; c.textAlign = 'center';
+  c.fillText('king − man + woman ≈ queen', 480, 520);
+  c.fillStyle = COL.muted; c.font = '19px Inter, Helvetica, sans-serif';
+  c.fillText('illustrative 2-D schematic · not a trained model', 500, 28);
+}
+
+function drawTrain(){
+  const cv = $('#train-canvas'); if (!cv) return;
+  const f = frame(cv, { l: 90, r: 40, t: 46, b: 74 }), c = f.c;
+  axes(f, 'training steps', 'loss');
+  c.strokeStyle = COL.teal; c.lineWidth = 4; c.beginPath();
+  for (let i = 0; i <= 200; i++) {
+    const t = i / 200;
+    const loss = 0.14 + 0.82 * Math.exp(-4.2 * t) + 0.025 * Math.sin(t * 43) * Math.exp(-1.6 * t);
+    const px = f.x0 + f.w * t, py = f.y0 - f.h * loss;
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.stroke();
+  c.fillStyle = COL.muted; c.font = '20px Inter, Helvetica, sans-serif'; c.textAlign = 'right';
+  c.fillText('illustrative loss curve · not measured', f.x0 + f.w - 4, f.y0 - f.h + 22);
+  c.fillText('pre-training: predict the next token, adjust weights a tiny bit', f.x0 + f.w - 4, f.y0 - f.h + 48);
+}
+
+function drawAttn(){
+  const cv = $('#attn-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  const toks = ['The', 'cat', 'sat', 'on', 'the', '?'];
+  const x0 = 95, dy = 86, bw = 118, bh = 50;
+  const xs = toks.map((_, i) => x0 + i * 145);
+  const y = 300;
+  c.font = '24px Inter, Helvetica, sans-serif'; c.textBaseline = 'middle';
+  toks.forEach((t, i) => {
+    const x = xs[i];
+    c.fillStyle = i === 5 ? '#FBF0D9' : (i === 4 ? '#EEF1FA' : COL.paper);
+    c.strokeStyle = i === 5 ? COL.amber : (i === 4 ? COL.indigo : COL.rule); c.lineWidth = 2;
+    c.fillRect(x, y - bh / 2, bw, bh); c.strokeRect(x, y - bh / 2, bw, bh);
+    c.fillStyle = COL.ink; c.textAlign = 'center'; c.fillText(t, x + bw / 2, y);
+  });
+  // causal attention arcs from last real token "the" (index 4) to earlier tokens
+  const weights = [0.10, 0.44, 0.22, 0.16, 0.08];
+  const qx = xs[4] + bw / 2;
+  for (let j = 0; j < 5; j++) {
+    const kx = xs[j] + bw / 2;
+    const bulge = 40 + Math.abs(qx - kx) * 0.32;
+    c.strokeStyle = j === 1 ? COL.teal : COL.indigo;
+    c.globalAlpha = 0.25 + weights[j] * 1.4; c.lineWidth = 1.5 + weights[j] * 14;
+    c.beginPath();
+    for (let s = 0; s <= 30; s++) {
+      const u = s / 30;
+      const px = qx + (kx - qx) * u;
+      const py = y - bh / 2 - bulge * Math.sin(Math.PI * u);
+      s ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.stroke(); c.globalAlpha = 1;
+  }
+  c.fillStyle = COL.muted; c.font = '20px Inter, Helvetica, sans-serif'; c.textAlign = 'center';
+  c.fillText('last token looks back at earlier tokens only', cv.width / 2, 58);
+  c.fillText('line thickness = illustrative attention weight', cv.width / 2, 86);
+  c.fillStyle = COL.teal; c.fillText('most weight: “cat” (illustrative)', cv.width / 2, 450);
+  c.fillStyle = COL.ink; c.font = '22px Inter, Helvetica, sans-serif';
+  c.fillText('prediction: “sat” ... and the loop runs again', cv.width / 2, 495);
+}
+
+/* Call each widget's draw function when its slide becomes active. */
+function redrawAll(){ const s = cur();
+  if (s.querySelector('#temp-canvas')) drawTemp();
+  if (s.querySelector('#pass-canvas')) drawPass();
+  if (s.querySelector('#prompt-canvas')) drawPrompt();
+  if (s.querySelector('#patch-canvas')) drawPatch();
+  if (s.querySelector('#embed-canvas')) drawEmbed();
+  if (s.querySelector('#train-canvas')) drawTrain();
+  if (s.querySelector('#attn-canvas')) drawAttn();
+}
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('hashchange', () => { const h = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+  if (h) show(h[1], +h[2] - 1); });
+addEventListener('load', () => { if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); redrawAll(); });
+</script>
+</body>
+</html>

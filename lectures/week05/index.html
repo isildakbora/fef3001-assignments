@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 5 · Professional ethics and career strategies</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer;white-space:nowrap}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:760px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:40px 72px 30px;display:none;flex-direction:column;gap:18px}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 64px/1.08 var(--serif);margin:0}
+h1 em,h2 em{font-style:normal;color:var(--indigo)}
+h2{font:700 44px/1.12 var(--serif);margin:0}
+h3{font:600 24px var(--sans);margin:0 0 8px}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.muted{color:var(--muted)}
+.lead{font-size:25px;color:#3b4046;line-height:1.4}
+.source-line{font-size:17px;color:var(--muted);margin-top:-6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 22px}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.q{font:600 28px/1.3 var(--serif);border-left:6px solid var(--amber);padding:4px 0 4px 20px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:22px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:9px 12px;text-align:left}
+th{font-weight:600;color:var(--muted);font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+table.compact{font-size:19px}
+table.compact td{padding:5px 8px;vertical-align:top}
+table.compact td:first-child{color:var(--muted);white-space:nowrap;padding-left:0}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:14px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.items{display:grid;gap:16px;align-content:start}
+.items.n2{grid-template-columns:repeat(2,1fr)}
+.items.n3{grid-template-columns:repeat(3,1fr)}
+.items.n4{grid-template-columns:repeat(4,1fr)}
+.items.n5{grid-template-columns:repeat(5,1fr)}
+.item{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--indigo);border-radius:10px;padding:14px 18px;min-width:0}
+.item b{display:block;font:600 23px/1.2 var(--sans);margin-bottom:5px;color:var(--ink)}
+.item span{display:block;font-size:19px;line-height:1.35;color:#4a4f56}
+.item.data{border-top-color:var(--indigo)}
+.item.gold{border-top-color:var(--amber)} .item.gold b{color:#8a6109}
+.item.warn{border-top-color:var(--coral)} .item.warn b{color:#9b3524}
+.item.ok{border-top-color:var(--green)} .item.ok b{color:#2c6a39}
+.item.soft{border-top-color:#9aa0a6} .item.soft b{color:var(--muted)}
+.items.n4 .item b{font-size:21px} .items.n4 .item span{font-size:18px}
+.items.n5 .item{padding:14px 14px} .items.n5 .item b{font-size:20px;margin-bottom:0}
+.mono{font-family:var(--mono)}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.widget.tight{padding:12px 16px;gap:7px}
+.widget label{font:600 18px var(--sans);display:flex;gap:14px;align-items:center}
+.widget h3{font-size:20px;margin:0}
+.wrow{display:grid;grid-template-columns:215px 1fr 88px;gap:10px;align-items:center;font:600 16px var(--sans)}
+.wrow input[type=range]{width:100%;accent-color:var(--indigo);height:26px;margin:0}
+.wrow b{font:600 14px var(--mono);text-align:right;white-space:nowrap}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:500 20px var(--mono)}
+.readout.small{font-size:17px;gap:3px 10px}
+.readout span{font-family:var(--sans);color:var(--muted);font-size:17px;align-self:center}
+.readout.small span{font-size:15px}
+.readout b{font-weight:600;text-align:right;align-self:center}
+.widget .note{font-size:14.5px;color:var(--muted);line-height:1.35}
+canvas{width:100%;display:block;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px}
+.big{font:700 44px var(--mono)}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+video{height:520px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.97);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map{background:var(--paper)}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+#map h3{font:700 30px var(--serif);margin-bottom:10px}
+#map .sec{font:700 14px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:14px 0 3px}
+#map a{display:flex;gap:12px;font-size:18px;padding:4px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 14px var(--mono);min-width:24px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:18px 40px;font-size:21px;line-height:1.5}
+#notes h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:21px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:center;flex:1}
+.spacer{flex:1}
+.lead.sm{font-size:21px;line-height:1.38}
+.grp{display:flex;flex-direction:column;gap:8px;min-height:0}
+.grp h3{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;min-height:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 26px;min-height:0}
+.grid2 .item b{font-size:21px}
+.grid2 .item span{font-size:18px}
+.items.tight{gap:9px}
+.cols.stretch,.cols3.stretch,.grid2.stretch,.grid3.stretch{flex:1;min-height:0;align-items:stretch}
+.cols.stretch>.stack,.cols3.stretch>.stack,.grid3.stretch>.stack{display:flex;flex-direction:column;gap:12px}
+.grid3.stretch .grp{flex:1}
+.roomy .item{padding:17px 20px}
+.roomy .item b{font-size:24px}
+.roomy .item span{font-size:20px}
+.roomy .card{padding:21px 24px}
+.bigcards .item{padding:26px 22px}
+.bigcards .item b{font-size:27px}
+.bigcards .item span{font-size:22px}
+.bigcards .card{padding:22px 24px}
+.grow{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.grow>.grp{flex:1;justify-content:center}
+.vcenter{justify-content:center}
+table.compact.wrapfirst td:first-child{white-space:normal;color:inherit}
+table.compact th{padding:6px 8px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Week 5</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked cases</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+<section class="slide" data-track="lecture" data-section="Week 5 · Overview" data-time="2 min" data-title="Title">
+
+  <div class="title-grid">
+    <div class="stack">
+      <span class="kicker">FEF3001 · Introduction to Artificial Intelligence</span>
+      <h1>Professional ethics and <em>career</em> strategies</h1>
+      <p class="lead">Responsibility and future design in the age of AI.</p>
+      <p style="margin-top:12px;font-size:24px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted" style="font-size:21px">Yıldız Technical University · Faculty of Arts and Sciences</span></p>
+      <p class="muted" style="font-size:20px;margin-top:4px">Week 5 of 16 · Thursday 15:00–18:00 · Fall 2026</p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Lecture · concepts and discussion</h3><p style="font-size:21px">Five topics: professional ethics, AI-supported decisions, the cost of wrong decisions, careers, and dilemmas.</p></div>
+      <div class="card teal"><h3>Worked cases · four numeric case analyses</h3><p style="font-size:21px">The alloy decision · the hiring filter · efficiency vs. nature · the speed metric.</p></div>
+      <span style="background:#222b57;padding:10px 16px;border-radius:10px;align-self:flex-start;display:inline-flex;margin-top:2px"><img src="media/logo_ytu.svg" alt="Yıldız Technical University" style="height:40px;width:auto"></span>
+    </div>
+  </div>
+  <aside class="notes"><p>≈2 min · Slide 1.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Week 5 · Overview" data-time="7 min" data-title="This week’s scope and icebreaker">
+  <span class="kicker">Week 5 · course overview</span>
+
+  <h2>This week’s <em>scope</em></h2>
+  <p class="lead">Five topics: ethics and responsibility, decisions made with AI, the cost of wrong decisions, careers, and dilemmas.</p>
+  <div class="cols stretch">
+    <div class="stack">
+      <h3>Five topics</h3>
+      <div class="grp step">
+  <div class="items n1 tight">
+    <div class="item data"><b>Professional ethics</b></div>
+    <div class="item data"><b>AI-supported decisions</b></div>
+    <div class="item data"><b>Wrong decisions</b><span>technical and social cost</span></div>
+    <div class="item data"><b>Career planning</b></div>
+    <div class="item gold"><b>Ethical dilemmas</b><span>and solutions</span></div>
+  </div>
+      </div>
+    </div>
+    <div class="stack">
+      <h3>Icebreaker · Whose <em>decision</em>?</h3>
+      <p class="lead sm">An engineer receives a design from AI. The algorithm marks it “Safe”; the engineer’s own experience says it might be “Risky”.</p>
+      <div class="grp step">
+  <div class="items n3 tight">
+    <div class="item ok"><b>The algorithm says</b><span>“Safe”</span></div>
+    <div class="item warn"><b>Your experience says</b><span>“Risky”</span></div>
+    <div class="item gold"><b>Do you approve it?</b><span>yes or no, and why?</span></div>
+  </div>
+      </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">Should they approve it? Yes or no, and why? Two minutes with your neighbour.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈7 min · Slide 2 (2 min) · Slide 3 (5 min). Two minutes with a neighbour, then collect a few answers and their reasons; return to them at the end of Part 2.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 1 · Concept of professional ethics" data-time="9 min" data-title="What is professional ethics?">
+  <span class="kicker">Part 1 · Concept of professional ethics</span>
+
+  <h2>What is professional <em>ethics</em>?</h2>
+  <p class="lead">It is not just about following rules; it is about centring the welfare and safety of society.</p>
+  <div class="grp step">
+  <div class="items n3">
+    <div class="item data"><b>Moral principles</b><span>that guide members of a professional group</span></div>
+    <div class="item data"><b>Society first</b><span>not just rules: the welfare and safety of society</span></div>
+    <div class="item gold"><b>In engineering</b><span>honest use of technical knowledge for humanity</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Pillars of ethics</h3>
+    <p class="lead sm">Five values, and the obligations they create towards society and the profession.</p>
+    <div class="items n5 tight">
+      <div class="item data"><b>Truthfulness</b></div>
+      <div class="item data"><b>Honesty</b></div>
+      <div class="item data"><b>Trust</b></div>
+      <div class="item data"><b>Transparency</b></div>
+      <div class="item data"><b>Accountability</b></div>
+    </div>
+    <div class="item gold" style="margin-top:8px"><b>Obligations</b><span>to society and the profession</span></div>
+  </div>
+  <div class="grp step">
+    <h3>Three levels of responsibility</h3>
+    <p class="lead sm">Responsibility works at three levels: for your own decisions, towards your profession, and towards society.</p>
+  <div class="items n3 tight">
+    <div class="item data"><b>Individual</b><span>owning the consequences of your own decisions</span></div>
+    <div class="item data"><b>Professional</b><span>industry standards and ethical codes</span></div>
+    <div class="item gold"><b>Social</b><span>protecting public health and the environment</span></div>
+  </div>
+  </div>
+  <aside class="notes"><p>≈9 min · Slides 4–5 (3 min) · Slide 6 (3 min): truthfulness, honesty, trust, transparency, accountability; obligations to society and the profession · Slide 7 (3 min).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 1 · Concept of professional ethics" data-time="11 min" data-title="AI has no values">
+  <span class="kicker">Part 1 · Concept of professional ethics</span>
+
+  <h2>AI has no <em>values</em></h2>
+  <div class="cols stretch">
+  <div class="grp step">
+    <h3>AI has no values</h3>
+    <p class="lead sm">What is ethical or unethical are the decisions of the humans who design and use the AI.</p>
+  <div class="items n1">
+    <div class="item data"><b>No values of its own</b><span>AI works only with the data and algorithms it is given</span></div>
+    <div class="item gold"><b>Humans decide</b><span>the people who design and use it act ethically or not</span></div>
+    <div class="item warn"><b>Warning</b><span>AI is not “neutral”</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Engineering ethical codes</h3>
+    <p class="lead sm">Codes of ethics put the public above everyone else, including the employer.</p>
+  <div class="items n1">
+    <div class="item gold"><b>The public first</b><span>safety, health and welfare above all else</span></div>
+    <div class="item data"><b>Competence</b><span>serve only in areas of your competence</span></div>
+    <div class="item data"><b>Faithful agent</b><span>a trustee for each employer or client</span></div>
+  </div>
+    <p class="source-line">These three lines correspond to Fundamental Canons 1, 2 and 4 of the NSPE Code of Ethics for Engineers (recommended reading, slide 61).</p>
+  </div>
+  </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">When AI makes a mistake, is “the algorithm wanted it this way” an ethical defence? Can a machine answer for its decision? Follow the “why” chain where it leads.</p></div>
+  <aside class="notes"><p>≈11 min · Slide 8 (3 min). Beware of the fallacy that AI is “neutral”: its data and objectives were chosen by people. · Slide 9 (3 min). These three lines correspond to Fundamental Canons 1, 2 and 4 of the NSPE Code of Ethics for Engineers (recommended reading, slide 61). · Slide 10 (5 min). Socratic questioning: keep asking “why”. Expected thread: a machine cannot be held to account, cannot be sanctioned, and cannot explain itself; a person chose to use it.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 2 · AI-supported decision making" data-time="12 min" data-title="Decision support and its limits">
+  <span class="kicker">Part 2 · AI-supported decision making</span>
+
+  <h2>Decision support and its <em>limits</em></h2>
+  <div class="grid2 stretch">
+  <div class="grp step">
+    <h3>Decision support</h3>
+    <p class="lead sm">AI gives the engineer decision support. The output is not the decision itself.</p>
+  <div class="items n3">
+    <div class="item data"><b>AI analyses</b><span>big data in seconds</span></div>
+    <div class="item data"><b>Faster, not simpler</b><span>the process speeds up but becomes more complex</span></div>
+    <div class="item gold"><b>Key distinction</b><span>the output is a data point on the way to a decision</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>What decision support does</h3>
+    <p class="lead sm">Three typical functions of decision support systems in engineering.</p>
+  <div class="items n3">
+    <div class="item data"><b>Optimisation</b><span>suggestions for complex production processes</span></div>
+    <div class="item data"><b>Risk analysis</b><span>calculating probabilities</span></div>
+    <div class="item data"><b>Fine detail</b><span>micro-cracks, chemical deviations the eye misses</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>The black-box problem</h3>
+    <p class="lead sm">Some models, especially deep learning, cannot explain how they reached a decision.</p>
+  <div class="items n3">
+    <div class="item data"><b>Definition</b><span>some models (deep learning) cannot explain a decision</span></div>
+    <div class="item warn"><b>Risk</b><span>approving a decision nobody can explain</span></div>
+    <div class="item gold"><b>Duty</b><span>question the logic behind the result</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Limits of data-driven decisions</h3>
+    <p class="lead sm">Data describes what has already happened. Where the past is a poor guide, human judgment must step in.</p>
+  <div class="items n3">
+    <div class="item data"><b>Past vs. future</b><span>data reflects the past; the future need not repeat it</span></div>
+    <div class="item warn"><b>Edge cases</b><span>unexpected outliers can make AI fail</span></div>
+    <div class="item gold"><b>Human factor</b><span>judgment and field experience step in</span></div>
+  </div>
+  </div>
+  </div>
+  <aside class="notes"><p>≈12 min · Slides 11–12 (3 min) · Slide 13 (3 min) · Slide 14 (3 min). Approving an unexplainable decision carries a risk in terms of engineering ethics; the engineer is obliged to question the logic behind the result. · Slide 15 (3 min).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 2 · AI-supported decision making" data-time="6 min" data-title="Cheaper, but uncertain">
+  <span class="kicker">Part 2 · Interactive</span>
+
+  <h2>Cheaper, but <em>uncertain</em></h2>
+  <div class="q">AI says it can produce an alloy formula 20% cheaper, but the long-term durability data is marked “uncertain”. What is your decision as the lead engineer?</div>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="widget tight">
+        <div class="wrow"><span>failure probability p</span><input type="range" id="alloy-p" min="0.1" max="15" step="0.1" value="1"><b id="alloy-pv"></b></div>
+        <div class="wrow"><span>failure cost F</span><input type="range" id="alloy-f" min="100" max="800" step="10" value="400"><b id="alloy-fv"></b></div>
+        <div class="readout small">
+          <span>Expected cost E(p)</span><b id="alloy-e"></b>
+          <span>Break-even p*</span><b id="alloy-ps"></b>
+          <span>Verdict vs. 100</span><b id="alloy-v"></b>
+        </div>
+        <p class="note">Illustrative model: current alloy 100 cost units per part, AI alloy 80, failure cost F; E(p) = 80 + pF. See notebook, Case 1.</p>
+      </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">What would you need before approving? (Tests, documentation, who signs.)</p></div>
+    </div>
+    <canvas id="alloy-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>≈6 min · Slide 16. Decision analysis. Let groups argue both sides; push for what they would need before approving (tests, documentation, who signs). Link back to the icebreaker. The sliders use an illustrative cost model computed in the notebook; the 20% saving and the “uncertain” durability data are from the case.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 3 · Consequences of wrong decisions" data-time="9 min" data-title="Consequences of wrong decisions">
+  <span class="kicker">Part 3 · Consequences of wrong decisions</span>
+
+  <h2>Consequences of wrong <em>decisions</em></h2>
+  <p class="lead">A wrong setting, multiplied by a production line, becomes a large failure; the cost does not stay inside the factory. AI can discriminate against certain groups when it is trained on biased data.</p>
+  <div class="grid3 stretch roomy">
+  <div class="grp step">
+    <h3>Technical consequences</h3>
+  <div class="items n1">
+    <div class="item warn"><b>Production losses</b><span>thousands of faulty parts from wrong process settings</span></div>
+    <div class="item warn"><b>System crashes</b><span>unforeseen downtime in energy or production lines</span></div>
+    <div class="item warn"><b>Safety breaches</b><span>accidents from material fatigue or chemical imbalance</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Social consequences</h3>
+  <div class="items n1">
+    <div class="item warn"><b>Loss of trust</b><span>in technology and in engineering institutions</span></div>
+    <div class="item warn"><b>Economic damage</b><span>massive compensation claims, market losses</span></div>
+    <div class="item warn"><b>Ethical scandals</b><span>systems that mislead society or discriminate</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Algorithmic bias</h3>
+  <div class="items n1">
+    <div class="item warn"><b>Cause</b><span>trained on biased data</span></div>
+    <div class="item data"><b>Examples</b><span>hiring, credit, crime risk analysis</span></div>
+    <div class="item gold"><b>Duty</b><span>engineers detect and correct these biases</span></div>
+  </div>
+  </div>
+  </div>
+  <aside class="notes"><p>≈9 min · Slides 17–18 (3 min) · Slide 19 (3 min) · Slide 20 (3 min).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 3 · Consequences of wrong decisions" data-time="6 min" data-title="Case study: discrimination">
+  <span class="kicker">Part 3 · Interactive</span>
+
+  <h2>Case study: <em>discrimination</em></h2>
+  <div class="q">A company leaves hiring to AI, and the AI selects graduates only from specific universities. How should this be evaluated in terms of merit and ethics?</div>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="widget tight">
+        <div class="wrow"><span>share of past hires from A</span><input type="range" id="hire-past" min="50" max="100" step="1" value="90"><b id="hire-pastv"></b></div>
+        <div class="readout small">
+          <span>Shortlist from A</span><b id="hire-a"></b>
+          <span>Shortlist from B</span><b id="hire-b"></b>
+          <span>Selection rate, A</span><b id="hire-ra"></b>
+          <span>Selection rate, B</span><b id="hire-rb"></b>
+          <span>A vs. B</span><b id="hire-ratio"></b>
+        </div>
+        <p class="note">Illustrative: 1,000 past hires; applicant pool 100 A + 100 B (50/50); shortlist 20 places. See notebook, Case 2.</p>
+      </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">Is this merit or a pattern copied from past hiring data? Who should have noticed, and when? Ask for the applicant pool before the shortlist.</p></div>
+    </div>
+    <canvas id="hire-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>≈6 min · Slide 21. Ask: is this merit or a pattern copied from past hiring data? Who should have noticed, and when? The slider uses illustrative numbers from the notebook.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 4 · Legal liability" data-time="9 min" data-title="Who is responsible before the law?">
+  <span class="kicker">Part 4 · Legal liability</span>
+
+  <h2>Who is responsible before the <em>law</em>?</h2>
+  <div class="cols3 stretch roomy">
+    <div class="stack">
+  <div class="grp step">
+    <h3>AI and the law</h3>
+    <p class="lead sm">In current legal systems, liability belongs to a natural or legal person.</p>
+  <div class="items n1">
+    <div class="item data"><b>Legal subject</b><span>liability belongs to a natural or legal person</span></div>
+    <div class="item warn"><b>No personhood</b><span>AI is not a legal subject: the user answers for errors</span></div>
+    <div class="item gold"><b>Tool liability</b><span>defects of the tool you use can be yours too</span></div>
+  </div>
+  </div>
+    </div>
+    <div class="stack">
+  <div class="grp step">
+    <h3>Sharing responsibility</h3>
+    <p class="lead sm">Responsibility is shared along a chain, and good records protect everyone in it.</p>
+  <div class="items n1">
+    <div class="item data"><b>The chain</b><span>software developer → data provider → engineer</span></div>
+    <div class="item gold"><b>Due diligence</b><span>showing necessary care is an ethical shield</span></div>
+    <div class="item data"><b>Documentation</b><span>record and justify every step</span></div>
+  </div>
+  </div>
+    </div>
+    <div class="stack">
+      <div class="grp">
+        <h3>Quick quiz: Who is responsible?</h3>
+        <p class="lead sm"><span class="tag predict">Predict first</span> Who is responsible in engineering? Choose before the answer appears.</p>
+  <div class="items n1 tight">
+    <div class="item data"><b>A · Software author</b></div>
+    <div class="item data"><b>B · Approving engineer</b></div>
+    <div class="item data"><b>C · Data provider</b></div>
+    <div class="item gold"><b>D · All of the above</b><span>the chain of responsibility</span></div>
+  </div>
+        <div class="card indigo step"><span class="tag result">Answer</span><p style="margin-top:8px;font-size:21px">D · All of the above — the chain of responsibility.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈9 min · Slides 22–23 (3 min) · Slide 24 (3 min) · Slide 25 (3 min). Answer: D, all of the above (the chain of responsibility). Show of hands first; then reveal with →.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 5 · Career planning in the AI age" data-time="11 min" data-title="Career strategy and shifting competencies">
+  <span class="kicker">Part 5 · Career planning in the AI age</span>
+
+  <h2>Career <em>strategy</em> and shifting <em>competencies</em></h2>
+  <div class="grid3 stretch">
+  <div class="grp step">
+    <h3>Career strategy</h3>
+    <p class="lead sm">Do not ask which tasks AI will take from you; ask which abilities it will strengthen.</p>
+  <div class="items n1">
+    <div class="item data"><b>Focus</b><span>which abilities AI makes stronger, not what it takes</span></div>
+    <div class="item gold"><b>Literacy</b><span>AI literacy is a basic requirement, not an extra</span></div>
+    <div class="item data"><b>Mindset</b><span>manage technology, do not compete with it</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Shifting competencies</h3>
+    <p class="lead sm">Routine work moves to machines; interpretation and judgment move to the centre.</p>
+  <div class="items n1">
+    <div class="item soft"><b>Old</b><span>manual calculation, routine data entry</span></div>
+    <div class="item data"><b>New</b><span>interpreting data, system design, ethical auditing</span></div>
+    <div class="item gold"><b>Indispensable</b><span>critical thinking, leadership, empathy</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Self-assessment</h3>
+    <p class="lead sm">Think of three competencies you possess today.</p>
+  <div class="items n1">
+    <div class="item data"><b>Reflect</b><span>three competencies you have today</span></div>
+    <div class="item warn"><b>Easy for AI?</b><span>which could AI do?</span></div>
+    <div class="item gold"><b>Uniquely human?</b><span>which only you can?</span></div>
+  </div>
+  </div>
+  </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">Which of your three competencies could AI easily do, and which are unique to humans? Two or three minutes alone, then share one from each side.</p></div>
+  <aside class="notes"><p>≈11 min · Slides 26–27 (3 min) · Slide 28 (3 min) · Slide 29 (5 min). Two or three minutes alone, then ask a few students to share one competency from each side.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 5 · Career planning in the AI age" data-time="3 min" data-title="Lifelong learning">
+  <span class="kicker">Part 5 · Career planning in the AI age</span>
+
+  <h2>Lifelong <em>learning</em></h2>
+  <div class="cols w46">
+    <div class="stack">
+      <p class="lead">Education must continue after graduation to keep up with the speed of technology.</p>
+      <div class="item data"><b>Necessity</b><span>learning continues after graduation</span></div>
+      <div class="item data"><b>Tracking</b><span>follow new AI tools and methods</span></div>
+      <div class="item gold"><b>Half-life of knowledge</b><span>knowledge ages faster: plan to stay current</span></div>
+    </div>
+    <div class="widget tight">
+      <div class="wrow"><span>half-life of knowledge T</span><input type="range" id="half-t" min="2" max="20" step="0.5" value="10"><b id="half-tv"></b></div>
+      <div class="readout small">
+        <span>Still current after 5 yr</span><b id="half-f5"></b>
+        <span>Still current after 10 yr</span><b id="half-f10"></b>
+        <span>25% left after</span><b id="half-q"></b>
+      </div>
+      <canvas id="half-canvas" width="1100" height="500"></canvas>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Slide 30. Half-life of knowledge: the time after which much of what you learned is outdated; it shortens as a field moves faster. The slider is an illustrative model of that note: fraction still current f(t) = (1/2)^(t/T); see notebook.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 5 · Career planning in the AI age" data-time="12 min" data-title="New professions and adaptability">
+  <span class="kicker">Part 5 · Career planning in the AI age</span>
+
+  <h2>New professions and <em>adaptability</em></h2>
+  <div class="grp step">
+    <h3>New professions and hybrid roles</h3>
+    <p class="lead sm">Some of these roles combine your field with data, ethics or design.</p>
+  <div class="items n4">
+    <div class="item data"><b>AI ethicist</b><span>audits systems for fairness</span></div>
+    <div class="item data"><b>Domain data engineer</b><span>field expertise + data</span></div>
+    <div class="item data"><b>Interaction designer</b><span>how humans work with bots</span></div>
+    <div class="item gold"><b>Algorithmic auditor</b><span>checks code for compliance</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Adaptability in your career</h3>
+    <p class="lead sm">Be a pioneer of change rather than resisting it.</p>
+  <div class="items n3">
+    <div class="item data"><b>Proactive</b><span>lead change, don’t resist it</span></div>
+    <div class="item data"><b>Collaboration</b><span>with computer science, ethics and law</span></div>
+    <div class="item gold"><b>Uncertainty</b><span>decide without complete information</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Brainstorm: future jobs</h3>
+    <p class="lead sm">What “strange” or new qualifications might we see in a job posting in 2030?</p>
+    <div class="cols" style="gap:20px">
+      <div class="grp">
+  <div class="items n2 tight">
+    <div class="item data"><b>Predict</b><span>a “strange” qualification in a 2030 job posting</span></div>
+    <div class="item gold"><b>Example</b><span>“Able to calibrate large language models”</span></div>
+  </div>
+      </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">Write one qualification you expect to see in a 2030 job posting in your field.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈12 min · Slide 31 (3 min): AI ethicist, data engineer (domain-focused), human–machine interaction designer, algorithmic auditor. · Slide 32 (3 min) · Slide 33 (6 min). Collect suggestions on the board; ask which of them a physics or chemistry graduate could meet.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 6 · Leadership and culture" data-time="12 min" data-title="Leading with values">
+  <span class="kicker">Part 6 · Leadership and culture</span>
+
+  <h2>Leading with <em>values</em></h2>
+  <div class="grid2 stretch">
+  <div class="grp step">
+    <h3>Personal brand and AI</h3>
+    <p class="lead sm">Highlight what AI cannot replicate, and use the technology to aim higher.</p>
+  <div class="items n3">
+    <div class="item data"><b>Human touch</b><span>qualities AI cannot replicate</span></div>
+    <div class="item gold"><b>Ethical profile</b><span>a reliable ethical reputation</span></div>
+    <div class="item data"><b>Creativity</b><span>more creative and strategic projects</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Transparency in decision ethics</h3>
+    <p class="lead sm">Be able to explain to stakeholders how a decision was made.</p>
+  <div class="items n3">
+    <div class="item data"><b>Explanation</b><span>how the decision was made, told to stakeholders</span></div>
+    <div class="item gold"><b>Honesty</b><span>about AI use</span></div>
+    <div class="item data"><b>Solution-oriented</b><span>show errors and fix them, do not hide them</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Environmental ethics and AI</h3>
+    <p class="lead sm">AI costs energy to train, and it can also save resources.</p>
+  <div class="items n3">
+    <div class="item warn"><b>Carbon footprint</b><span>energy used to train AI models</span></div>
+    <div class="item data"><b>Resource saving</b><span>optimising production to save resources</span></div>
+    <div class="item ok"><b>Green AI</b><span>using AI to protect nature</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Professional stance and confidence</h3>
+    <p class="lead sm">Automation bias: trusting the machine more than the evidence justifies.</p>
+  <div class="items n3">
+    <div class="item warn"><b>Automation bias</b><span>avoid over-relying on the machine</span></div>
+    <div class="item data"><b>Courage</b><span>trust your own engineering judgment</span></div>
+    <div class="item gold"><b>Authority</b><span>shut the AI system down when necessary</span></div>
+  </div>
+  </div>
+  </div>
+  <aside class="notes"><p>≈12 min · Slides 34–35 (3 min) · Slide 36 (3 min) · Slide 37 (3 min) · Slide 39 (3 min).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 6 · Leadership and culture" data-time="6 min" data-title="Efficiency vs. nature">
+  <span class="kicker">Part 6 · Interactive</span>
+
+  <h2>Efficiency vs. <em>nature</em></h2>
+  <div class="q">AI suggests a method that increases efficiency but pollutes the environment slightly more. Who bears the cost, who gains, and is “slightly” measured?</div>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="widget tight">
+        <div class="wrow"><span>pollutant baseline B</span><input type="range" id="eff-b" min="5" max="200" step="5" value="10"><b id="eff-bv"></b></div>
+        <div class="readout small">
+          <span>Added pollutant</span><b>+2 kg/month</b>
+          <span>Relative increase</span><b id="eff-inc"></b>
+          <span>“Slight” test</span><b id="eff-size"></b>
+          <span>Energy saved</span><b>80 MWh/month (−8%)</b>
+        </div>
+        <p class="note">Illustrative: plant uses 1,000 MWh/month; method adds 2 kg/month of one pollutant. The 5% “slight” cutoff is an exercise convention, not from the slides. See notebook, Case 3.</p>
+      </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">Who bears the cost and who gains? Is “economic success” a measurement?</p></div>
+    </div>
+    <canvas id="eff-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>≈6 min · Slide 38. Push the class to state who bears the cost and who gains, and whether “slightly” is measured. The sliders use illustrative numbers from the notebook.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 7 · Dealing with dilemmas" data-time="6 min" data-title="Coping with ethical dilemmas">
+  <span class="kicker">Part 7 · Dealing with dilemmas</span>
+
+  <h2>Coping with ethical <em>dilemmas</em></h2>
+  <div class="grow bigcards">
+    <div class="grp step">
+      <p class="lead">Four steps from a hard question to a defensible choice.</p>
+  <div class="items n4">
+    <div class="item data"><b>1 · Define</b><span>state the dilemma clearly</span></div>
+    <div class="item data"><b>2 · Identify</b><span>the affected stakeholders</span></div>
+    <div class="item data"><b>3 · Review</b><span>laws and ethical codes</span></div>
+    <div class="item gold"><b>4 · Evaluate</b><span>choose the least harm</span></div>
+  </div>
+    </div>
+    <div class="grp step">
+      <h3>Dilemma resolution</h3>
+      <p class="lead sm">Typical dilemmas set two legitimate values against each other.</p>
+  <div class="items n4">
+    <div class="item warn"><b>Privacy</b><span>vs. security</span></div>
+    <div class="item warn"><b>Autonomy</b><span>vs. control</span></div>
+    <div class="item warn"><b>Transparency</b><span>vs. intellectual property</span></div>
+    <div class="item ok"><b>Solutions</b><span>ethics boards, transparency policies, audits, education</span></div>
+  </div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min · Slides 40–41 (3 min) · Slide 42 (3 min): privacy vs. security, autonomy vs. control, transparency vs. intellectual property; solution approaches: ethical boards, transparency policies, regular audits, education.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 7 · Dealing with dilemmas" data-time="13 min" data-title="Say no, with reasons">
+  <span class="kicker">Part 7 · Role play</span>
+
+  <h2>Say <em>no</em>, with reasons</h2>
+  <p class="lead">A manager says: “Approve the test results without waiting. AI said it’s fine; we need to speed up.”</p>
+  <div class="grid3 stretch roomy">
+    <div class="stack">
+  <div class="grp step">
+    <h3>Role play</h3>
+  <div class="items n1">
+    <div class="item warn"><b>Your manager</b><span>“AI said it’s fine: approve, don’t wait”</span></div>
+    <div class="item data"><b>Your role</b><span>the responsible expert</span></div>
+    <div class="item gold"><b>Your task</b><span>refuse on ethical grounds: how?</span></div>
+  </div>
+  </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:20px">As the responsible expert, how do you refuse this on ethical grounds? Good answers name the risk, the missing evidence, and who signs.</p></div>
+    </div>
+    <div class="stack">
+  <div class="grp step">
+    <h3>Leadership in the digital age</h3>
+    <p class="lead sm">Encourage the team to use AI tools ethically.</p>
+  <div class="items n1">
+    <div class="item data"><b>Encouragement</b><span>ethical AI use in the team</span></div>
+    <div class="item data"><b>Balance</b><span>between technology and people</span></div>
+    <div class="item gold"><b>Vision</b><span>responsible use of technology</span></div>
+  </div>
+  </div>
+    </div>
+    <div class="stack">
+  <div class="grp step">
+    <h3>Corporate ethical culture</h3>
+    <p class="lead sm">Analyse why the system made a mistake instead of blaming individuals.</p>
+  <div class="items n1">
+    <div class="item data"><b>Contribution</b><span>help write the company’s AI ethics rules</span></div>
+    <div class="item gold"><b>Analysis</b><span>why did the system fail? not: whom to blame</span></div>
+    <div class="item data"><b>Awareness</b><span>training for employees</span></div>
+  </div>
+  </div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈13 min · Slide 43 (7 min). Pairs: one plays the manager, one the responsible expert; swap once. Good answers name the risk, the missing evidence, and who signs. · Slide 44 (3 min) · Slide 45 (3 min).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 8 · Safety and resilience" data-time="18 min" data-title="Safety, resilience and responsibility">
+  <span class="kicker">Part 8 · Safety and resilience</span>
+
+  <h2>Safety, resilience and <em>responsibility</em></h2>
+  <div class="grid3 stretch">
+    <div class="stack">
+  <div class="grp step">
+    <h3>AI and workforce safety</h3>
+    <p class="lead sm">AI can protect workers, and AI systems themselves must be protected.</p>
+  <div class="items n1 tight">
+    <div class="item ok"><b>Protection</b><span>robots in risky areas protect workers’ health</span></div>
+    <div class="item gold"><b>Cybersecurity</b><span>secure AI systems against attacks</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>AI in social responsibility</h3>
+    <p class="lead sm">Engineers can use AI in voluntary projects that address societal problems.</p>
+  <div class="items n1 tight">
+    <div class="item data"><b>Volunteering</b><span>AI projects for societal problems</span></div>
+    <div class="item gold"><b>Vision</b><span>technology for disadvantaged groups</span></div>
+  </div>
+  </div>
+    </div>
+    <div class="stack">
+  <div class="grp step">
+    <h3>Professional reputation</h3>
+    <p class="lead sm">How you use AI shapes how others value your work.</p>
+  <div class="items n1 tight">
+    <div class="item warn"><b>Decline</b><span>AI as a copy-paste tool</span></div>
+    <div class="item ok"><b>Rise</b><span>AI to deepen the analysis</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Ethical auditing and reporting</h3>
+    <p class="lead sm">Audit the AI models you use regularly, and share the results transparently.</p>
+  <div class="items n1 tight">
+    <div class="item data"><b>Audit</b><span>regular ethical and technical audits of the models used</span></div>
+    <div class="item gold"><b>Reporting</b><span>share the results openly</span></div>
+  </div>
+  </div>
+    </div>
+    <div class="stack">
+  <div class="grp step">
+    <h3>Career resilience</h3>
+    <p class="lead sm">Develop competencies in more than one area against sectoral changes.</p>
+  <div class="items n1 tight">
+    <div class="item data"><b>Versatility</b><span>skills in several areas</span></div>
+    <div class="item gold"><b>Flexibility</b><span>against AI’s disruptive effects</span></div>
+  </div>
+  </div>
+  <div class="grp step">
+    <h3>Ethics in career planning</h3>
+    <p class="lead sm">Look at a company’s AI ethics vision when you choose where to work.</p>
+  <div class="items n1 tight">
+    <div class="item data"><b>Selection</b><span>check a company’s AI ethics vision before you join</span></div>
+    <div class="item gold"><b>Reference</b><span>your ethical stance as your biggest reference</span></div>
+  </div>
+  </div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈18 min · Slides 46–47 (3 min) · Slide 48 (3 min) · Slide 49 (3 min) · Slide 51 (3 min) · Slide 52 (3 min) · Slide 53 (3 min).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Part 8 · Safety and resilience" data-time="6 min" data-title="Scenario: layoffs">
+  <span class="kicker">Part 8 · Interactive</span>
+
+  <h2>Scenario: <em>layoffs</em></h2>
+  <div class="q">AI recommends firing the 5 least productive people in the department. The productivity metric is only “speed”. Is this decision fair? What is missing?</div>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="widget tight">
+        <div class="wrow"><span>speed</span><input type="range" id="lay-s" min="0" max="100" step="5" value="25"><b id="lay-sv">25</b></div>
+        <div class="wrow"><span>quality</span><input type="range" id="lay-q" min="0" max="100" step="5" value="25"><b id="lay-qv">25</b></div>
+        <div class="wrow"><span>safety</span><input type="range" id="lay-sa" min="0" max="100" step="5" value="25"><b id="lay-sav">25</b></div>
+        <div class="wrow"><span>teamwork</span><input type="range" id="lay-t" min="0" max="100" step="5" value="25"><b id="lay-tv">25</b></div>
+        <div class="readout small">
+          <span>Fired (lowest 5)</span><b id="lay-fired"></b>
+          <span>Overlap with speed-only</span><b id="lay-overlap"></b>
+        </div>
+        <p class="note">Illustrative scores for 10 employees, 0–100; weights are normalized to sum to 1. See notebook, Case 4.</p>
+      </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">Before moving the sliders: is this decision fair? What is missing?</p></div>
+    </div>
+    <canvas id="layoff-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>≈6 min · Slide 50. Expected: quality, safety, teamwork and context are missing; a single metric turns into the goal. The sliders use illustrative scores from the notebook.</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Wrap-up · Summary and close" data-time="9 min" data-title="Less ethical, or rediscovered?">
+  <span class="kicker">Summary · Closing discussion</span>
+
+  <h2>Less ethical, or <em>rediscovered</em>?</h2>
+  <div class="cols stretch bigcards">
+    <div class="stack vcenter">
+      <p class="lead">Does AI push us to be less ethical, or does it force us to rediscover our ethical values?</p>
+  <div class="items n1">
+    <div class="item warn"><b>Less ethical?</b><span>does AI push us to cut corners?</span></div>
+    <div class="item ok"><b>Or rediscovered?</b><span>does it force us to find our values again?</span></div>
+  </div>
+  <div class="card amber"><span class="tag predict">Predict first</span><p style="margin-top:8px;font-size:21px">Which is it for you, and why?</p></div>
+    </div>
+    <div class="stack vcenter">
+      <h3>Four ideas to keep</h3>
+      <p class="lead sm">Responsibility cannot be delegated; AI is a support system, not a decision-maker.</p>
+  <div class="items n2">
+    <div class="item gold"><b>Responsibility</b><span>cannot be delegated</span></div>
+    <div class="item data"><b>AI supports</b><span>it does not decide</span></div>
+    <div class="item warn"><b>Errors are costly</b><span>technically and socially</span></div>
+    <div class="item gold"><b>Career success</b><span>technology awareness + ethical stance</span></div>
+  </div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈9 min · Slides 54–55 (6 min) · Slide 56 (3 min).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Wrap-up · Summary and close" data-time="6 min" data-title="The engine and the rudder">
+  <span class="kicker">Summary · Weekly task · Closing analogy</span>
+
+  <h2>The engine and the <em>rudder</em></h2>
+  <div class="cols stretch roomy">
+    <div class="stack">
+      <h3>Weekly task</h3>
+      <p class="lead sm">Find a past engineering accident related to your profession and prepare a short note.</p>
+  <div class="items n1">
+    <div class="item data"><b>Find</b><span>a past engineering accident in your field</span></div>
+    <div class="item data"><b>Write</b><span>a short note</span></div>
+    <div class="item gold"><b>Ask</b><span>with AI there: prevented, or worse?</span></div>
+  </div>
+      <div class="card amber"><span class="tag predict">Task</span><p style="margin-top:8px;font-size:21px">“If AI were there, would the accident have been prevented, or would it have been worse?”</p></div>
+    </div>
+    <div class="stack">
+      <h3>The engine and the rudder</h3>
+      <p class="lead sm">AI can provide the engine power that speeds up the ship; the captain’s ethical compass at the rudder brings it to the right port without crashing into rocks.</p>
+  <div class="items n1">
+    <div class="item data"><b>The engine</b><span>AI: power that speeds the ship up</span></div>
+    <div class="item gold"><b>The rudder</b><span>professional ethics</span></div>
+    <div class="item ok"><b>The captain</b><span>the engineer’s compass and experience</span></div>
+  </div>
+      <div class="card indigo"><p style="font-family:var(--serif);font-size:25px;line-height:1.35">“The future will belong to those who manage technology with ethical values.”</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min · Slide 57 (3 min). The note answers: “If AI were there, would the accident have been prevented, or would it have been worse?” · Slides 58–60 (3 min). Closing message: “The future will belong to those who manage technology with ethical values.”</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Wrap-up · Summary and close" data-time="5 min" data-title="Manage technology with ethical values">
+
+  <div class="title-grid">
+    <div class="stack">
+      <span class="kicker">Thank you · questions</span>
+      <h1 style="font-size:56px">Manage technology with ethical <em>values</em></h1>
+      <p class="lead">Questions about the lesson? Points you would like to discuss?</p>
+      <p class="muted" style="font-size:19px;margin-top:14px"><b>Recommended reading</b><br>IEEE ethics standards · NSPE Code of Ethics for Engineers · an introduction to explainable AI</p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Closing message</h3><p style="font-family:var(--serif);font-size:26px;color:var(--ink)">“The future will belong to those who manage technology with ethical values.”</p></div>
+      <div class="card amber"><h3>Weekly task</h3><p style="font-size:20px">Find a past engineering accident related to your profession and prepare a short note: if AI were there, would the accident have been prevented, or would it have been worse?</p></div>
+      <p class="muted" style="font-size:17px">Credits and sources are on the next slide.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min · Slides 59 and 61 (Q&A, recommended reading).</p></aside>
+</section>
+<section class="slide" data-track="lecture" data-section="Wrap-up · Credits" data-time="1 min" data-title="Credits and sources">
+  <span class="kicker">Wrap-up · Credits and sources</span>
+
+  <h2>Credits and sources</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card"><h3>Course</h3><p style="font-size:20px">FEF3001 Introduction to Artificial Intelligence · Week 5 · Fall 2026<br>Prof. Dr. Bora Işıldak · Yıldız Technical University, Faculty of Arts and Sciences</p></div>
+      <div class="card teal"><h3>Content credit (source journey meta.js)</h3><p style="font-size:20px">Content: FEF3001 Week 5 course slides. All 3D scenes are schematic illustrations drawn in code.</p></div>
+      <div class="card"><h3>Images</h3><p style="font-size:18px">Yıldız Technical University logo from the source journey assets. People photographs in the source assets were not used.</p></div>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>This rebuild</h3><p style="font-size:18px">Diagrams are drawn in HTML canvas and Manim. Worked-case numbers are illustrative, constructed for the exercises, and printed by <code>out/notebook.ipynb</code>.</p></div>
+      <div class="card"><h3>Sources</h3><p style="font-size:18px">FEF3001 Week 5 course slides (61 slides), as recorded in the week’s stops. Recommended reading: IEEE ethics standards, NSPE Code of Ethics for Engineers, an introduction to explainable AI.</p></div>
+      <div class="card"><h3>External resources</h3><p style="font-size:18px">KaTeX 0.16.11 (cdn.jsdelivr.net) · Google Fonts (Inter, JetBrains Mono, Source Serif 4).</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈1 min · Credits slide. Source slide references appear in the speaker notes of every lecture slide. Worked-case assumptions and computed numbers are in out/notebook.ipynb.</p></aside>
+</section>
+
+<!-- ============================================================ WORKED CASES ============================================================ -->
+<section class="slide" data-track="lab" data-section="Case 1 · The alloy decision" data-time="15 min" data-title="Case 1: question">
+  <span class="kicker">Case 1 · Decision analysis · Slide 16</span>
+
+  <h2>The alloy decision</h2>
+  <div class="q">AI proposes an alloy formula 20% cheaper. The long-term durability data is marked “uncertain”. You are the lead engineer.</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span>
+      <ul style="margin-top:10px;font-size:22px"><li>Approve, reject, or test first? Commit to one.</li><li>Name one number that would change your mind.</li><li>Who signs the approval?</li></ul>
+    </div>
+    <div class="card"><span class="tag setup">What you need · illustrative model</span>
+      <table class="compact" style="margin-top:8px"><tr><td>Current alloy</td><td>100 cost units per part</td></tr><tr><td>AI alloy</td><td>80 cost units per part (20% cheaper)</td></tr><tr><td>Failure cost F</td><td>400 cost units per part</td></tr><tr><td>Unknown p</td><td>probability that a part fails because of the durability unknown</td></tr></table>
+      <p class="muted" style="font-size:16px;margin-top:8px">Constructed for this exercise, not from the slides; computed in notebook.ipynb, Case 1.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈15 min for Case 1. Source: Slide 16 (stop “Cheaper, but uncertain”). Let students commit to a decision before any arithmetic. The cost numbers are illustrative assumptions; the 20% saving and the “uncertain” durability data are from the source case.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 1 · The alloy decision" data-time="15 min" data-title="Case 1: walkthrough">
+  <span class="kicker">Case 1 · Walkthrough</span>
+
+  <h2>When does 20% cheaper stop being cheaper?</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:23px">Expected cost per part of the AI alloy: $E(p)=80+400p$. The current alloy is the baseline, 100.</span></div>
+      <div class="step"><span class="tag">Break-even</span> <span style="font-size:23px">Set $80+400p=100$, so $p^*=\frac{20}{400}=0.05=5\%$.</span></div>
+      <div class="step card amber"><p style="font-size:22px">The AI alloy is cheaper only while $p &lt; 5\%$; at $p = 5\%$ it ties; above 5% it loses money.</p></div>
+      <div class="step card"><p style="font-size:21px"><b>Decision analysis.</b> What would bring $p$ below 5%? Durability tests, documentation of the test conditions, and a named person who signs the approval.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step">
+        <p style="font-size:20px;margin-bottom:8px">Current alloy 100 · AI alloy 80 · failure cost $F = 400$ · saving 20 cost units per part · break-even $p^* = 5.00\%$.</p>
+        <table class="compact">
+          <thead><tr><th>Failure probability $p$</th><th>Expected cost $E(p)$</th><th>Difference vs 100</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td>1%</td><td>84.00</td><td>−16.00</td><td>cheaper</td></tr>
+            <tr><td>5%</td><td>100.00</td><td>0.00</td><td>tie</td></tr>
+            <tr><td>10%</td><td>120.00</td><td>+20.00</td><td>dearer</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:8px;font-size:21px">$p$ is per part: 5% means one failure in 20 parts, adding 20 cost units — exactly the 20-unit saving. $F = 400$ is an assumption; a larger $F$ lowers the break-even $p^*$.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈15 min · Case 1 walkthrough; source Slide 16. Work the arithmetic in the open: E(p) = 80 + 400p; set equal to 100. Stress that the break-even probability is a thinking tool, not a measurement: the point is to ask what evidence would bring p below 5% (tests, documentation, who signs).</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 1 · The alloy decision" data-time="15 min" data-title="Case 1: animation">
+  <span class="kicker">Case 1 · Animation · Slide 16</span>
+  <h2>Animation · The alloy decision</h2>
+  <video src="media/case1_alloy.mp4" poster="media/case1_alloy.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation (≈55 s). Pause at the graph: ask students to read p* = 5% off the intersection. Pause at the check: ask what evidence they would demand (tests, documentation, who signs).</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 1 · The alloy decision" data-time="15 min" data-title="Your turn 1">
+  <span class="kicker">Case 1 · Your turn</span>
+
+  <h2>Scale the decision to a production line</h2>
+  <div class="q">A line makes 10,000 parts a year. With the same illustrative costs (100 vs 80, $F = 400$), what is the expected annual difference from the current alloy at $p = 1\%$ and at $p = 10\%$?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="step card">
+        <p style="font-size:20px;margin-bottom:8px">Production volume: 10,000 parts per year. Expected annual difference $= (100 - E(p)) \times 10{,}000$.</p>
+        <table class="compact">
+          <thead><tr><th>$p$</th><th>$E(p)$</th><th>Per part</th><th>Annual difference</th></tr></thead>
+          <tbody>
+            <tr><td>1%</td><td>84</td><td>+16</td><td>+160,000</td></tr>
+            <tr><td>5%</td><td>100</td><td>0</td><td>0</td></tr>
+            <tr><td>10%</td><td>120</td><td>−20</td><td>−200,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Compute $E(p) = 80 + 400p$ first.</li><li>Difference per part $= 100 - E(p)$; multiply by 10,000.</li><li>Watch the sign: positive means the AI alloy saves money.</li></ul></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px;font-size:21px">+160,000 cost units saved at $p = 1\%$; 200,000 cost units lost at $p = 10\%$. The sign flips at $p^* = 5\%$.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Answer: at p = 1%, E = 84, saving 16 per part × 10,000 = +160,000; at p = 10%, E = 120, loss 20 per part × 10,000 = 200,000 lost. Common mistake: applying 20% to the failure cost instead of comparing E(p) with 100. Source: Slide 16 notes (tests, documentation, who signs).</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 2 · The hiring filter" data-time="15 min" data-title="Case 2: question">
+  <span class="kicker">Case 2 · Case analysis · Slide 21</span>
+
+  <h2>The hiring filter</h2>
+  <div class="q">A company leaves hiring to AI, and the AI selects graduates only from specific universities. Is this merit — or a pattern copied from past hiring data? How should this be evaluated in terms of merit and ethics?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span>
+      <ul style="margin-top:10px;font-size:22px"><li>Vote: merit or copied pattern?</li><li>Which number would you ask for first: the pool, the shortlist, or the past hires?</li><li>Who should have noticed, and when?</li></ul>
+    </div>
+    <div class="card"><span class="tag setup">What you need · illustrative data</span>
+      <table class="compact" style="margin-top:8px"><tr><td>Past hires</td><td>1,000 → A 900, B 100</td></tr><tr><td>Applicant pool this year</td><td>200 → A 100, B 100 (50 / 50)</td></tr><tr><td>Shortlist</td><td>20 places</td></tr></table>
+      <p class="muted" style="font-size:16px;margin-top:8px">Constructed for this exercise, not from the slides; computed in notebook.ipynb, Case 2.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈15 min · Case 2; source Slide 21. Let students commit to a first answer before showing the arithmetic. The 900/100, 100/100 and 20-place numbers are illustrative assumptions for the exercise; the case prompt (hiring left to AI, graduates of specific universities) is from the source.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 2 · The hiring filter" data-time="15 min" data-title="Case 2: walkthrough">
+  <span class="kicker">Case 2 · Walkthrough</span>
+
+  <h2>What does the shortlist copy?</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:23px">If the model reproduces the past university mix: $20 \times \frac{900}{1000} = 18$ places from A and 2 from B.</span></div>
+      <div class="step"><span class="tag">Reasoning</span> <span style="font-size:23px">Selection rate: A $18/100 = 18\%$; B $2/100 = 2\%$; A is 9× as likely as B.</span></div>
+      <div class="step"><span class="tag">Pool</span> <span style="font-size:23px">The applicant pool is 50/50: a pool-proportional shortlist would be 10 A and 10 B (10% each).</span></div>
+      <div class="step card amber"><p style="font-size:21px">The shortlist reflects a past pattern, not a measured merit. Ask: who should have noticed, and when?</p></div>
+    </div>
+    <div class="stack">
+      <div class="step">
+        <table class="compact">
+          <thead><tr><th></th><th>University A</th><th>University B</th></tr></thead>
+          <tbody>
+            <tr><td>Past hires (1,000)</td><td>900 (90%)</td><td>100 (10%)</td></tr>
+            <tr><td>Applicant pool (200)</td><td>100 (50%)</td><td>100 (50%)</td></tr>
+            <tr><td>Shortlist copying past mix (20)</td><td>18</td><td>2</td></tr>
+            <tr><td>Selection rate</td><td>18%</td><td>2%</td></tr>
+            <tr><td>Pool-proportional shortlist</td><td>10 (10%)</td><td>10 (10%)</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:20px;margin-top:10px">A is 9× as likely as B to be shortlisted.</p>
+      </div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:8px;font-size:21px">The shortlist is small (20 places), so state rates: 18% vs 2%. The gap comes from copying the past, not from the applicant pool.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Source: Slide 21. Walk through the two rates slowly. Expected discussion: is university a proxy for past hiring? Who should have noticed, and when — the data provider, the approving manager, the engineer building the model?</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 2 · The hiring filter" data-time="15 min" data-title="Case 2: animation">
+  <span class="kicker">Case 2 · Animation · Slide 21</span>
+  <h2>Animation · The hiring filter</h2>
+  <video src="media/case2_hiring.mp4" poster="media/case2_hiring.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation (≈56 s). Pause after the grid appears: 1 square = 10 hires, 90 A and 10 B. Ask students to predict the 20-square shortlist before it is shown. Then pause at the audit checklist.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 2 · The hiring filter" data-time="15 min" data-title="Your turn 2">
+  <span class="kicker">Case 2 · Your turn</span>
+
+  <h2>Change the past mix</h2>
+  <div class="q">Suppose past hires were 700 from A and 300 from B, while the applicant pool stays 100 A / 100 B and the shortlist stays 20 places. What shortlist does copying the past mix produce? What is the gap in selection rates?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="step card">
+        <table class="compact">
+          <thead><tr><th>Past hires A / B</th><th>Shortlist A / B</th><th>A vs. B</th></tr></thead>
+          <tbody>
+            <tr><td>700 / 300</td><td>14 / 6</td><td>2.33×</td></tr>
+            <tr><td>900 / 100</td><td>18 / 2</td><td>9.00×</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:19px;margin-top:10px">Pool-proportional shortlist remains 10 / 10.</p>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Scale the shortlist by the past share: $20 \times 700/1000$.</li><li>Selection rates are out of 100 applicants in each group.</li><li>Compare with the pool-proportional shortlist 10 / 10.</li></ul></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px;font-size:21px">A 14, B 6; A is 2.33× as likely as B (14% vs 6%). The pool-proportional shortlist is still 10 / 10. A smaller gap is still a gap: the question remains whether university measures merit or past pattern.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Answer: A 14, B 6; rates 14% and 6%; ratio 2.33×. Common mistake: scaling B by 300/1000 for A. Source: Slide 21.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 3 · Efficiency vs. nature" data-time="15 min" data-title="Case 3: question">
+  <span class="kicker">Case 3 · Trade-off analysis · Slide 38</span>
+
+  <h2>Efficiency vs. nature</h2>
+  <div class="q">AI suggests a method that increases efficiency but pollutes the environment slightly more. Is it acceptable in the name of “economic success”? Who bears the cost and who gains?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span>
+      <ul style="margin-top:10px;font-size:22px"><li>Is “slightly” a property of the amount alone?</li><li>Write two measurements you would demand before accepting the method.</li><li>Who gains, and who bears the cost?</li></ul>
+    </div>
+    <div class="card"><span class="tag setup">What you need · illustrative numbers</span>
+      <table class="compact" style="margin-top:8px"><tr><td>Plant energy</td><td>1,000 MWh per month</td></tr><tr><td>Proposed method</td><td>−8% energy = −80 MWh per month</td></tr><tr><td>Extra pollutant</td><td>+2 kg per month of one pollutant</td></tr><tr><td>Pollutant baseline</td><td>compare 10, 100 and 1,000 kg/month</td></tr></table>
+      <p class="muted" style="font-size:16px;margin-top:8px">Constructed for this exercise, not from the slides; computed in notebook.ipynb, Case 3.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈15 min · Case 3; source Slide 38. Push the class to state who bears the cost and who gains, and whether “slightly” is measured. The 1,000 MWh, 8% and 2 kg numbers are illustrative assumptions for the exercise.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 3 · Efficiency vs. nature" data-time="15 min" data-title="Case 3: walkthrough">
+  <span class="kicker">Case 3 · Walkthrough</span>
+
+  <h2>How large is “slightly”?</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:23px">Relative increase $= \frac{2\ \text{kg/month}}{B} \times 100\%$, where $B$ is the pollutant baseline.</span></div>
+      <div class="step"><span class="tag">Reasoning</span> <span style="font-size:23px">The same +2 kg/month is +20% on a 10 kg baseline, +2% on 100 kg, +0.2% on 1,000 kg.</span></div>
+      <div class="step"><span class="tag">Energy</span> <span style="font-size:23px">$8\%$ of $1{,}000$ MWh $= 80$ MWh/month saved.</span></div>
+      <div class="step card amber"><p style="font-size:21px">Who bears the cost, who gains, and over what time window? “Economic success” is not a measurement.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step">
+        <p style="font-size:20px;margin-bottom:8px">Energy: 1,000 MWh/month → 920 MWh/month · saving 80 MWh/month (8%).</p>
+        <table class="compact">
+          <thead><tr><th>Pollutant baseline</th><th>Added</th><th>Relative increase</th></tr></thead>
+          <tbody>
+            <tr><td>10 kg/month</td><td>+2 kg</td><td>+20.0%</td></tr>
+            <tr><td>40 kg/month</td><td>+2 kg</td><td>+5.0%</td></tr>
+            <tr><td>100 kg/month</td><td>+2 kg</td><td>+2.0%</td></tr>
+            <tr><td>400 kg/month</td><td>+2 kg</td><td>+0.5%</td></tr>
+            <tr><td>1,000 kg/month</td><td>+2 kg</td><td>+0.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:8px;font-size:21px">The absolute extra is always 2 kg/month; only the baseline changes. “Slightly” is not measured until the baseline, the pollutant, the time window and who bears the cost are stated.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Source: Slide 38. Make the point that the same absolute amount can be +20% or +0.2%. This is why the source asks whether “slightly” is measured.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 3 · Efficiency vs. nature" data-time="15 min" data-title="Case 3: animation">
+  <span class="kicker">Case 3 · Animation · Slide 38</span>
+  <h2>Animation · Efficiency vs. nature</h2>
+  <video src="media/case3_efficiency.mp4" poster="media/case3_efficiency.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation (≈55 s). Pause at the percentage chart: the 5% line is an exercise convention, not a fact from the slides. Ask students to explain the +20% vs +0.2% difference in their own words.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 3 · Efficiency vs. nature" data-time="15 min" data-title="Your turn 3">
+  <span class="kicker">Case 3 · Your turn</span>
+
+  <h2>Rescale the gain, name the bearers</h2>
+  <div class="q">The same method saves 80 MWh/month. If the plant uses 500 MWh/month instead of 1,000, what percentage saving is that? If the pollutant baseline stays at 10 kg/month, does the relative pollutant increase change?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="step card">
+        <table class="compact">
+          <thead><tr><th>Plant energy</th><th>Same 80 MWh saving</th></tr></thead>
+          <tbody>
+            <tr><td>1,000 MWh/month</td><td>8%</td></tr>
+            <tr><td>500 MWh/month</td><td>16%</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:19px;margin-top:10px">Extra pollutant remains +2 kg/month; on a 10 kg baseline that is still +20%.</p>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Percentage saving $= 80 \div$ plant energy.</li><li>The extra pollutant is still 2 kg/month.</li><li>Relative increase $= 2 \div$ baseline.</li></ul></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px;font-size:21px">$80/500 = 16\%$ energy saving. The pollutant baseline is unchanged, so +2 kg on 10 kg is still +20%. Name the bearers: the plant gains from lower energy use; people and the environment exposed to the pollutant bear the cost.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Answer: 16%; pollutant increase still +20% because the 10 kg baseline is unchanged. Expected answers on bearers: the plant gains from lower energy use; people and the environment near the plant bear the added pollutant. Source: Slide 38.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 4 · The speed metric" data-time="15 min" data-title="Case 4: question">
+  <span class="kicker">Case 4 · Metric audit · Slide 50</span>
+
+  <h2>The speed metric</h2>
+  <div class="q">AI recommends firing the 5 least productive people in the department. The productivity metric is only “speed”. Is this decision fair? What is missing?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span>
+      <ul style="margin-top:10px;font-size:22px"><li>Which indicators are missing from “speed”?</li><li>Who is affected by the decision?</li><li>Would you add weights, or refuse the ranking? Why?</li></ul>
+    </div>
+    <div class="card"><span class="tag setup">What you need · illustrative scores</span>
+      <ul style="margin-top:10px;font-size:21px"><li>Ten employees, E1–E10.</li><li>Each scored 0–100 on speed, quality, safety and teamwork; higher is better.</li><li>The full table is shown on the walkthrough slide.</li></ul>
+      <p class="muted" style="font-size:16px;margin-top:6px">Constructed for this exercise, not real people; computed in notebook.ipynb, Case 4.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈15 min · Case 4; source Slide 50. Expected answer: quality, safety, teamwork and context are missing; a single metric turns into the goal. The employee scores are illustrative numbers constructed for the exercise.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 4 · The speed metric" data-time="15 min" data-title="Case 4: walkthrough">
+  <span class="kicker">Case 4 · Walkthrough</span>
+
+  <h2>One metric, two different layoff lists</h2>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="step">
+        <table class="compact">
+          <thead><tr><th>Employee</th><th>Speed</th><th>Quality</th><th>Safety</th><th>Teamwork</th></tr></thead>
+          <tbody>
+            <tr><td>E1</td><td>98</td><td>55</td><td>60</td><td>50</td></tr>
+            <tr><td>E2</td><td>95</td><td>45</td><td>50</td><td>55</td></tr>
+            <tr><td>E3</td><td>92</td><td>70</td><td>65</td><td>60</td></tr>
+            <tr><td>E4</td><td>88</td><td>60</td><td>55</td><td>65</td></tr>
+            <tr><td>E5</td><td>85</td><td>50</td><td>45</td><td>50</td></tr>
+            <tr><td>E6</td><td>80</td><td>90</td><td>88</td><td>85</td></tr>
+            <tr><td>E7</td><td>72</td><td>95</td><td>92</td><td>90</td></tr>
+            <tr><td>E8</td><td>65</td><td>85</td><td>90</td><td>88</td></tr>
+            <tr><td>E9</td><td>58</td><td>80</td><td>85</td><td>82</td></tr>
+            <tr><td>E10</td><td>50</td><td>88</td><td>92</td><td>90</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="step card amber"><p style="font-size:21px">Composite score: $S = \frac{\text{speed}+\text{quality}+\text{safety}+\text{teamwork}}{4}$ (equal weights, illustrative).</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card">
+        <p style="font-size:19px;line-height:1.55"><b>Speed-only fires:</b> E10 (50), E9 (58), E8 (65), E7 (72), E6 (80)</p>
+        <p style="font-size:19px;line-height:1.55;margin-top:10px"><b>Composite fires:</b> E5 (57.50), E2 (61.25), E1 (65.75), E4 (67.00), E3 (71.75)</p>
+        <p style="font-size:19px;line-height:1.55;margin-top:10px"><b>Composite highest:</b> E7 (87.25), E6 (85.75), E8 (82.00), E10 (80.00), E9 (76.25)</p>
+        <p style="font-size:19px;line-height:1.55;margin-top:10px"><b>Overlap of fired sets:</b> 0 of 5</p>
+      </div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:8px;font-size:21px">A single metric turns into the goal: quality, safety, teamwork and context are missing. Changing the weights makes values explicit, but choosing them is still a judgment.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Source: Slide 50. Read the table together; ask students to compute E7's composite (95+92+90+72)/4 = 87.25 in their heads. Point out that the two fired lists share no one. A single metric turns into the goal.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 4 · The speed metric" data-time="15 min" data-title="Case 4: animation">
+  <span class="kicker">Case 4 · Animation · Slide 50</span>
+  <h2>Animation · The speed metric</h2>
+  <video src="media/case4_layoffs.mp4" poster="media/case4_layoffs.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Animation (≈61 s). Pause on the speed-only bar chart: ask which of the bottom five have strong quality, safety and teamwork. Pause on the composite chart: the fired set changes completely.</p></aside>
+</section>
+<section class="slide" data-track="lab" data-section="Case 4 · The speed metric" data-time="15 min" data-title="Your turn 4">
+  <span class="kicker">Case 4 · Your turn</span>
+
+  <h2>Choose explicit weights</h2>
+  <div class="q">Use weights 50% speed, 20% quality, 20% safety, 10% teamwork. Compute the weighted scores. Which five employees would be fired?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="step card">
+        <p style="font-size:20px;margin-bottom:8px">Weighted scores (50 / 20 / 20 / 10), ranked highest to lowest:</p>
+        <table class="compact">
+          <tbody>
+            <tr><td>E6</td><td>84.10</td><td>E7</td><td>82.40</td><td>E3</td><td>79.00</td><td>E1</td><td>77.00</td><td>E8</td><td>76.30</td></tr>
+            <tr><td>E4</td><td>73.50</td><td>E2</td><td>72.00</td><td>E9</td><td>70.20</td><td>E10</td><td>70.00</td><td>E5</td><td>66.50</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:19px;margin-top:10px"><b>Fired (lowest 5):</b> E5, E10, E9, E2, E4.</p>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Multiply each score by its weight and add the four terms.</li><li>Highest weighted score = most valued; the five lowest are fired.</li><li>Then ask: who chose these weights?</li></ul></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px;font-size:21px">Fired: E5 (66.50), E10 (70.00), E9 (70.20), E2 (72.00), E4 (73.50). The weights are now explicit — but choosing them is still a judgment, and context is still missing.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Answer: weighted scores ranked: E6 84.10, E7 82.40, E3 79.00, E1 77.00, E8 76.30, E4 73.50, E2 72.00, E9 70.20, E10 70.00, E5 66.50; fired E5, E10, E9, E2, E4. Source: Slide 50.</p></aside>
+</section>
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked cases</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table></div>
+</div>
+
+<script>
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open); $('#b-' + id)?.classList.toggle('on', open);
+  $$('footer .btn').forEach(b => { if (b.id !== 'b-' + id) b.classList.remove('on'); }); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture' : 'Worked cases'}</h3>`, sec = '';
+    const secs = {};
+    tracks[t].forEach(s => { secs[s.dataset.section] = (secs[s.dataset.section] || 0) + parseInt(s.dataset.time, 10); });
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) {
+        sec = s.dataset.section;
+        const label = t === 'lecture' ? `${secs[sec]} min` : s.dataset.time;
+        h += `<div class="sec">${sec} · ${label}</div>`;
+      }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') $$('.overlay').forEach(x => x.classList.remove('open'));
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* call each widget's draw function when its slide becomes active */
+
+/* ---------- lesson widgets ---------- */
+const WCOL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', grid:'#E4DFD2', paper:'#F6F3EC', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F' };
+const W_FONT = 'Inter, Helvetica, Arial, sans-serif';
+
+/* Case 1 · expected cost explorer */
+function drawAlloy(){
+  const cv = document.getElementById('alloy-canvas'); if (!cv) return;
+  const p = +document.getElementById('alloy-p').value / 100;
+  const F = +document.getElementById('alloy-f').value;
+  const E = 80 + F * p, ps = 20 / F;
+  document.getElementById('alloy-pv').textContent = (p*100).toFixed(1) + '%';
+  document.getElementById('alloy-fv').textContent = F;
+  document.getElementById('alloy-e').textContent = E.toFixed(1);
+  document.getElementById('alloy-ps').textContent = (ps*100).toFixed(1) + '%';
+  const v = document.getElementById('alloy-v');
+  if (Math.abs(E - 100) < 0.05) { v.textContent = 'tie with 100'; v.className = ''; }
+  else if (E < 100) { v.textContent = 'cheaper by ' + (100-E).toFixed(1); v.className = 'ok'; }
+  else { v.textContent = 'dearer by ' + (E-100).toFixed(1); v.className = 'bad'; }
+  const c = cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height);
+  const L=110, R=40, T=46, B=86, x0=L, y0=cv.height-B, w=cv.width-L-R, h=cv.height-T-B;
+  const xmax=0.15, ymin=70, ymax=180;
+  const X = x => x0 + (x/xmax)*w, Y = y => y0 - ((y-ymin)/(ymax-ymin))*h;
+  c.lineWidth=1; c.strokeStyle=WCOL.grid; c.fillStyle=WCOL.muted; c.font='20px '+W_FONT;
+  for (let y=80; y<=180; y+=20){ c.beginPath(); c.moveTo(x0,Y(y)); c.lineTo(x0+w,Y(y)); c.stroke();
+    c.textAlign='right'; c.fillText(String(y), x0-12, Y(y)+7); }
+  for (let k=0; k<=15; k+=3){ const px=X(k/100); c.beginPath(); c.moveTo(px,y0); c.lineTo(px,y0+8); c.stroke();
+    c.textAlign='center'; c.fillText(k+'%', px, y0+32); }
+  c.strokeStyle=WCOL.muted; c.lineWidth=2; c.beginPath(); c.moveTo(x0,T-12); c.lineTo(x0,y0); c.lineTo(x0+w,y0); c.stroke();
+  c.setLineDash([7,6]); c.beginPath(); c.moveTo(x0,Y(100)); c.lineTo(x0+w,Y(100)); c.stroke(); c.setLineDash([]);
+  c.fillStyle=WCOL.muted; c.textAlign='right'; c.font='500 20px '+W_FONT; c.fillText('current alloy: 100', x0+w-8, Y(100)-10);
+  c.strokeStyle=WCOL.teal; c.lineWidth=4; c.beginPath(); c.moveTo(X(0),Y(80)); c.lineTo(X(xmax),Y(80+F*xmax)); c.stroke();
+  if (ps <= xmax) {
+    c.fillStyle=WCOL.amber; c.beginPath(); c.arc(X(ps),Y(100),8,0,7); c.fill();
+    c.font='600 19px '+W_FONT;
+    const plab = 'p* = ' + (ps*100).toFixed(1) + '%', pw = c.measureText(plab).width;
+    const ptx = ps > 0.11 ? X(ps) - 12 - pw : X(ps) + 12, pty = Y(100) - 16;
+    c.fillStyle='rgba(251,250,246,0.9)'; c.fillRect(ptx-4, pty-18, pw+8, 25);
+    c.fillStyle=WCOL.amber; c.textAlign='left';
+    c.fillText(plab, ptx, pty);
+  }
+  const col = E < 100 ? WCOL.green : (E > 100 ? WCOL.coral : WCOL.amber);
+  c.fillStyle=col; c.beginPath(); c.arc(X(p),Y(E),10,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=2; c.stroke();
+  c.font='600 21px '+W_FONT; c.textAlign='left';
+  const lab = 'E = ' + E.toFixed(1), lw = c.measureText(lab).width;
+  let lx = X(p)+16; if (lx + lw > x0 + w - 8) lx = X(p) - lw - 16;
+  let ly = Y(E) - 16; if (ly < T + 20) ly = Y(E) + 32;
+  c.fillStyle='rgba(251,250,246,0.9)'; c.fillRect(lx-5, ly-19, lw+10, 27);
+  c.fillStyle=col; c.fillText(lab, lx, ly);
+  c.fillStyle=WCOL.muted; c.font='500 20px '+W_FONT; c.textAlign='center';
+  c.fillText('failure probability p', x0+w/2, y0+64);
+  c.save(); c.translate(34, T+h/2); c.rotate(-Math.PI/2); c.fillText('expected cost per part', 0, 0); c.restore();
+}
+
+/* Case 2 · hiring shortlist simulator */
+function drawHire(){
+  const cv = document.getElementById('hire-canvas'); if (!cv) return;
+  const s = +document.getElementById('hire-past').value;
+  const shortA = Math.round(20 * s / 100), shortB = 20 - shortA;
+  const ratio = shortB === 0 ? '—' : (shortA/shortB).toFixed(1).replace(/\.0$/,'') + '×';
+  document.getElementById('hire-pastv').textContent = s + '%';
+  document.getElementById('hire-a').textContent = shortA + ' of 20';
+  document.getElementById('hire-b').textContent = shortB + ' of 20';
+  document.getElementById('hire-ra').textContent = shortA + '%';
+  document.getElementById('hire-rb').textContent = shortB + '%';
+  document.getElementById('hire-ratio').textContent = ratio;
+  const c = cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height);
+  const L=250, R=70, T=64, rowH=124, w=cv.width-L-R;
+  const bars = [
+    { label:'Applicant pool', a:50, b:50, note:'100 A · 100 B' },
+    { label:'Past hires', a:s, b:100-s, note:'1,000 hires' },
+    { label:'Shortlist', a:shortA*5, b:shortB*5, note:shortA+' A · '+shortB+' B' },
+  ];
+  bars.forEach((bar, i) => {
+    const y = T + i*rowH;
+    c.textAlign='right'; c.fillStyle='#3b4046'; c.font='600 23px '+W_FONT; c.fillText(bar.label, L-18, y+26);
+    c.fillStyle=WCOL.muted; c.font='17px '+W_FONT; c.fillText(bar.note, L-18, y+52);
+    const wA = w*bar.a/100, wB = w*bar.b/100;
+    c.fillStyle=WCOL.indigo; c.fillRect(L, y, Math.max(wA,0), 56);
+    c.fillStyle=WCOL.amber; c.fillRect(L+wA, y, Math.max(wB,0), 56);
+    c.font='600 21px '+W_FONT;
+    if (wA >= 90) { c.fillStyle='#fff'; c.textAlign='left'; c.fillText(Math.round(bar.a)+'% A', L+12, y+36); }
+    else if (wA > 0) { c.fillStyle=WCOL.indigo; c.textAlign='left'; c.fillText(Math.round(bar.a)+'% A', L + wA + 8, y-10); }
+    if (wB >= 90) { c.fillStyle='#fff'; c.textAlign='right'; c.fillText(Math.round(bar.b)+'% B', L+w-12, y+36); }
+    else if (wB > 0) { c.fillStyle=WCOL.amber; c.textAlign='right'; c.fillText(Math.round(bar.b)+'% B', L + wA + wB - 6, y-10); }
+    else { c.fillStyle=WCOL.muted; c.textAlign='right'; c.fillText('0% B', L+w, y-10); }
+  });
+  const ly = cv.height - 34;
+  c.fillStyle=WCOL.indigo; c.fillRect(L, ly-16, 16, 16);
+  c.fillStyle='#3b4046'; c.textAlign='left'; c.font='20px '+W_FONT; c.fillText('University A', L+24, ly);
+  const lx2 = L + 170;
+  c.fillStyle=WCOL.amber; c.fillRect(lx2, ly-16, 16, 16);
+  c.fillStyle='#3b4046'; c.fillText('University B', lx2+24, ly);
+  c.fillStyle=WCOL.muted; c.fillText('Bars show shares of each row', lx2 + 220, ly);
+}
+
+/* Half-life of knowledge */
+function drawHalf(){
+  const cv = document.getElementById('half-canvas'); if (!cv) return;
+  const T = +document.getElementById('half-t').value;
+  const f = t => Math.pow(0.5, t/T);
+  document.getElementById('half-tv').textContent = T.toFixed(1) + ' yr';
+  document.getElementById('half-f5').textContent = f(5).toFixed(3);
+  document.getElementById('half-f10').textContent = f(10).toFixed(3);
+  document.getElementById('half-q').textContent = (2*T).toFixed(1) + ' yr';
+  const c = cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height);
+  const L=84, R=34, TP=26, B=64, x0=L, y0=cv.height-B, w=cv.width-L-R, h=cv.height-TP-B;
+  const xmax=30;
+  const X = t => x0 + (t/xmax)*w, Y = v => y0 - v*h;
+  c.strokeStyle=WCOL.grid; c.lineWidth=1; c.fillStyle=WCOL.muted; c.font='18px '+W_FONT;
+  for (let v=0; v<=1.001; v+=0.25){ c.beginPath(); c.moveTo(x0,Y(v)); c.lineTo(x0+w,Y(v)); c.stroke();
+    c.textAlign='right'; c.fillText(v.toFixed(2), x0-10, Y(v)+6); }
+  for (let t=0; t<=30; t+=5){ const px=X(t); c.beginPath(); c.moveTo(px,y0); c.lineTo(px,y0+8); c.stroke();
+    c.textAlign='center'; c.fillText(t + (t===30?' yr':''), px, y0+30); }
+  c.strokeStyle=WCOL.muted; c.lineWidth=2; c.beginPath(); c.moveTo(x0,TP-8); c.lineTo(x0,y0); c.lineTo(x0+w,y0); c.stroke();
+  // half and quarter guides
+  c.setLineDash([6,5]); c.lineWidth=1.5;
+  c.beginPath(); c.moveTo(x0,Y(0.5)); c.lineTo(x0+w,Y(0.5)); c.stroke();
+  c.beginPath(); c.moveTo(x0,Y(0.25)); c.lineTo(x0+w,Y(0.25)); c.stroke(); c.setLineDash([]);
+  // curve
+  c.strokeStyle=WCOL.teal; c.lineWidth=4; c.beginPath();
+  for (let i=0;i<=300;i++){ const t=xmax*i/300, px=X(t), py=Y(f(t)); i?c.lineTo(px,py):c.moveTo(px,py); }
+  c.stroke();
+  // markers
+  const mark = (t, v, label, col, above) => {
+    if (t > xmax + 1e-9) return;
+    c.fillStyle=col; c.beginPath(); c.arc(X(t),Y(v),8,0,7); c.fill(); c.strokeStyle='#fff'; c.lineWidth=2; c.stroke();
+    c.font='600 19px '+W_FONT; c.fillStyle=col; c.textAlign='center';
+    c.fillText(label, X(t), Y(v) + (above ? -16 : 28));
+  };
+  mark(T, 0.5, 'half at ' + T.toFixed(1) + ' yr', WCOL.amber, true);
+  if (2*T <= xmax) mark(2*T, 0.25, '25% at ' + (2*T).toFixed(1) + ' yr', WCOL.indigo, false);
+  c.fillStyle=WCOL.muted; c.font='500 19px '+W_FONT; c.textAlign='center';
+  c.fillText('years since graduation', x0+w/2, y0+58);
+  c.save(); c.translate(26, TP+h/2); c.rotate(-Math.PI/2); c.fillText('fraction still current', 0, 0); c.restore();
+}
+
+/* Case 3 · efficiency vs. nature explorer */
+function drawEff(){
+  const cv = document.getElementById('eff-canvas'); if (!cv) return;
+  const B = +document.getElementById('eff-b').value;
+  const pct = 2 / B * 100;
+  const slight = pct < 5;
+  document.getElementById('eff-bv').textContent = B + ' kg/mo';
+  const inc = document.getElementById('eff-inc');
+  inc.textContent = '+' + pct.toFixed(1) + '%'; inc.className = slight ? 'ok' : 'bad';
+  const sz = document.getElementById('eff-size');
+  sz.textContent = slight ? 'slight (< 5%)' : 'not slight (≥ 5%)'; sz.className = slight ? 'ok' : 'bad';
+  const c = cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height);
+  const L=250, R=60, w=630;
+  // Energy panel
+  c.fillStyle=WCOL.muted; c.font='600 21px '+W_FONT; c.textAlign='left'; c.fillText('Energy', 44, 52);
+  c.fillStyle='#3b4046'; c.font='20px '+W_FONT; c.fillText('now', 44, 106); c.fillText('with method', 44, 158);
+  c.fillStyle='#9aa0a6'; c.fillRect(L, 80, w*1.0, 38);
+  c.fillStyle=WCOL.teal; c.fillRect(L, 132, w*0.92, 38);
+  c.fillStyle='#fff'; c.font='600 19px '+W_FONT; c.textAlign='left'; c.fillText('1,000 MWh/month', L+12, 107);
+  c.fillText('920 MWh/month', L+12, 159);
+  c.fillStyle=WCOL.teal; c.font='600 20px '+W_FONT; c.fillText('−8% · −80 MWh/month', L + w*0.92 + 12, 159);
+  // divider
+  c.strokeStyle=WCOL.grid; c.lineWidth=2; c.beginPath(); c.moveTo(44, 204); c.lineTo(cv.width-44, 204); c.stroke();
+  // Pollutant panel
+  c.fillStyle=WCOL.muted; c.font='600 21px '+W_FONT; c.textAlign='left'; c.fillText('Pollutant: same +2 kg/month on a changing baseline', 44, 246);
+  const maxV = B + 2;
+  const scale = w / maxV;
+  c.fillStyle='#3b4046'; c.font='20px '+W_FONT; c.fillText('baseline', 44, 318); c.fillText('with method', 44, 382);
+  c.fillStyle='#9aa0a6'; c.fillRect(L, 290, B*scale, 42);
+  c.fillStyle= slight ? WCOL.teal : WCOL.coral; c.fillRect(L, 354, maxV*scale, 42);
+  c.fillStyle='#fff'; c.font='600 19px '+W_FONT; c.textAlign='left';
+  c.fillText(B + ' kg/month', L+12, 318);
+  c.fillText((B+2) + ' kg/month', L+12, 382);
+  c.fillStyle= slight ? WCOL.teal : WCOL.coral; c.font='700 26px '+W_FONT;
+  c.fillText('+ ' + pct.toFixed(1) + '%', L + w + 0, 382);
+  // verdict band
+  c.fillStyle= slight ? WCOL.green : WCOL.coral; c.font='600 22px '+W_FONT;
+  c.fillText(slight ? 'below the 5% cutoff → “slight” (exercise convention)' : 'at or above the 5% cutoff → “not slight” (exercise convention)', 44, 484);
+  c.fillStyle=WCOL.muted; c.font='18px '+W_FONT;
+  c.fillText('Absolute increase is fixed at +2 kg/month; only the baseline changes.', 44, 520);
+}
+
+/* Case 4 · layoffs ranking explorer */
+const EMP = { E1:[98,55,60,50], E2:[95,45,50,55], E3:[92,70,65,60], E4:[88,60,55,65], E5:[85,50,45,50],
+              E6:[80,90,88,85], E7:[72,95,92,90], E8:[65,85,90,88], E9:[58,80,85,82], E10:[50,88,92,90] };
+const SPEED_FIRED = ['E6','E7','E8','E9','E10'];
+function drawLayoff(){
+  const cv = document.getElementById('layoff-canvas'); if (!cv) return;
+  const ids = ['lay-s','lay-q','lay-sa','lay-t'], suf = ['sv','qv','sav','tv'];
+  const w = ids.map(id => +document.getElementById(id).value);
+  ids.forEach((id,i) => { document.getElementById('lay-'+suf[i]).textContent = w[i]; });
+  const sum = w.reduce((a,b)=>a+b,0);
+  const scores = {};
+  Object.keys(EMP).forEach(n => {
+    const v = EMP[n];
+    scores[n] = sum === 0 ? 0 : (v[0]*w[0] + v[1]*w[1] + v[2]*w[2] + v[3]*w[3]) / sum;
+  });
+  const order = Object.keys(scores).sort((a,b) => scores[b]-scores[a]);
+  const fired = order.slice(-5);            // highest of fired first → lowest last
+  const firedLow = fired.slice().reverse(); // lowest first
+  const overlap = fired.filter(n => SPEED_FIRED.includes(n)).length;
+  document.getElementById('lay-fired').textContent = firedLow.join(' · ');
+  const ov = document.getElementById('lay-overlap');
+  ov.textContent = overlap + ' of 5' + (overlap === 0 ? ' (none)' : '');
+  ov.className = overlap === 0 ? 'ok' : (overlap === 5 ? 'bad' : '');
+  const c = cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height);
+  const L=128, R=70, T=26, rowH=50, wbar=cv.width-L-R;
+  c.font='500 20px '+W_FONT;
+  order.forEach((n, i) => {
+    const y = T + i*rowH;
+    const kept = i < 5;
+    const col = kept ? WCOL.indigo : WCOL.coral;
+    c.fillStyle=WCOL.ink; c.textAlign='right'; c.font='600 21px '+W_FONT;
+    c.fillText(n, L-16, y+27);
+    const bw = Math.max(scores[n]/100*wbar, 2);
+    c.fillStyle=col; c.fillRect(L, y+4, bw, 34);
+    c.fillStyle=col; c.textAlign='left'; c.font='500 19px '+W_FONT;
+    c.fillText(scores[n].toFixed(1), L + bw + 10, y+28);
+  });
+  c.fillStyle=WCOL.muted; c.font='18px '+W_FONT; c.textAlign='left';
+  c.fillText('top 5 kept (indigo) · bottom 5 fired (coral)', L, cv.height-16);
+  c.fillStyle=WCOL.indigo; c.fillRect(L-22, cv.height-31, 12, 12);
+}
+
+document.getElementById('alloy-p') && (document.getElementById('alloy-p').oninput = drawAlloy);
+document.getElementById('alloy-f') && (document.getElementById('alloy-f').oninput = drawAlloy);
+document.getElementById('hire-past') && (document.getElementById('hire-past').oninput = drawHire);
+document.getElementById('half-t') && (document.getElementById('half-t').oninput = drawHalf);
+document.getElementById('eff-b') && (document.getElementById('eff-b').oninput = drawEff);
+['lay-s','lay-q','lay-sa','lay-t'].forEach(id => { const el = document.getElementById(id); if (el) el.oninput = drawLayoff; });
+
+function redrawAll(){
+  const s = cur();
+  if (s.querySelector('#alloy-canvas')) drawAlloy();
+  if (s.querySelector('#hire-canvas')) drawHire();
+  if (s.querySelector('#half-canvas')) drawHalf();
+  if (s.querySelector('#eff-canvas')) drawEff();
+  if (s.querySelector('#layoff-canvas')) drawLayoff();
+}
+
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('load', () => { if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); redrawAll(); });
+
+</script>
+</body>
+</html>

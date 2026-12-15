@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 6 · Machine learning basics: regression</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:40px 72px 30px;display:none;flex-direction:column;gap:18px}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 64px/1.08 var(--serif);margin:0}
+h2{font:700 44px/1.12 var(--serif);margin:0}
+h3{font:600 24px var(--sans);margin:0 0 8px}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.muted{color:var(--muted)}
+.lead{font-size:28px;color:#3b4046}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols.w37{grid-template-columns:0.72fr 1.28fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px 24px}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.q{font:600 34px/1.25 var(--serif);border-left:6px solid var(--amber);padding:6px 0 6px 22px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+pre{margin:0;font:400 20px/1.45 var(--mono);white-space:pre;overflow:auto;border-radius:10px;padding:14px 18px}
+pre.code{background:#FBFAF6;border:1px solid var(--rule)}
+pre.wrap{white-space:pre-wrap;word-break:break-word}
+pre.out{background:#1E2328;color:#EDE8DC}
+pre.out::before{content:"output";display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9aa0a6;margin-bottom:4px}
+.kw{color:var(--indigo);font-weight:600}.str{color:var(--teal)}.com{color:#8a8f96;font-style:italic}.num{color:var(--amber)}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:22px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:9px 12px;text-align:left}
+th{font-weight:600;color:var(--muted);font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+.table-sm{font-size:18px} .table-sm th{font-size:14px;padding:6px 10px} .table-sm td{padding:6px 10px}
+.table-xs{font-size:16px} .table-xs th{font-size:13px;padding:5px 9px} .table-xs td{padding:5px 9px}
+tr.hl td{background:#EEF1FA;font-weight:600}
+td.r,th.r{text-align:right}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:14px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:6px}
+.pipe div{flex:1;background:var(--card);border:1px solid var(--rule);padding:16px 14px;font-size:20px;position:relative;margin-right:26px;border-radius:10px}
+.pipe div:last-child{margin-right:0}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:22px}
+.pipe b{display:block;font-size:22px;margin-bottom:4px}
+.pipe small{color:var(--muted);font-size:16px}
+.pipe .here{border:2px solid var(--indigo);background:#EEF1FA}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.widget label{font:600 18px var(--sans);display:flex;gap:14px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--indigo);height:28px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:500 20px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:18px}
+canvas{width:100%;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px;display:block}
+.big{font:700 44px var(--mono)}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+.verdict{font:600 19px var(--sans);padding:10px 14px;border-radius:10px;background:var(--shade);line-height:1.35}
+.verdict.ok{background:#DDEEDF;color:#2c6a39} .verdict.warn{background:#F7E7C4;color:#7a5306} .verdict.bad{background:#F6DCD6;color:#9b3524}
+.videowrap{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+video{height:596px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+img.fig{max-width:100%;border:1px solid var(--rule);border-radius:10px;background:#FBFAF6;display:block;margin:0 auto}
+.fig-center{display:flex;justify-content:center;align-items:center;min-height:0}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.97);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+#map h3{font:700 30px var(--serif);margin-bottom:10px}
+#map .sec{font:700 14px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:16px 0 4px}
+#map a{display:flex;gap:12px;font-size:19px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 15px var(--mono);min-width:26px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:18px 40px;font-size:21px;line-height:1.5}
+#notes h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:21px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:center;flex:1}
+.spacer{flex:1}
+.eq{font-size:24px;line-height:1.5}
+.eq .katex-display{margin:8px 0}
+.callout{border-left:5px solid var(--indigo);background:#EEF1FA;border-radius:0 10px 10px 0;padding:14px 20px;font-size:22px;line-height:1.4}
+.callout.amber{border-left-color:var(--amber);background:#FBF3DF}
+.callout.green{border-left-color:var(--green);background:#E5F1E7}
+.small{font-size:19px;line-height:1.38}
+.xs{font-size:16.5px;line-height:1.35}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Week 6</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked problems</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+<!-- ============================================================ LECTURE ============================================================ -->
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="5 min" data-title="Title">
+  <div class="title-grid">
+    <div class="stack">
+      <span class="kicker">FEF3001 Introduction to Artificial Intelligence · Fall 2026</span>
+      <h1>Machine learning basics: regression</h1>
+      <p class="lead">Week 6 · Supervised learning from examples: least squares, Hooke's spring, and polynomial degree</p>
+      <p style="margin-top:22px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted">Yıldız Technical University · Faculty of Arts and Sciences</span></p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Lecture track</h3><p>What machine learning is, least squares from the definition, the spring fit, and choosing a polynomial degree with training, validation and test sets.</p></div>
+      <div class="card teal"><h3>Worked problems track</h3><p>Two guided problems with Manim animations: recovering the spring constant from noisy loads, and choosing a polynomial degree for projectile range.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Welcome. This lesson covers what was taught in class: Part 0, what machine learning is and the supervised/unsupervised distinction, and Part 1, regression with least squares, the Hooke spring, projectile polynomial degrees, training/validation/test, underfitting and overfitting. The lecture track builds the ideas; the worked problems track applies them with animations and Your-turn exercises. (2 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="5 min" data-title="Plan for today">
+  <span class="kicker">Orientation</span>
+  <h2>Plan for today</h2>
+  <table class="table-sm" style="max-width:1040px">
+    <tr><th>Part</th><th>Topic</th><th class="r">Time</th></tr>
+    <tr><td>0</td><td>What machine learning is: supervised and unsupervised, regression, vocabulary, the three data sets</td><td class="r">15 min</td></tr>
+    <tr><td>1</td><td>Regression: least squares, Hooke's spring, projectile range and polynomial degree, underfitting and overfitting</td><td class="r">40 min</td></tr>
+    <tr><td></td><td>Summary and questions</td><td class="r">10 min</td></tr>
+  </table>
+  <div class="callout" style="margin-top:8px">In physics we write the rule <span>$y=f(x)$</span> and compute. Today: what if we do not know <span>$f$</span>, but we have many measured pairs <span>$(x,y)$</span>?</div>
+  <p class="small muted">The worked problems track accompanies both parts.</p>
+  <aside class="notes"><p>Walk through the reduced plan: this lesson is Parts 0 and 1 only. Part 0 sets the vocabulary with no code, only ideas. Part 1 is regression: a straight line with a known physics law, then a curve where we must choose the model degree. Each idea starts with a question to predict before revealing the result. Times are a guide. (2 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="5 min" data-title="Opening question">
+  <span class="kicker">Orientation · Question</span>
+  <div class="q">In physics we write $y=f(x)$ and compute. What if we do not know $f$, but we have many measured pairs $(x,y)$?</div>
+  <p class="lead">Make the pair visible before defining the model: a feature $x$, an input quantity, and a target $y$, what we want to predict.</p>
+  <div class="card" style="max-width:1160px"><span class="tag predict">Predict first</span><p style="margin-top:10px">Which is easier to program by hand: the extension of a spring for a given load, or deciding whether a photo shows a cat? Why?</p></div>
+  <aside class="notes"><p>Take a show of hands. A spring extension has a known law, Hooke's law, with one constant to measure. A photo does not come with a rule anyone can write by hand. Machine learning is the answer to the second situation: no known rule, but many examples. Do not reveal the rest of the structure yet. (2 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 0 · Learning from examples" data-time="15 min" data-title="Learning a function from examples">
+  <span class="kicker">Part 0 · What machine learning is</span>
+  <h2>Learning a function from examples</h2>
+  <div class="cols w64">
+    <table class="table-sm">
+      <tr><th></th><th>Normal program</th><th>Machine learning</th></tr>
+      <tr><td><b>You give</b></td><td>the rule and the input</td><td>examples: inputs, and often the answers</td></tr>
+      <tr><td><b>You get</b></td><td>the output</td><td>a fitted model that represents the rule</td></tr>
+    </table>
+    <div class="stack">
+      <div class="card teal"><h3>Supervised</h3><p class="small">Every example has a known answer, the label or target. The model learns to predict it for new inputs.</p></div>
+      <div class="card amber"><h3>Unsupervised</h3><p class="small">Only inputs, no answers. The model looks for structure, for example groups.</p></div>
+    </div>
+  </div>
+  <div class="callout">Within supervised learning, the target decides the name: <b>regression</b> if the target is a number, <b>classification</b> if the target is a category. Today's examples are regression.</div>
+  <aside class="notes"><p>Contrast a normal program with machine learning: normally you write the rule and the computer applies it; in machine learning you give examples and the computer finds the parameters of a model. Supervised examples come with known answers, called labels or targets; unsupervised examples have inputs only and the algorithm looks for structure such as groups. Regression predicts a number, classification predicts a category. Keep the definitions brief; the rest of the lesson uses regression only. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 0 · Learning from examples" data-time="15 min" data-title="The words we will use">
+  <span class="kicker">Part 0 · Vocabulary</span>
+  <h2>The words we will use</h2>
+  <table class="table-sm">
+    <tr><th>Word</th><th>Meaning</th><th>Spring example</th></tr>
+    <tr><td><b>feature</b></td><td>an input quantity, $m$</td><td>load $m$</td></tr>
+    <tr><td><b>target</b></td><td>the quantity to predict, $x$</td><td>extension $x$</td></tr>
+    <tr><td><b>training</b></td><td>adjusting the model's parameters to fit the examples</td><td>finding the slope and intercept</td></tr>
+    <tr><td><b>prediction</b></td><td>the model's output for a new input</td><td>extension for a new load</td></tr>
+    <tr><td><b>generalisation</b></td><td>doing well on data the model has not seen</td><td>error on points not used for fitting</td></tr>
+  </table>
+  <div class="callout amber">A model that only memorises its training data is useless on new data; to measure generalisation we must hold data back.</div>
+  <aside class="notes"><p>Define each word with the spring. Feature is the input quantity, the load. Target is what we predict, the extension. Training means adjusting the model's parameters, here the slope and intercept of a line, to fit the examples. Prediction is the output for a new input. Generalisation means doing well on data not used for fitting. Next we split the data so that generalisation can be measured. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 0 · Learning from examples" data-time="15 min" data-title="Three sets: training, validation, test">
+  <span class="kicker">Part 0 · Three sets, three jobs</span>
+  <h2>Training, validation, test</h2>
+  <table class="table-sm">
+    <tr><th>Set</th><th class="r">Share</th><th>Used for</th><th>Example</th></tr>
+    <tr><td><b>training</b></td><td class="r">60 %</td><td>fit the parameters</td><td>the coefficients of a polynomial</td></tr>
+    <tr><td><b>validation</b></td><td class="r">20 %</td><td>choose the model or its settings (hyperparameters)</td><td>the polynomial degree</td></tr>
+    <tr><td><b>test</b></td><td class="r">20 %</td><td>used once, at the end, to report the final performance</td><td>the error of the chosen model</td></tr>
+  </table>
+  <div class="callout amber">A test set that was used to make choices is no longer a fair test: the choice has already adapted to it.</div>
+  <p class="small muted">The spring example has a straight line with no setting to choose, so it uses a two-way split: 70 % training, 30 % test. The projectile example chooses a degree and uses the three-way split.</p>
+  <aside class="notes"><p>This structure is used for the rest of the lesson. The training set fits the parameters, for example the coefficients of a polynomial. The validation set chooses the model or its settings, called hyperparameters, such as the polynomial degree. The test set is used once, at the end, to report the final performance of the one chosen model. Analogy: practice problems for training, a mock exam you may use to decide what to revise for validation, and the real exam for test. Ask: why not use the test set to choose? Because then nothing is left to give an honest number. The notebook splits 60 % / 20 % / 20 % with random_state = 0; the spring uses 70 % / 30 % because a line has no hyperparameter. (5 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="What is the best straight line?">
+  <span class="kicker">Part 1 · Least squares · Question</span>
+  <div class="q">We have noisy measured pairs $(m_i, x_i)$. What does it mean to fit the best straight line <span style="white-space:nowrap">$\hat x = a\,m + b$?</span></div>
+  <p class="lead">A line is chosen by two numbers: the slope $a$ and the intercept $b$. We need a measurable score that says which pair $(a,b)$ is better.</p>
+  <div class="card" style="max-width:1160px"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:10px">If you add the signed vertical misses $x_i - \hat x_i$ over all training points, what can go wrong? What should be done to each miss instead?</p></div>
+  <aside class="notes"><p>Pose the question and let students answer before continuing. Positive and negative misses cancel if we simply add them, so a line far from the points could still score zero. Squaring removes the sign and also penalises large misses more strongly. That leads to least squares, the objective on the next slide. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Least squares: the objective">
+  <span class="kicker">Part 1 · Least squares · Definition</span>
+  <h2>Measure the miss, then square it</h2>
+  <div class="cols w64">
+    <div class="eq">
+      <p>Model: $\hat x_i = a\,m_i + b$</p>
+      <p>Residual (vertical miss): $r_i = x_i - \hat x_i = x_i - a\,m_i - b$</p>
+      <p>Sum of squared errors:</p>
+      $$S(a,b) = \sum_{i=1}^{n} \left(x_i - a\,m_i - b\right)^2$$
+      <p>Least squares chooses the $(a,b)$ that makes $S$ as small as possible.</p>
+    </div>
+    <div class="stack">
+      <div class="card teal"><h3>Why square</h3><ul class="small"><li>removes the sign, so misses cannot cancel;</li><li>penalises large misses more than small ones;</li><li>gives a smooth function with a unique minimum for a line.</li></ul></div>
+      <div class="card indigo"><h3>Units</h3><p class="small">$r_i$ is a length in m, so $S$ is in $\mathrm{m}^2$. A typical miss is reported as the root-mean-square error, $\mathrm{RMSE} = \sqrt{S/n}$ in m.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Read the formulas as claims. The residual is the vertical distance from a data point to the candidate line, with a sign. Squaring makes every term non-negative and makes large misses expensive. The objective S is a function of the two parameters a and b. Since each residual is in metres, S is in square metres; the typical size of a miss is the RMSE in metres. Ask students to predict how S changes if the line is tilted away from the cloud. (5 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Least squares: normal equations">
+  <span class="kicker">Part 1 · Least squares · Derivation</span>
+  <h2>Minimise the sum of squares</h2>
+  <div class="eq">
+    <p>At the minimum both partial derivatives vanish:</p>
+  </div>
+  <div class="cols">
+    <div class="stack">
+      <div class="step eq">
+        <p>Intercept: $\dfrac{\partial S}{\partial b} = -2\sum_i (x_i - a m_i - b) = 0$</p>
+        $$\bar x = a\,\bar m + b \quad\Longrightarrow\quad b = \bar x - a\,\bar m$$
+      </div>
+      <div class="step eq">
+        <p>Slope: $\dfrac{\partial S}{\partial a} = -2\sum_i m_i\,(x_i - a m_i - b) = 0$</p>
+        $$a = \frac{\sum_i (m_i-\bar m)(x_i-\bar x)}{\sum_i (m_i-\bar m)^2}$$
+      </div>
+    </div>
+    <div class="stack">
+      <div class="step card green"><span class="tag check">Check</span><p class="small" style="margin-top:8px">The fitted line passes through the mean point $(\bar m, \bar x)$. For the spring training points, the formula gives $a = 0.3912\ \mathrm{m/kg}$ and $b = 0.22\ \mathrm{mm}$.</p></div>
+      <div class="step card amber"><span class="tag warn">Assumption</span><p class="small" style="margin-top:8px">Least squares assumes a straight-line model $\hat x = a m + b$. A different model family, for example a polynomial, must be fitted with its own residuals and coefficients.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Reveal the two steps with the arrow key and ask students to predict the form of b before showing it. Taking the derivative with respect to b gives the mean point condition: the fitted line passes through the centroid of the training data. Substituting b into the derivative with respect to a gives the familiar slope formula with sums of centred products over centred squares. Emphasise that the data are still only the training points; the test points have not entered any sum. The derived formulas match scikit-learn's slope 0.3912 m/kg and intercept 0.22 mm on the spring training points. (6 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Explorer: least squares">
+  <span class="kicker">Part 1 · Interactive</span>
+  <h2>Lower the sum of squared errors</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <label>slope $a$ <input type="range" id="ls-a" min="0.32" max="0.48" step="any" value="0.34"> <b id="ls-av" style="font-family:var(--mono)"></b></label>
+      <label>intercept $b$ <input type="range" id="ls-b" min="-0.03" max="0.03" step="any" value="0.025"> <b id="ls-bv" style="font-family:var(--mono)"></b></label>
+      <div class="readout">
+        <span>slope $a$</span><span id="ls-r-a"></span>
+        <span>intercept $b$</span><span id="ls-r-b"></span>
+        <span>SSE $S(a,b)$</span><span id="ls-r-sse"></span>
+        <span>implied $k=g/a$</span><span id="ls-r-k"></span>
+      </div>
+      <div class="verdict" id="ls-verdict"></div>
+      <button class="btn" id="ls-opt">Set to least-squares fit</button>
+      <p class="small muted" style="font-size:17px">Teal dots are the 21 training loads. Coral segments are their residuals; the green dashed line is the least-squares solution. Amber dots are the 9 test loads, held back from the fit.</p>
+    </div>
+    <canvas id="ls-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>Ask students to move only the slope first, then only the intercept, and try to lower the SSE. The residual segments make the squared misses visible: tilting the line makes some residuals larger even as others shrink, until the balance is the least-squares line. The green dashed line is the solution from the normal equations. Notice the implied spring constant g/a changes as the slope changes; at the minimum it is about 25.07 N/m. Do not worry about small differences in the last digit of the readout while dragging; the button sets the exact fitted values. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Hooke's spring: the question">
+  <span class="kicker">Part 1 · Hooke's spring · Question</span>
+  <div class="q">30 loads hang on a spring with $k = 25$ N/m and ruler noise 3 mm. A program fits a line to the examples. Will its $k$ come out exactly 25?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · show of hands</span><ul class="small" style="margin-top:10px"><li>exactly 25 N/m;</li><li>close to 25 N/m;</li><li>far from 25 N/m.</li></ul></div>
+    <div class="card teal"><span class="tag setup">The experiment</span><ul class="small" style="margin-top:10px"><li>30 loads $m$ between 0.05 and 1.0 kg;</li><li>$x = mg/k$ plus noise of 3 mm, seed 3;</li><li>$g = 9.81\ \mathrm{m/s^2}$, true $k = 25$ N/m;</li><li>split: 21 training points, 9 test points.</li></ul></div>
+  </div>
+  <p class="lead">Hooke's law: $x = \dfrac{mg}{k} = \dfrac{g}{k}\,m$. The program is not told the law; it only sees the pairs $(m,x)$.</p>
+  <aside class="notes"><p>Take a show of hands on the three options. Expected: close to 25 N/m but not exact, because the ruler noise perturbs the training points. Ask by how much it might be off, but do not reveal the number yet. Remind them the law is linear through the origin, so a fitted slope a implies k = g/a. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Spring: fit on training data">
+  <span class="kicker">Part 1 · Hooke's spring · Procedure</span>
+  <h2>Fit on training points, predict new loads</h2>
+  <div class="cols">
+    <pre class="code">X = m.reshape(-1, 1)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, x, test_size=0.3, random_state=0)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+slope = model.coef_[0]
+k_fit = g / slope
+x_new = model.predict([[0.80]])[0]</pre>
+    <pre class="out">training points: 21, test points: 9  (test_size = 0.3, random_state = 0)
+slope = 0.3912 m/kg, intercept = 0.22 mm
+k = g/slope = 25.07 N/m   (value used to generate the data: 25.0)
+predicted extension for m = 0.8 kg: 0.3132 m
+test RMSE = 3.08 mm   (ruler noise used to generate the data: 3 mm)</pre>
+  </div>
+  <div class="callout">A straight line has no hyperparameter to choose, so no validation set is needed here: the fit uses the 21 training points and the 9 test points are kept for the final check.</div>
+  <aside class="notes"><p>The recipe is the same for every model in scikit-learn: build the model, fit it on the training set, predict. LinearRegression finds the straight line x = a m + b minimising the sum of squared errors on the training points only. We never tell it Hooke's law. Since Hooke gives x = (g/k) m, the slope is a = g/k, so k = g/a. The split uses test_size = 0.3 and random_state = 0 so the 21 training and 9 test points are reproducible. The predicted extension for a new load of 0.8 kg is 0.3132 m, and the test RMSE is 3.08 mm. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="The fitted line recovers Hooke's law">
+  <span class="kicker">Part 1 · Hooke's spring · Result</span>
+  <h2>The fitted line recovers Hooke's law</h2>
+  <div class="cols w64">
+    <div class="fig-center"><img class="fig" src="media/fig01.png" alt="Spring data, fitted line and test points" style="max-height:430px"></div>
+    <table class="table-xs">
+      <tr><th>quantity</th><th class="r">value</th></tr>
+      <tr><td>slope</td><td class="r">0.3912 m/kg</td></tr>
+      <tr><td>intercept</td><td class="r">0.22 mm</td></tr>
+      <tr class="hl"><td>$k = g / \text{slope}$</td><td class="r">25.07 N/m</td></tr>
+      <tr><td>true $k$</td><td class="r">25.0 N/m</td></tr>
+      <tr><td>prediction, $m = 0.8$ kg</td><td class="r">0.3132 m</td></tr>
+      <tr><td>test RMSE</td><td class="r">3.08 mm</td></tr>
+      <tr><td>ruler noise</td><td class="r">3 mm</td></tr>
+    </table>
+  </div>
+  <div class="callout green">The test RMSE is 3.08 mm, close to the 3 mm ruler noise: on noisy data no model can do better than the noise. The fitted $k$ is 25.07 N/m, not exactly 25, because the 21 training points are noisy.</div>
+  <aside class="notes"><p>The model was never told Hooke's law. It learned slope 0.3912 m/kg from the 21 training points, implying k = g/slope = 25.07 N/m against the true 25.0 N/m. The intercept is 0.22 mm, essentially zero, as Hooke's law requires. For a new load of 0.8 kg the prediction is 0.3132 m. The test RMSE is 3.08 mm, close to the 3 mm noise we injected; the gold test points were never used for fitting, and the line passes through them as well as expected. (5 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Validity of the linear fit">
+  <span class="kicker">Part 1 · Hooke's spring · Limits and validity</span>
+  <h2>What the spring fit does and does not say</h2>
+  <ul>
+    <li><b>It recovers the law from examples.</b> The slope was fitted without being told $x = mg/k$; Hooke's law enters only when we interpret $k = g/a$.</li>
+    <li><b>The estimate is noisy, not exact.</b> $25.07$ N/m against true $25.0$ N/m comes from finite, noisy training data, not from a mistake in the fit.</li>
+    <li><b>The error floor is the noise.</b> Test RMSE $3.08$ mm is close to the ruler noise $3$ mm; a more flexible model cannot remove random measurement noise.</li>
+    <li><b>It is a straight-line model.</b> The line is supported on loads between 0.05 and 1.0 kg; extrapolating far outside that range is an assumption, not a test.</li>
+  </ul>
+  <aside class="notes"><p>Pause on each point. The first two are the core regression message: the fit learns a relation from examples and the parameters are estimates, not exact truths, when data are noisy. The third connects the test error to the data-generating noise. The fourth states a validity limit: a straight line fitted on 0.05 to 1.0 kg has not been checked at much larger loads, where a real spring may not remain linear. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="When a line is the wrong model">
+  <span class="kicker">Part 1 · Projectile range · Question</span>
+  <div class="q">A projectile range is $R(\theta) = \dfrac{v^2 \sin 2\theta}{g}$, a curve. Fit polynomials of degree 1 to 9 to 30 noisy launch angles. Which degree has the smallest error on the training points, and which on the validation points?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first</span><ul class="small" style="margin-top:10px"><li>smallest training error: which degree?</li><li>smallest validation error: which degree?</li></ul></div>
+    <div class="card teal"><span class="tag setup">The data</span><ul class="small" style="margin-top:10px"><li>$v = 20$ m/s, $g = 9.81\ \mathrm{m/s^2}$;</li><li>30 angles from 5° to 85°, range noise 1.5 m, seed 11;</li><li>split 60 % / 20 % / 20 %: 18 training, 6 validation, 6 test points;</li><li>rescaled feature $u = (\theta - 45^\circ)/40^\circ$.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Take hands on both questions separately. Smallest error on the training points will be degree 9, because it has the most freedom. On the validation points many students will also guess 9; that is the trap. The data are 30 angles uniformly spaced from 5 to 85 degrees with noise sigma = 1.5 m and seed 11; the split gives 18 training, 6 validation and 6 test points. Rescaling the angle to u between -1 and 1 does not change the family of polynomials, only the numerical conditioning. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Choosing a degree with three sets">
+  <span class="kicker">Part 1 · Model selection · Setup</span>
+  <h2>A degree is a hyperparameter: choose it on validation</h2>
+  <div class="pipe">
+    <div class="here"><b>Training · 60 %</b><small>18 points</small><p class="xs" style="margin-top:6px">Fit the coefficients of each polynomial degree $d = 1,\dots,9$.</p></div>
+    <div><b>Validation · 20 %</b><small>6 points</small><p class="xs" style="margin-top:6px">Compute RMSE for each degree and choose the degree with the smallest validation RMSE.</p></div>
+    <div><b>Test · 20 %</b><small>6 points</small><p class="xs" style="margin-top:6px">Untouched until the end; used once to report the error of the chosen model.</p></div>
+  </div>
+  <div class="eq" style="margin-top:6px">
+    <p>Polynomial family: $R \approx c_0 + c_1 u + c_2 u^2 + \dots + c_d u^d$, with $u = \dfrac{\theta - 45^\circ}{40^\circ}$.</p>
+    $$\mathrm{RMSE} = \sqrt{\frac{1}{n_{\text{set}}}\sum_{i\in\text{set}}\left(R_i - \hat R_i\right)^2}$$
+  </div>
+  <div class="callout amber">The training error alone would always favour the most flexible model. The validation set answers a different question: which degree predicts points it did not see?</div>
+  <aside class="notes"><p>This is the same three-way split from Part 0, now used concretely. Each polynomial degree is fitted on the 18 training points only. The 6 validation points choose the degree; the degree is a hyperparameter because training cannot choose it honestly. The 6 test points stay untouched until one model is chosen. Write the RMSE definition and point out the units: range in m, so RMSE in m. Show that adding a degree gives the fit more freedom; the question is whether that freedom helps on new points. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Explorer: polynomial degree">
+  <span class="kicker">Part 1 · Interactive</span>
+  <h2>Change the degree and watch train and validation error</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <label>polynomial degree $d$ <input type="range" id="poly-d" min="1" max="9" step="1" value="1"> <b id="poly-dv" style="font-family:var(--mono)"></b></label>
+      <div class="readout">
+        <span>degree</span><span id="poly-r-d"></span>
+        <span>training RMSE</span><span id="poly-r-tr"></span>
+        <span>validation RMSE</span><span id="poly-r-val"></span>
+      </div>
+      <div class="verdict" id="poly-verdict"></div>
+      <p class="small muted" style="font-size:17px">Teal dots: 18 training points. Amber squares: 6 validation points. Green dashed curve: true law $R = v^2\sin 2\theta/g$. Coral curve: polynomial fit of degree $d$ on the training points. The 6 test points are not shown and not used.</p>
+    </div>
+    <canvas id="poly-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>Ask students to move the degree slowly from 1 upward and watch both RMSE readouts. At degree 1 the line is flat and both errors are large: underfitting. At degree 4 the polynomial follows the sine curve and the validation error reaches its minimum, 1.40 m. Above degree 4 the training error keeps falling or stays tiny, but the validation error rises; at degree 9 the curve bends sharply at the edges and the validation error is 29.91 m: overfitting. Remind them the test set is not in this widget; it is used once on the next slide. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Validation picks degree 4">
+  <span class="kicker">Part 1 · Projectile range · Result</span>
+  <h2>Training error falls; validation error picks degree 4</h2>
+  <div class="cols w64">
+    <div class="fig-center"><img class="fig" src="media/fig03.png" alt="Training and validation RMSE versus polynomial degree" style="max-height:420px"></div>
+    <div class="stack">
+      <table class="table-xs">
+        <tr><th>degree</th><th class="r">train RMSE (m)</th><th class="r">validation RMSE (m)</th></tr>
+        <tr><td>1</td><td class="r">8.19</td><td class="r">16.44</td></tr>
+        <tr><td>2</td><td class="r">1.11</td><td class="r">3.06</td></tr>
+        <tr><td>3</td><td class="r">1.11</td><td class="r">3.11</td></tr>
+        <tr class="hl"><td>4</td><td class="r">1.07</td><td class="r">1.40</td></tr>
+        <tr><td>5</td><td class="r">1.06</td><td class="r">2.10</td></tr>
+        <tr><td>6</td><td class="r">1.03</td><td class="r">7.13</td></tr>
+        <tr><td>7</td><td class="r">1.03</td><td class="r">5.18</td></tr>
+        <tr><td>8</td><td class="r">0.99</td><td class="r">19.92</td></tr>
+        <tr><td>9</td><td class="r">0.99</td><td class="r">29.91</td></tr>
+      </table>
+      <div class="callout green" style="padding:10px 16px;font-size:19px">Chosen on validation: degree 4. Test RMSE of that one model, used once: <b>1.59 m</b> (noise 1.5 m).</div>
+    </div>
+  </div>
+  <aside class="notes"><p>The notebook fits every degree from 1 to 9 on the training set and computes the training and validation RMSE. The training error never rises with the degree: 8.19 m at degree 1 down to 0.99 m at degree 9. The validation error falls to a minimum at degree 4, 1.40 m, then rises to 29.91 m at degree 9. We choose degree 4 from the validation set alone. Only now do we touch the test set, once: the test RMSE of the degree-4 model is 1.59 m, close to the noise of 1.5 m. We do not go back and change the degree after seeing this number. (5 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Underfit, good fit, overfit">
+  <span class="kicker">Part 1 · Reading the result</span>
+  <h2>Underfit, good fit, overfit</h2>
+  <img class="fig" src="media/fig02.png" alt="Polynomial fits of degree 1, 4 and 9 with training and validation points" style="max-height:315px">
+  <div class="cols">
+    <table class="table-xs" style="margin-top:0">
+      <tr><th>degree</th><th class="r">training RMSE (m)</th><th class="r">validation RMSE (m)</th><th>name</th></tr>
+      <tr><td>1</td><td class="r">8.19</td><td class="r">16.44</td><td>underfitting: too rigid</td></tr>
+      <tr class="hl"><td>4</td><td class="r">1.07</td><td class="r">1.40</td><td>chosen: matches the noise</td></tr>
+      <tr><td>9</td><td class="r">0.99</td><td class="r">29.91</td><td>overfitting: fits training noise</td></tr>
+    </table>
+    <div class="card amber" style="padding:12px 18px"><p class="xs">Degree 1 cannot bend, so both errors are large: <b>underfitting</b>. Degree 9 has enough freedom to pass almost through every training point, so the training error is tiny, but it swings to about 77.3 m at the left edge and the validation error is large: <b>overfitting</b>. The gap between training and validation error is the warning sign.</p></div>
+  </div>
+  <aside class="notes"><p>Point to the three panels: degree 1 is a flat line that misses the parabola shape; degree 4 follows the data and stays near the noise level; degree 9 wiggles at the left edge and reaches about 77.3 m there, far outside the plotted range. Degree 9 has training RMSE 0.99 m but validation RMSE 29.91 m. Ask students which model they would trust on a new angle near 10 degrees; degree 9 is dangerous there. The training error alone would have told us to choose degree 9. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Part 1 · Regression" data-time="40 min" data-title="Limits: small sets and test discipline">
+  <span class="kicker">Part 1 · Limits and validity</span>
+  <h2>What the comparison does and does not guarantee</h2>
+  <ul>
+    <li><b>Small sets make the choice noisy.</b> There are only 18 training, 6 validation and 6 test points; a different split could move the chosen degree. More data would make the choice more reliable.</li>
+    <li><b>Training error never rises with flexibility.</b> Its values fall from 8.19 m at degree 1 to 0.99 m at degree 9, so it cannot choose a model by itself.</li>
+    <li><b>Validation chooses, test reports once.</b> The test RMSE 1.59 m belongs to the degree-4 model chosen without seeing the test points. Changing the degree after seeing it would contaminate the test.</li>
+    <li><b>The noise is the floor.</b> The test RMSE 1.59 m is close to the range noise 1.5 m; the remaining gap is finite-sample variation, not a missing trick.</li>
+  </ul>
+  <aside class="notes"><p>Be honest about the limitation: with only 6 validation points and 6 test points, the choice of degree 4 is itself somewhat noisy. The notebook assertion only claims that degree 4 beats degrees 1 and 9 on validation; it does not claim degree 4 is the unique truth for every possible sample. The training error is monotone non-increasing in flexibility, which is why the validation set exists. Finally, after seeing the test RMSE 1.59 m we must not go back and revise the degree. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Summary" data-time="10 min" data-title="Summary">
+  <span class="kicker">Summary</span>
+  <h2>What we can now answer</h2>
+  <ul class="small" style="font-size:23px">
+    <li><b>A model is a function learned from examples.</b> Supervised examples have labels; unsupervised examples have inputs only. Regression predicts a number, classification a category.</li>
+    <li><b>Least squares is a definition followed by calculus.</b> Minimise $S(a,b)=\sum_i (x_i-a m_i-b)^2$; the normal equations give the slope and intercept, and the line passes through the mean point.</li>
+    <li><b>Hooke's spring.</b> From 21 training points the fitted slope is 0.3912 m/kg, implying $k=25.07$ N/m against true 25.0 N/m; test RMSE 3.08 mm against ruler noise 3 mm.</li>
+    <li><b>Projectile range.</b> Degree 1 underfits (training 8.19 m, validation 16.44 m); degree 9 overfits (training 0.99 m, validation 29.91 m); validation chooses degree 4 (1.40 m), test once 1.59 m.</li>
+    <li><b>Three sets, three jobs.</b> Training fits parameters, validation chooses the model or its hyperparameters, test reports once. Small sets make the choice noisy.</li>
+  </ul>
+  <div class="callout" style="margin-top:6px">Questions and discussion. The worked problems track turns both examples into full guided exercises with animations.</div>
+  <aside class="notes"><p>Go through the five points and ask one student to supply the physics example for each: spring for least squares, projectile for model selection. Emphasise the number comparisons: 25.07 vs 25.0 N/m, 3.08 vs 3 mm, degree 9 training 0.99 m vs validation 29.91 m, and degree 4 test 1.59 vs noise 1.5 m. Invite questions before moving to the worked problems track. (5 min)</p></aside>
+</section>
+
+<!-- ============================================================ WORKED PROBLEMS ============================================================ -->
+<section class="slide" data-track="lab" data-section="Problem 1 · Hooke's spring" data-time="15 min" data-title="Problem 1: question">
+  <span class="kicker">Problem 1 · Hooke's spring · Question</span>
+  <h2>Problem 1: Recover the spring constant</h2>
+  <div class="q">30 loads from 0.05 to 1.0 kg are hung on a spring with $k = 25$ N/m; the extension $x = mg/k$ is measured with ruler noise 3 mm. A line is fitted only to the training points. What $k$ does the slope imply, and how large is the error on new loads?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span><ul class="small" style="margin-top:10px"><li>Will $k$ come out exactly 25 N/m?</li><li>Will the intercept be zero, positive or negative in size?</li><li>Will test RMSE be well above, near, or well below 3 mm?</li></ul></div>
+    <div class="card teal"><span class="tag setup">What you need</span><ul class="small" style="margin-top:10px"><li>$g = 9.81\ \mathrm{m/s^2}$, true $k = 25$ N/m, noise 3 mm, seed 3;</li><li>70 % / 30 % split, <code>random_state</code> 0: 21 training, 9 test;</li><li>Model $\hat x = a m + b$; Hooke: $a = g/k$ so $k = g/a$.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Give students two minutes to commit to predictions before showing the walkthrough. Expected: k close to 25 but not exact because of noise; intercept tiny, around a fraction of a millimetre; test RMSE close to 3 mm, the noise floor. Ask them to write their predicted values. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · Hooke's spring" data-time="15 min" data-title="Problem 1: walkthrough">
+  <span class="kicker">Problem 1 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span class="small">Fit $\hat x_i = a m_i + b$ on the 21 training points by minimising $S(a,b)=\sum_i (x_i-a m_i-b)^2$.</span></div>
+      <div class="step"><span class="tag">Reasoning</span> <span class="small">Normal equations: $a = \dfrac{\sum (m_i-\bar m)(x_i-\bar x)}{\sum (m_i-\bar m)^2}$, $b = \bar x - a\bar m$; with the spring data $a = 0.3912$ m/kg and $b = 0.22$ mm.</span></div>
+      <div class="step"><span class="tag">Physics link</span> <span class="small">Hooke: $x=(g/k)m$, so the slope is $a=g/k$ and $k=g/a=9.81/0.3912=25.07$ N/m.</span></div>
+      <div class="step"><span class="tag">Prediction</span> <span class="small">For a new load $m=0.8$ kg: $\hat x = a(0.8)+b = 0.3132$ m.</span></div>
+      <div class="step"><span class="tag check">Check</span> <span class="small">Units: $g/a$ has $(\mathrm{m/s^2})/(\mathrm{m/kg})=\mathrm{N/m}$. Test RMSE 3.08 mm is essentially the 3 mm ruler noise.</span></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span><pre class="out" style="margin-top:8px">slope = 0.3912 m/kg, intercept = 0.22 mm
+k = g/slope = 25.07 N/m   (value used to generate the data: 25.0)
+predicted extension for m = 0.8 kg: 0.3132 m
+test RMSE = 3.08 mm   (ruler noise used to generate the data: 3 mm)</pre></div>
+      <div class="step card green"><span class="tag check">Check</span><p class="small" style="margin-top:8px">The line was fitted only on 21 training points; the 9 test points were never in the sum. The fitted $k$ is close to, not equal to, the true 25 N/m.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Reveal one stage at a time with the arrow key and ask for the next step first. Model: straight line, least squares on the 21 training points. Reasoning: use the normal equations, or let LinearRegression do the same sum; slope 0.3912 m/kg, intercept 0.22 mm. Physics link: because Hooke predicts slope g/k, invert it to get k = 25.07 N/m. Prediction at 0.8 kg is 0.3132 m. Checks: unit cancellation gives N/m, and the test RMSE 3.08 mm matches the 3 mm noise floor. Common mistake: using test points in the fit. (5 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · Hooke's spring" data-time="15 min" data-title="Problem 1: animation">
+  <span class="kicker">Problem 1 · Animation</span>
+  <div class="videowrap">
+    <video src="media/p1_spring_least_squares.mp4" poster="media/p1_spring_least_squares.jpg" controls preload="metadata" playsinline></video>
+    <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  </div>
+  <aside class="notes"><p>Play the animation through once. Pause after the residual segments appear and ask which way to tilt the line to reduce the squared misses. Pause at the result to read slope and k, and at the check to compare test RMSE 3.08 mm with the 3 mm noise. The stage rail marks Setup, Model, Reasoning, Result, Check. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · Hooke's spring" data-time="15 min" data-title="Your turn 1">
+  <span class="kicker">Problem 1 · Your turn</span>
+  <h2>Predict the extension for $m = 0.5$ kg</h2>
+  <div class="cols">
+    <pre class="code">x_half = None   # predicted extension in m
+# hint: scikit-learn wants a two-dimensional array
+# one row per example, one column per feature
+
+check("Your turn 1",
+      x_half is not None and
+      np.allclose(x_half, model.predict([[0.5]])[0]))</pre>
+    <div class="card indigo"><h3>Hints</h3><ul class="small"><li>Use the fitted `model`, not the true $k$.</li><li>Write `model.predict([[0.5]])[0]`; double brackets make one row with one feature.</li><li>Sanity check: $x \approx a\cdot 0.5 + b$; the answer is close to 0.196 m.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Students work in the notebook: predict the extension for m = 0.5 kg with model.predict. The check passes if the value equals model.predict([[0.5]])[0], which is 0.1958 m (about 0.196 m). Common slip: model.predict(0.5) without double brackets; scikit-learn wants a two-dimensional array, one row per example. Give three minutes and circulate. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Projectile polynomials" data-time="20 min" data-title="Problem 2: question">
+  <span class="kicker">Problem 2 · Projectile range · Question</span>
+  <h2>Problem 2: Choose the polynomial degree</h2>
+  <div class="q">A projectile has range $R(\theta) = v^2\sin 2\theta/g$. We measure 30 angles from 5° to 85° with $v = 20$ m/s and noise 1.5 m, then fit polynomials of degree 1 to 9. Which degree does validation choose, and what is the test RMSE of that one model?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span><ul class="small" style="margin-top:10px"><li>Which degree has the smallest training RMSE?</li><li>Which degree has the smallest validation RMSE?</li><li>Predict the test RMSE of the chosen degree.</li></ul></div>
+    <div class="card teal"><span class="tag setup">What you need</span><ul class="small" style="margin-top:10px"><li>$v = 20$ m/s, $g = 9.81\ \mathrm{m/s^2}$, noise 1.5 m, seed 11;</li><li>30 angles from 5° to 85°; split 60 % / 20 % / 20 %: 18 training, 6 validation, 6 test;</li><li>Feature $u = (\theta - 45^\circ)/40^\circ$; test set untouched until the end.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Give two minutes for predictions. The tempting answer for both errors is degree 9; the correct training answer is degree 9, but the validation answer is degree 4, and the test RMSE of that model is 1.59 m. Do not reveal these before the walkthrough. (3 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Projectile polynomials" data-time="20 min" data-title="Problem 2: walkthrough">
+  <span class="kicker">Problem 2 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span class="small">For each $d=1,\dots,9$, fit $\hat R(u)=c_0+c_1u+\dots+c_du^d$ on the 18 training points by least squares.</span></div>
+      <div class="step"><span class="tag">Train</span> <span class="small">Training RMSE falls monotonically from 8.19 m at degree 1 to 0.99 m at degree 9; more freedom always fits the training points at least as well.</span></div>
+      <div class="step"><span class="tag">Validate</span> <span class="small">Validation RMSE is 16.44 m at degree 1, reaches its minimum 1.40 m at degree 4, then rises to 29.91 m at degree 9. Choose degree 4.</span></div>
+      <div class="step"><span class="tag">Test once</span> <span class="small">Evaluate only the degree-4 model on the 6 test points: RMSE 1.59 m, close to the noise 1.5 m.</span></div>
+      <div class="step"><span class="tag check">Check</span> <span class="small">Degree 1 underfits (both errors large); degree 9 overfits (training 0.99 m but validation 29.91 m and fit reaches about 77.3 m at the left edge).</span></div>
+    </div>
+    <div class="stack">
+      <div class="step"><table class="table-xs">
+        <tr><th>degree</th><th class="r">train RMSE (m)</th><th class="r">validation RMSE (m)</th></tr>
+        <tr><td>1</td><td class="r">8.19</td><td class="r">16.44</td></tr>
+        <tr><td>2</td><td class="r">1.11</td><td class="r">3.06</td></tr>
+        <tr><td>3</td><td class="r">1.11</td><td class="r">3.11</td></tr>
+        <tr class="hl"><td>4</td><td class="r">1.07</td><td class="r">1.40</td></tr>
+        <tr><td>5</td><td class="r">1.06</td><td class="r">2.10</td></tr>
+        <tr><td>6</td><td class="r">1.03</td><td class="r">7.13</td></tr>
+        <tr><td>7</td><td class="r">1.03</td><td class="r">5.18</td></tr>
+        <tr><td>8</td><td class="r">0.99</td><td class="r">19.92</td></tr>
+        <tr><td>9</td><td class="r">0.99</td><td class="r">29.91</td></tr>
+      </table></div>
+      <div class="step"><span class="tag result">Result</span><pre class="out wrap" style="margin-top:8px;font-size:18px">lowest validation RMSE at degree 4
+test RMSE of the chosen model (degree 4), used once: 1.59 m   (noise used to generate the data: 1.5 m)</pre></div>
+      <div class="step card green"><span class="tag check">Check</span><p class="small" style="margin-top:8px">The test set was not used to pick the degree. The chosen model's test RMSE 1.59 m is close to the 1.5 m noise; with only 6 validation and 6 test points the choice is somewhat noisy.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Reveal stages in order. Model: polynomial family in the rescaled angle u. Train: training RMSE decreases with degree, 8.19 to 0.99 m. Validate: read the table; degree 4 is the minimum at 1.40 m; degree 1 is underfitting, degree 9 is overfitting. Test once: use the degree-4 model on the 6 test points, RMSE 1.59 m, close to the 1.5 m noise. Check: the training error alone would pick degree 9, which fails badly on validation; small set sizes add uncertainty to the choice. (6 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Projectile polynomials" data-time="20 min" data-title="Problem 2: animation">
+  <span class="kicker">Problem 2 · Animation</span>
+  <div class="videowrap">
+    <video src="media/p2_degree_selection.mp4" poster="media/p2_degree_selection.jpg" controls preload="metadata" playsinline></video>
+    <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  </div>
+  <aside class="notes"><p>Play the animation. Pause when degree 1 is shown and ask why both errors are large. Pause on degree 4 to read the validation minimum 1.40 m. Pause on degree 9 to point out the sharp bend at the left edge, the tiny training RMSE 0.99 m and the large validation RMSE 29.91 m. At the end, note the test points are revealed only for the chosen model, giving 1.59 m. (4 min)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Projectile polynomials" data-time="20 min" data-title="Your turn 2">
+  <span class="kicker">Problem 2 · Your turn</span>
+  <h2>Which degree would training error alone choose?</h2>
+  <div class="cols">
+    <pre class="code">chosen_by_training = None
+# replace None with the degree the training
+# error alone would choose
+
+check("Your turn 2",
+      chosen_by_training ==
+      int(poly_table["train RMSE (m)"].idxmin()))</pre>
+    <div class="card indigo"><h3>Hints and follow-up</h3><ul class="small"><li>Look at the training RMSE column of the table for degrees 1 to 9.</li><li>The training error never rises with the degree, so which degree has its minimum?</li><li>Also read that degree's validation RMSE and explain why it is not chosen.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Students answer degree 9: the notebook prints the unrounded training RMSE for degrees 8 and 9, and degree 9 is slightly smaller; the rounded table shows 0.99 m for both. Ask students to report its validation RMSE, 29.91 m, which shows overfitting. Discuss why choosing by training error alone is invalid. Give three minutes. (3 min)</p></aside>
+</section>
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked problems</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- data printed by the executed notebook ---------- */
+const SPRING = {"g":9.81,"k_true":25.0,"noise_m":0.003,"n":30,"slope":0.3912326837077529,"intercept":0.00021714555279814252,"slope_formula":0.3912326837077527,"m_bar":0.4660209811368829,"x_bar":0.1825397846671009,"k_fit":25.074592201831425,"test_rmse_m":0.003077441401163205,"pred_08":0.3132032925190005,"pred_05":0.19583348740667458,"points":[{"m":0.13136671,"x":0.04888892,"split":"train"},{"m":0.27496998,"x":0.10702306,"split":"train"},{"m":0.81121074,"x":0.32096671,"split":"test"},{"m":0.60305393,"x":0.23837941,"split":"train"},{"m":0.13942221,"x":0.05498383,"split":"train"},{"m":0.46147059,"x":0.18309137,"split":"train"},{"m":0.50509873,"x":0.18971626,"split":"train"},{"m":0.20175197,"x":0.08223139,"split":"train"},{"m":0.74784829,"x":0.29057674,"split":"train"},{"m":0.15798842,"x":0.0569888,"split":"train"},{"m":0.42166678,"x":0.16629138,"split":"test"},{"m":0.54090317,"x":0.21435204,"split":"test"},{"m":0.45909662,"x":0.17881521,"split":"train"},{"m":0.60745864,"x":0.23513755,"split":"test"},{"m":0.7509459,"x":0.29474954,"split":"train"},{"m":0.95845389,"x":0.37593907,"split":"train"},{"m":0.31999111,"x":0.1297813,"split":"train"},{"m":0.66611985,"x":0.26362765,"split":"test"},{"m":0.7114052,"x":0.27973685,"split":"train"},{"m":0.32808471,"x":0.13207534,"split":"train"},{"m":0.05141558,"x":0.0195589,"split":"train"},{"m":0.97478726,"x":0.37972882,"split":"train"},{"m":0.33348116,"x":0.13261018,"split":"train"},{"m":0.3482867,"x":0.13841532,"split":"train"},{"m":0.89712552,"x":0.35138757,"split":"test"},{"m":0.60590479,"x":0.23540861,"split":"train"},{"m":0.49774418,"x":0.19600228,"split":"test"},{"m":0.78461316,"x":0.30040052,"split":"test"},{"m":0.07882871,"x":0.03300276,"split":"test"},{"m":0.72161684,"x":0.28463655,"split":"train"}],"splits":{"train":21,"test":9}};
+const POLY = {"v":20.0,"g":9.81,"sigma":1.5,"best_d":4,"test_rmse":1.587395172486837,"splits":{"train":18,"val":6,"test":6},"fit_range_9":[8.908,77.318],"degrees":{"1":{"intercept":30.23441571,"coef":[-0.01393869],"train_rmse":8.191642,"val_rmse":16.440067},"2":{"intercept":40.49409814,"coef":[-0.40811834,-37.47700429],"train_rmse":1.114159,"val_rmse":3.055067},"3":{"intercept":40.50785924,"coef":[-0.59736188,-37.52586152,0.42395177],"train_rmse":1.113347,"val_rmse":3.112268},"4":{"intercept":40.92731268,"coef":[-0.36935964,-42.25387607,-0.42745826,7.15921487],"train_rmse":1.068524,"val_rmse":1.396806},"5":{"intercept":40.87212281,"coef":[0.60475676,-41.7393488,-6.22268285,6.1226957,6.84777334],"train_rmse":1.062174,"val_rmse":2.097049},"6":{"intercept":41.15559941,"coef":[1.20607974,-49.66469804,-10.34724007,38.969189,13.09014616,-33.11512231],"train_rmse":1.033358,"val_rmse":7.130458},"7":{"intercept":41.10903378,"coef":[2.33219264,-48.69297229,-22.97171697,34.35251751,50.30348234,-27.39798272,-31.43079922],"train_rmse":1.029165,"val_rmse":5.18388},"8":{"intercept":41.45083327,"coef":[3.60903084,-67.46578159,-37.732355,176.87258528,100.81362223,-370.32956855,-82.41649071,255.95299621],"train_rmse":0.991764,"val_rmse":19.920059},"9":{"intercept":41.47678667,"coef":[2.6610799,-68.63558517,-18.11169251,187.01966904,-9.55381727,-400.28435307,144.7861395,283.54842491,-153.97487145],"train_rmse":0.98963,"val_rmse":29.90618}},"points":[{"theta":5.0,"u":-1.0,"R":7.13174492,"split":"val"},{"theta":7.758621,"u":-0.93103448,"R":12.94801432,"split":"val"},{"theta":10.517241,"u":-0.86206897,"R":16.47234149,"split":"test"},{"theta":13.275862,"u":-0.79310345,"R":17.46106493,"split":"train"},{"theta":16.034483,"u":-0.72413793,"R":21.20196132,"split":"train"},{"theta":18.793103,"u":-0.65517241,"R":24.07964397,"split":"train"},{"theta":21.551724,"u":-0.5862069,"R":28.71667787,"split":"train"},{"theta":24.310345,"u":-0.51724138,"R":30.511207,"split":"train"},{"theta":27.068966,"u":-0.44827586,"R":34.16537038,"split":"train"},{"theta":29.827586,"u":-0.37931034,"R":32.41761829,"split":"train"},{"theta":32.586207,"u":-0.31034483,"R":39.35595648,"split":"test"},{"theta":35.344828,"u":-0.24137931,"R":38.33613714,"split":"val"},{"theta":38.103448,"u":-0.17241379,"R":40.61946613,"split":"train"},{"theta":40.862069,"u":-0.10344828,"R":40.1452633,"split":"test"},{"theta":43.62069,"u":-0.03448276,"R":40.1588203,"split":"train"},{"theta":46.37931,"u":0.03448276,"R":41.42213339,"split":"val"},{"theta":49.137931,"u":0.10344828,"R":41.5868831,"split":"train"},{"theta":51.896552,"u":0.17241379,"R":39.29510365,"split":"train"},{"theta":54.655172,"u":0.24137931,"R":38.25160611,"split":"val"},{"theta":57.413793,"u":0.31034483,"R":38.03468124,"split":"train"},{"theta":60.172414,"u":0.37931034,"R":33.88309452,"split":"train"},{"theta":62.931034,"u":0.44827586,"R":30.7734667,"split":"train"},{"theta":65.689655,"u":0.51724138,"R":31.18777645,"split":"train"},{"theta":68.448276,"u":0.5862069,"R":26.8562396,"split":"train"},{"theta":71.206897,"u":0.65517241,"R":21.99020937,"split":"test"},{"theta":73.965517,"u":0.72413793,"R":20.42783509,"split":"train"},{"theta":76.724138,"u":0.79310345,"R":17.52512921,"split":"test"},{"theta":79.482759,"u":0.86206897,"R":12.84545616,"split":"train"},{"theta":82.241379,"u":0.93103448,"R":8.66969718,"split":"test"},{"theta":85.0,"u":1.0,"R":7.13541251,"split":"val"}]};
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- minimal Python highlighting for pre.code ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW = /^(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|try|except|None|True|False|pass|lambda)$/;
+$$('pre.code').forEach(p => {
+  p.innerHTML = p.textContent.replace(/(#.*$)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*(?:e-?\d+)?)\b|([A-Za-z_]\w*)|([\s\S])/gm,
+    (m, com, str, num, word, other) => com ? `<span class="com">${esc(com)}</span>` : str ? `<span class="str">${esc(str)}</span>`
+      : num ? `<span class="num">${num}</span>` : word ? (KW.test(word) ? `<span class="kw">${word}</span>` : word) : esc(other));
+});
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function fitPre(p){ // shrink wide code until it fits its column (floor 15px)
+  let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 15) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open); $('#b-' + id)?.classList.toggle('on', open);
+  $$('footer .btn').forEach(b => { if (b.id !== 'b-' + id) b.classList.remove('on'); }); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture' : 'Worked problems'}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') $$('.overlay').forEach(x => x.classList.remove('open'));
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F' };
+function frame(cv, pad){ const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  c.font = '22px Inter, Helvetica, sans-serif'; c.lineWidth = 2;
+  return { c, x0: pad.l, y0: cv.height - pad.b, w: cv.width - pad.l - pad.r, h: cv.height - pad.t - pad.b, pb: pad.b }; }
+function axes(f, xl, yl){ const c = f.c; c.strokeStyle = COL.rule; c.beginPath();
+  c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  c.fillStyle = COL.muted; c.fillText(xl, f.x0 + f.w - c.measureText(xl).width, f.y0 + f.pb - 8);
+  c.save(); c.translate(f.x0 - 50, f.y0 - f.h / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(yl, 0, 0); c.restore(); }
+
+/* ---------- widget 1: least-squares explorer ---------- */
+function drawLeastSquares(){
+  const cv = $('#ls-canvas'); if (!cv || !SPRING) return;
+  const a = +$('#ls-a').value, b = +$('#ls-b').value;
+  const f = frame(cv, { l: 84, r: 34, t: 36, b: 68 }), c = f.c;
+  const xmin = 0, xmax = 1.05, ymin = 0, ymax = 0.42;
+  const X = m => f.x0 + f.w * (m - xmin) / (xmax - xmin);
+  const Y = x => f.y0 - f.h * (x - ymin) / (ymax - ymin);
+
+  // grid and ticks
+  c.font = '19px Inter, Helvetica, sans-serif'; c.lineWidth = 1;
+  for (let t = 0; t <= 1.0; t += 0.2) {
+    c.strokeStyle = '#ECE8DD'; c.beginPath(); c.moveTo(X(t), f.y0 - f.h); c.lineTo(X(t), f.y0); c.stroke();
+    c.fillStyle = COL.muted; c.textAlign = 'center'; c.fillText(t.toFixed(1), X(t), f.y0 + 26);
+  }
+  for (let t = 0; t <= 0.4; t += 0.1) {
+    c.strokeStyle = '#ECE8DD'; c.beginPath(); c.moveTo(f.x0, Y(t)); c.lineTo(f.x0 + f.w, Y(t)); c.stroke();
+    c.fillStyle = COL.muted; c.textAlign = 'right'; c.fillText(t.toFixed(1), f.x0 - 10, Y(t) + 6);
+  }
+  axes(f, 'load m (kg)', 'extension x (m)');
+  c.textAlign = 'left';
+
+  // least-squares line (green dashed)
+  c.strokeStyle = COL.green; c.lineWidth = 2.5; c.setLineDash([9, 7]); c.beginPath();
+  c.moveTo(X(0), Y(SPRING.intercept)); c.lineTo(X(1.03), Y(SPRING.slope * 1.03 + SPRING.intercept)); c.stroke();
+  c.setLineDash([]);
+
+  // residuals on training points to the candidate line
+  c.strokeStyle = COL.coral; c.lineWidth = 2;
+  SPRING.points.filter(p => p.split === 'train').forEach(p => {
+    const yhat = a * p.m + b;
+    c.beginPath(); c.moveTo(X(p.m), Y(p.x)); c.lineTo(X(p.m), Y(Math.max(ymin, Math.min(ymax, yhat)))); c.stroke();
+  });
+
+  // candidate line
+  c.strokeStyle = COL.indigo; c.lineWidth = 3.5; c.beginPath();
+  c.moveTo(X(0), Y(b)); c.lineTo(X(1.03), Y(a * 1.03 + b)); c.stroke();
+
+  // points
+  SPRING.points.forEach(p => {
+    if (p.split === 'test') {
+      c.fillStyle = COL.amber; c.strokeStyle = COL.ink; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(X(p.m), Y(p.x), 6.5, 0, 2 * Math.PI); c.fill(); c.stroke();
+    }
+  });
+  SPRING.points.forEach(p => {
+    if (p.split === 'train') {
+      c.fillStyle = COL.teal; c.strokeStyle = COL.teal; c.lineWidth = 1;
+      c.beginPath(); c.arc(X(p.m), Y(p.x), 6, 0, 2 * Math.PI); c.fill();
+    }
+  });
+
+  // legend
+  c.font = '18px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  const lx = f.x0 + 14, ly = f.y0 - f.h + 26;
+  c.strokeStyle = COL.indigo; c.lineWidth = 3.5; c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + 34, ly); c.stroke();
+  c.fillStyle = COL.ink; c.fillText('your line', lx + 42, ly + 6);
+  c.strokeStyle = COL.green; c.lineWidth = 2.5; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(lx + 160, ly); c.lineTo(lx + 194, ly); c.stroke(); c.setLineDash([]);
+  c.fillText('least squares', lx + 202, ly + 6);
+  c.strokeStyle = COL.coral; c.lineWidth = 2; c.beginPath(); c.moveTo(lx + 350, ly); c.lineTo(lx + 384, ly); c.stroke();
+  c.fillText('training residual', lx + 392, ly + 6);
+
+  // readouts
+  const sse = SPRING.points.filter(p => p.split === 'train')
+    .reduce((s, p) => s + Math.pow(p.x - (a * p.m + b), 2), 0);
+  $('#ls-av').textContent = a.toFixed(4);
+  $('#ls-bv').textContent = (1000 * b).toFixed(2) + ' mm';
+  $('#ls-r-a').textContent = a.toFixed(4) + ' m/kg';
+  $('#ls-r-b').textContent = (1000 * b).toFixed(2) + ' mm';
+  $('#ls-r-sse').textContent = sse.toFixed(6) + ' m²';
+  $('#ls-r-k').textContent = (SPRING.g / a).toFixed(2) + ' N/m';
+  const vd = $('#ls-verdict');
+  const diff = sse - 0.00017839;
+  if (Math.abs(diff) < 2e-7) { vd.className = 'verdict ok'; vd.textContent = 'At the least-squares minimum: the normal equations give slope 0.3912 m/kg, intercept 0.22 mm.'; }
+  else if (diff < 0.0008) { vd.className = 'verdict warn'; vd.textContent = 'Close to the minimum. Keep adjusting slope and intercept.'; }
+  else { vd.className = 'verdict bad'; vd.textContent = 'SSE is well above the minimum. Try to lower it.'; }
+}
+$('#ls-a') && ($('#ls-a').oninput = drawLeastSquares);
+$('#ls-b') && ($('#ls-b').oninput = drawLeastSquares);
+$('#ls-opt') && ($('#ls-opt').onclick = () => {
+  $('#ls-a').value = SPRING.slope; $('#ls-b').value = SPRING.intercept; drawLeastSquares();
+});
+
+/* ---------- widget 2: polynomial degree explorer ---------- */
+function polyEval(coefs, intercept, u){ let y = intercept, p = u; for (let i = 0; i < coefs.length; i++) { y += coefs[i] * p; p *= u; } return y; }
+function drawPoly(){
+  const cv = $('#poly-canvas'); if (!cv || !POLY) return;
+  const d = +$('#poly-d').value;
+  const deg = POLY.degrees[String(d)];
+  const f = frame(cv, { l: 84, r: 34, t: 36, b: 68 }), c = f.c;
+  const xmin = 0, xmax = 90, ymin = 0, ymax = 55;
+  const X = t => f.x0 + f.w * (t - xmin) / (xmax - xmin);
+  const Y = r => f.y0 - f.h * (r - ymin) / (ymax - ymin);
+
+  c.font = '19px Inter, Helvetica, sans-serif'; c.lineWidth = 1;
+  for (let t = 0; t <= 80; t += 20) {
+    c.strokeStyle = '#ECE8DD'; c.beginPath(); c.moveTo(X(t), f.y0 - f.h); c.lineTo(X(t), f.y0); c.stroke();
+    c.fillStyle = COL.muted; c.textAlign = 'center'; c.fillText(String(t), X(t), f.y0 + 26);
+  }
+  for (let t = 0; t <= 50; t += 10) {
+    c.strokeStyle = '#ECE8DD'; c.beginPath(); c.moveTo(f.x0, Y(t)); c.lineTo(f.x0 + f.w, Y(t)); c.stroke();
+    c.fillStyle = COL.muted; c.textAlign = 'right'; c.fillText(String(t), f.x0 - 10, Y(t) + 6);
+  }
+  axes(f, 'launch angle (degrees)', 'range R (m)');
+  c.textAlign = 'left';
+
+  // true law (green dashed)
+  c.strokeStyle = COL.green; c.lineWidth = 2.5; c.setLineDash([9, 7]); c.beginPath();
+  for (let i = 0; i <= 400; i++) {
+    const t = xmin + (xmax - xmin) * i / 400;
+    const r = POLY.v * POLY.v * Math.sin(2 * t * Math.PI / 180) / POLY.g;
+    const px = X(t), py = Y(r); i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.stroke(); c.setLineDash([]);
+
+  // fitted polynomial, clipped to plot box
+  c.save(); c.beginPath(); c.rect(f.x0, f.y0 - f.h, f.w, f.h); c.clip();
+  c.strokeStyle = COL.coral; c.lineWidth = 3.5; c.beginPath();
+  for (let i = 0; i <= 500; i++) {
+    const t = 5 + (85 - 5) * i / 500, u = (t - 45) / 40;
+    const r = polyEval(deg.coef, deg.intercept, u);
+    const px = X(t), py = Y(r); i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.stroke(); c.restore();
+
+  // data points
+  POLY.points.forEach(p => {
+    if (p.split === 'val') {
+      c.fillStyle = COL.amber; c.strokeStyle = COL.ink; c.lineWidth = 1.5;
+      c.beginPath(); c.rect(X(p.theta) - 6.5, Y(p.R) - 6.5, 13, 13); c.fill(); c.stroke();
+    }
+  });
+  POLY.points.forEach(p => {
+    if (p.split === 'train') {
+      c.fillStyle = COL.teal; c.beginPath(); c.arc(X(p.theta), Y(p.R), 6, 0, 2 * Math.PI); c.fill();
+    }
+  });
+
+  // legend
+  c.font = '18px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  const lx = f.x0 + 14, ly = f.y0 - f.h + 26;
+  c.strokeStyle = COL.green; c.lineWidth = 2.5; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + 34, ly); c.stroke(); c.setLineDash([]);
+  c.fillStyle = COL.ink; c.fillText('true law', lx + 42, ly + 6);
+  c.strokeStyle = COL.coral; c.lineWidth = 3.5; c.beginPath(); c.moveTo(lx + 142, ly); c.lineTo(lx + 176, ly); c.stroke();
+  c.fillText('fitted polynomial', lx + 184, ly + 6);
+
+  // readouts
+  $('#poly-dv').textContent = d;
+  $('#poly-r-d').textContent = String(d);
+  $('#poly-r-tr').textContent = deg.train_rmse.toFixed(2) + ' m';
+  $('#poly-r-val').textContent = deg.val_rmse.toFixed(2) + ' m';
+  const vd = $('#poly-verdict'); const best = POLY.best_d;
+  if (d === 1) { vd.className = 'verdict bad'; vd.textContent = 'Underfitting: a straight line cannot bend, so training and validation errors are both large.'; }
+  else if (d === best) { vd.className = 'verdict ok'; vd.textContent = 'Chosen on validation: degree 4 has the lowest validation RMSE (1.40 m).'; }
+  else if (d > best && d <= 5) { vd.className = 'verdict warn'; vd.textContent = 'Validation error is rising above its minimum while training error keeps falling.'; }
+  else if (d > 5) { vd.className = 'verdict bad'; vd.textContent = 'Overfitting: training RMSE is tiny but validation RMSE is large; the curve swings between the training points.'; }
+  else { vd.className = 'verdict warn'; vd.textContent = 'Still above the validation minimum; a higher degree lowers both errors until degree 4.'; }
+}
+$('#poly-d') && ($('#poly-d').oninput = drawPoly);
+
+/* Call each widget's draw function when its slide becomes active. */
+function redrawAll(){ const s = cur();
+  if (s.querySelector('#ls-canvas')) drawLeastSquares();
+  if (s.querySelector('#poly-canvas')) drawPoly(); }
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('load', () => { if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); redrawAll(); });
+</script>
+</body>
+</html>

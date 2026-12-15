@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 7 · Gradient descent, classification, logistic regression, clustering</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:40px 72px 30px;display:none;flex-direction:column;gap:18px}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 64px/1.08 var(--serif);margin:0}
+h2{font:700 44px/1.12 var(--serif);margin:0}
+h3{font:600 24px var(--sans);margin:0 0 8px}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.muted{color:var(--muted)}
+.lead{font-size:28px;color:#3b4046}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px 24px}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.q{font:600 34px/1.25 var(--serif);border-left:6px solid var(--amber);padding:6px 0 6px 22px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+pre{margin:0;font:400 20px/1.45 var(--mono);white-space:pre;overflow:auto;border-radius:10px;padding:14px 18px}
+pre.code{background:#FBFAF6;border:1px solid var(--rule)}
+pre.out{background:#1E2328;color:#EDE8DC}
+pre.out::before{content:"output";display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9aa0a6;margin-bottom:4px}
+.kw{color:var(--indigo);font-weight:600}.str{color:var(--teal)}.com{color:#8a8f96;font-style:italic}.num{color:var(--amber)}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:22px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:9px 12px;text-align:left}
+th{font-weight:600;color:var(--muted);font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:14px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:6px}
+.pipe div{flex:1;background:var(--card);border:1px solid var(--rule);padding:16px 14px;font-size:20px;position:relative;margin-right:26px;border-radius:10px}
+.pipe div:last-child{margin-right:0}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:22px}
+.pipe b{display:block;font-size:22px;margin-bottom:4px}
+.pipe small{color:var(--muted);font-size:16px}
+.pipe .here{border:2px solid var(--indigo);background:#EEF1FA}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.weeks div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.3}
+.weeks div b{font:700 14px var(--sans);color:var(--muted);display:block;letter-spacing:.08em}
+.weeks .now{border:2px solid var(--indigo);background:#EEF1FA}
+.weeks .exam{background:#F6DCD6;border-color:#e8b9ae}
+.bits{display:flex;height:54px;font:600 17px var(--mono);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.bits div{display:flex;align-items:center;justify-content:center;color:#fff}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.widget label{font:600 18px var(--sans);display:flex;gap:14px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--indigo);height:28px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:500 20px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:18px}
+canvas{width:100%;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px}
+.big{font:700 44px var(--mono)}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+video{height:640px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+.shape{font:600 22px var(--mono);width:120px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.97);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+#map h3{font:700 30px var(--serif);margin-bottom:10px}
+#map .sec{font:700 14px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:16px 0 4px}
+#map a{display:flex;gap:12px;font-size:19px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 15px var(--mono);min-width:26px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:18px 40px;font-size:21px;line-height:1.5}
+#notes h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:21px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:center;flex:1}
+.spacer{flex:1}
+
+/* ---------- Week 7 lesson extensions ---------- */
+:root{--serif:"Source Serif 4",Georgia,serif}
+section.slide{padding:30px 60px 22px;gap:12px}
+.kicker{font-size:14px}
+h1{font-size:58px}
+h2{font-size:36px;line-height:1.12}
+h3{font-size:21px}
+p,li{font-size:21px;line-height:1.38}
+.lead{font-size:24px}
+.cols{gap:28px}
+.cols3{gap:18px}
+.card{padding:15px 20px;border-radius:12px}
+.q{font-size:30px;line-height:1.25}
+.note{font-size:15px;line-height:1.35;color:var(--muted)}
+.mono{font-family:var(--mono);font-weight:500}
+.mathblock{font-size:22px;line-height:1.25;overflow-x:auto}
+.mathblock .katex-display{margin:0.25em 0}
+.katex{font-size:1.02em}
+table{font-size:19px}
+th{font-size:14px;padding:7px 10px}
+td{padding:6px 10px}
+.table-xs{font-size:15px}.table-xs th{font-size:12px}.table-xs td{padding:4px 7px}
+.table-sm{font-size:16px}.table-sm th{font-size:12.5px}.table-sm td{padding:5px 8px}
+.table-md{font-size:18px}.table-md th{font-size:13px}.table-md td{padding:6px 9px}
+.fig{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.fig img{display:block;max-width:100%;width:auto;height:auto;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+.fig.h240 img{max-height:240px}.fig.h280 img{max-height:280px}.fig.h300 img{max-height:300px}
+.fig.h320 img{max-height:320px}.fig.h330 img{max-height:330px}.fig.h340 img{max-height:340px}
+.fig.h350 img{max-height:350px}.fig.h360 img{max-height:360px}.fig.h380 img{max-height:380px}
+.fig.h390 img{max-height:390px}.fig.h400 img{max-height:400px}.fig.h420 img{max-height:420px}
+.fig.h440 img{max-height:440px}.fig.h470 img{max-height:470px}.fig.h480 img{max-height:480px}
+.fig.h490 img{max-height:490px}.fig.h500 img{max-height:500px}.fig.h520 img{max-height:520px}
+.grow{flex:1;min-height:0}
+.widget{padding:12px 16px;gap:9px;border-radius:12px}
+.widget label{font-size:16px;gap:10px}
+.widget input[type=range]{height:22px}
+.readout{font-size:16px;gap:4px 12px}
+.readout span:nth-child(odd){font-size:15px}
+.widget .btn{padding:5px 11px;font-size:14px}
+.big{font-size:36px}
+pre{font-size:17px;line-height:1.45;padding:12px 15px}
+.tag{font-size:11px;padding:3px 8px}
+ol,ul{margin-top:0}
+.speeds{margin-top:-2px}
+video{height:600px}
+.title-grid{gap:40px}
+.title-grid h1{font-size:54px}
+
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Week 7</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked problems</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+<section class="slide " data-track="lecture" data-section="Opening" data-time="5 min" data-title="Title">
+<div class="title-grid">
+  <div class="stack">
+    <span class="kicker">FEF3001 · Introduction to Artificial Intelligence · Fall 2026</span>
+    <h1>Gradient descent, classification, logistic regression, clustering</h1>
+    <p class="lead">Week 7 · Lecture and worked-problems tracks</p>
+    <p style="margin-top:18px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted">Yıldız Technical University · Faculty of Arts and Sciences</span></p>
+    <p class="muted" style="font-size:18px">Physics and chemistry undergraduates · Teaching language: English</p>
+  </div>
+  <div class="stack">
+    <div class="card indigo"><h3>Lecture track</h3><p>Gradient descent on the spring, kNN and classic classifiers on the incline, one sigmoid neuron, clustering without labels.</p></div>
+    <div class="card teal"><h3>Worked problems track</h3><p>Four notebook problems with step-by-step reasoning and a Manim animation for each.</p></div>
+  </div>
+</div>
+<aside class="notes"><p>Welcome. This is the Week 7 lesson of FEF3001 Introduction to Artificial Intelligence: gradient descent, classification, logistic regression and clustering.</p><p>The page has two tracks: Lecture and Worked problems. Use the tabs at the top, the arrow keys or Space to reveal steps and advance. T switches tracks, M opens the sitemap, N shows speaker notes, F toggles fullscreen. The interactive canvases have sliders and buttons that update the plots live.</p><p>Timing budget: the lecture is planned for 155 minutes of teaching plus a 20 minute break; the four worked problems are a separate recitation session. Ask students to predict before each reveal.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Opening" data-time="5 min" data-title="Plan for today">
+<span class="kicker">Orientation</span>
+<h2>Plan for today</h2>
+<table class="table-md"><tr><th>Part</th><th>Topic</th><th>Time</th></tr><tr><td>0</td><td>Recap: a model is a function fitted to data</td><td style="text-align:right">5 min</td></tr><tr><td>1</td><td>Learning is going downhill: gradient descent</td><td style="text-align:right">25 min</td></tr><tr><td>2</td><td>Classification predicts a category: k-nearest neighbours</td><td style="text-align:right">20 min</td></tr><tr><td>2b</td><td>Classic classifiers: decision tree, random forest</td><td style="text-align:right">22 min</td></tr><tr><td></td><td>Break</td><td style="text-align:right">20 min</td></tr><tr><td>2b</td><td>Classic classifiers: support vector machine, naive Bayes, comparison</td><td style="text-align:right">28 min</td></tr><tr><td>3</td><td>Logistic regression is one neuron, and where it fails</td><td style="text-align:right">30 min</td></tr><tr><td>4</td><td>Clustering finds groups without labels</td><td style="text-align:right">20 min</td></tr><tr><td></td><td>Summary and questions</td><td style="text-align:right">5 min</td></tr></table>
+<p class="note">Teaching time 155 min plus a 20 min break. Notebook in the companion file: <code>notebook.ipynb</code> computes every number shown here.</p>
+<aside class="notes"><p>Walk through the table. Part 0 is a five-minute recap. Part 1 is gradient descent on last week's spring. Part 2 is classification with k-nearest neighbours on the incline. Part 2b covers the classic classifiers: tree and forest before the break, SVM, naive Bayes and one comparison table after the break. Part 3 is logistic regression, which is one artificial neuron trained with gradient descent, and the target-band task where one neuron fails. Part 4 is clustering without labels. Same rhythm: question first, idea, notebook result.</p><p>Ask students to keep the companion notebook open.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 1 · Gradient descent" data-time="25 min" data-title="Driving question">
+<span class="kicker">Part 1 · Gradient descent</span>
+<div class="q">Training means changing the parameters until the error is small. How does the computer know which way to change them?</div>
+<p class="lead">You are on a hillside in fog and want to reach the valley floor. What do you do at every step?</p>
+<div class="card indigo step"><p>Feel the slope under your feet and step downhill. The slope is the gradient; the step size is the learning rate.</p></div>
+<aside class="notes"><p>Ask students to predict before revealing the card. They should say: feel the slope and step downhill.</p><p>Answer: the slope is the gradient of the loss with respect to the parameters; stepping against it is gradient descent. How large a step to take is the learning rate, the subject of this part. (2 min)</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 1 · Gradient descent" data-time="25 min" data-title="Loss and gradient">
+<span class="kicker">Part 1 · Gradient descent</span>
+<h2>The loss and its gradient</h2>
+<div class="cols w64">
+  <div class="stack mathblock">
+    $$L(a,b)=\frac{1}{n}\sum_{i=1}^{n}(a m_i+b-x_i)^2$$
+    $$\frac{\partial L}{\partial a}=\frac{2}{n}\sum_i (a m_i+b-x_i)m_i,\qquad \frac{\partial L}{\partial b}=\frac{2}{n}\sum_i (a m_i+b-x_i)$$
+    $$a\leftarrow a-\eta\frac{\partial L}{\partial a},\qquad b\leftarrow b-\eta\frac{\partial L}{\partial b}$$
+  </div>
+  <div class="stack">
+    <div class="card teal">
+      <h3>Least squares on the spring</h3>
+      <table class="table-sm"><tr><th>least squares (np.polyfit)</th><th>value</th></tr><tr><td>slope a</td><td style="text-align:right">390.53 mm/kg</td></tr><tr><td>intercept b</td><td style="text-align:right">0.68 mm</td></tr><tr><td>loss at the minimum</td><td style="text-align:right">8.74 mm²</td></tr><tr><td>k = g / a</td><td style="text-align:right">25.12 N/m</td></tr></table>
+    </div>
+  </div>
+</div>
+<p class="note">Spring of week 6: 30 loads, k = 25 N/m, noise 3 mm. Extension x in mm, load m in kg. η is the learning rate.</p>
+<aside class="notes"><p>Back to last week's spring: the same 30 loads, seed 3, k = 25 N/m, noise 3 mm; here all 30 points and the extension in mm so the numbers are readable. Model: a straight line x = a m + b. Loss: mean squared error, in mm squared. The gradient is the direction of steepest ascent; we step against it with learning rate η. np.polyfit solves the same least-squares problem directly: a = 390.53 mm/kg, b = 0.68 mm, loss 8.74 mm squared, about the noise variance (3 mm squared is 9). The slope gives k = g/a = 25.12 N/m. Gradient descent should find the same numbers.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 1 · Gradient descent" data-time="25 min" data-title="Learning-rate explorer">
+<span class="kicker">Part 1 · Interactive</span>
+<h2>The learning rate decides whether the steps converge</h2>
+<div class="cols w46 grow">
+  <div class="widget">
+    <label>learning rate η <input type="range" id="eta-k" min="0.02" max="0.95" step="0.01" value="0.50"> <b id="eta-kv" class="mono"></b></label>
+    <div class="readout">
+      <span>factor 1 − ηλ<sub>max</sub></span><b id="eta-factor"></b>
+      <span>loss after 100 steps</span><b id="eta-loss"></b>
+      <span>behaviour</span><b id="eta-status"></b>
+    </div>
+    <p class="note">λ<sub>max</sub> = 2.535; stable only for η &lt; 2 / 2.535 = 0.789. Curves: reference η = 0.02, 0.5, 0.9 faint; current η bold.</p>
+    <p class="note">Reference from the notebook: η = 0.02 → 4192 mm²; η = 0.5 → 8.827 mm²; η = 0.9 → 1.582 × 10²⁶ mm².</p>
+  </div>
+  <canvas id="eta-canvas" width="1100" height="520"></canvas>
+</div>
+<aside class="notes"><p>Ask students to predict before moving the slider: for η = 0.1, 0.5, 0.8 which runs converge and which diverge? Then drag η slowly from 0.02 to 0.95.</p><p>At η = 0.5 the factor 1 − ηλ<sub>max</sub> is −0.268: the distance overshoots and still shrinks. At η = 0.9 the factor is −1.282: the factor is larger than 1 in size and the loss grows as a straight line on the log plot. At η = 0.8 the factor is −1.028, just above the limit, so the loss grows slowly at first and then explodes. The limit is 2 / 2.535 = 0.789. At η = 0.02 the factor is +0.949, close to 1, so the loss falls slowly. The notebook asserts that the good rate after 5000 steps reaches the least-squares answer (390.5338, 0.6842).</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 1 · Gradient descent" data-time="25 min" data-title="Loss landscape path">
+<span class="kicker">Part 1 · Gradient descent</span>
+<h2>The path through the loss landscape</h2>
+<div class="cols w64 grow">
+  <div class="fig h500 "><img src="media/figs/fig02.png" alt="Contours of the loss with the gradient descent path"></div>
+  <div class="stack">
+    <ul>
+      <li>Contours: a long, narrow valley.</li>
+      <li>Each step goes straight downhill.</li>
+      <li>The first steps overshoot across the steep direction: the zigzag.</li>
+      <li>Then a slow walk along the gently sloping valley floor to the minimum.</li>
+      <li class="muted">Curvatures 0.109 and 2.535.</li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>Grey lines: contours of the loss in the (a, b) plane, a long narrow valley. Blue: the first 30 steps with η = 0.5 from the gold square at a = b = 0. Each step goes straight downhill; the axes have different scales, so right angles to the contours do not look like right angles. The first step crosses the steep direction of the valley and overshoots to the other side: the zigzag at the top. After that the path walks along the gently sloping valley floor towards the red star, the least-squares minimum. Slow walking along the floor is the small curvature 0.109; the overshoot is the large curvature 2.535.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 1 · Gradient descent" data-time="25 min" data-title="Bead in honey">
+<span class="kicker">Part 1 · Gradient descent</span>
+<h2>The bead in honey, and what one step does</h2>
+<div class="fig h400 "><img src="media/figs/fig03.png" alt="Bead in a bowl of honey, and gradient descent steps compared with its exact motion"></div>
+<div class="cols" style="gap:20px">
+  <div class="card indigo"><p><b>Stokes drag, no inertia:</b> $\gamma\,\dot s=-dL/ds$. Euler with time step $\Delta t$ gives $s\leftarrow s-(\Delta t/\gamma)\nabla L$; the learning rate is $\eta=\Delta t/\gamma$.</p></div>
+  <div class="card amber"><p><b>Each step multiplies distance to the minimum by $1-\eta\lambda_{\max}$.</b> The bead itself never overshoots; a large step makes the numerical method unstable.</p></div>
+</div>
+<aside class="notes"><p>Left: the physical system. A bead on a bowl-shaped track, the height of the track is the loss, the bowl is full of thick honey. Two forces along the track: the pull downhill, minus dL/ds, and the honey drag, minus gamma times the velocity. With no inertia they balance at every moment, which is the equation on the previous slide; the bead creeps to the bottom and never overshoots. Right: distance from the minimum along the steep direction of our spring bowl, curvature 2.535. Black: the exact motion of the bead, an exponential decay. Dots: gradient descent, one Euler step of length eta at a time.</p><p>η = 0.02: factor 0.949, dots sit on the black curve. η = 0.5: factor minus 0.268, the step jumps past the minimum to the other side but the jumps shrink: the zigzag in the contour plot. η = 0.9: factor minus 1.282, every jump is longer than the last: divergence. The limit is where the factor reaches minus 1: η = 2 / 2.535 = 0.789. Ask: what is the factor for η = 0.789 exactly? Answer: minus 1, the bead jumps back and forth forever.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 1 · Gradient descent" data-time="25 min" data-title="Validity and limits">
+<span class="kicker">Part 1 · Gradient descent</span>
+<h2>When does the step fail?</h2>
+<div class="mathblock">$$s\leftarrow(1-\eta\lambda_{\max})s,\qquad \lambda_{\max}=2.535,\qquad \eta_{\max}=\frac{2}{\lambda_{\max}}=0.789$$</div>
+<div class="cols">
+  <table class="table-md"><tr><th>η</th><th>factor 1 − ηλ<sub>max</sub></th><th>behaviour</th></tr><tr><td>0.02</td><td style="text-align:right">+0.949</td><td>follows the bead slowly</td></tr><tr><td>0.5</td><td style="text-align:right">−0.268</td><td>overshoots, still converges</td></tr><tr><td>0.9</td><td style="text-align:right">−1.282</td><td>grows every step: diverges</td></tr></table>
+  <div class="stack">
+    <div class="card amber"><p><b>Predict:</b> what is the factor at η = 0.789 exactly?</p></div>
+    <div class="card green step"><p>At η = 0.789 the factor is −1: the distance jumps back and forth forever. The step is unstable for η &gt; 0.789 because the time step is too long for the steepest direction of the bowl.</p></div>
+  </div>
+</div>
+<p class="note">The true bead never runs away; the divergence is Euler's method becoming unstable for a stiff direction.</p>
+<aside class="notes"><p>Ask students to predict what happens exactly at the limit before revealing the green card. Factor minus 1 means the sign flips every step and the magnitude stays constant: a permanent oscillation, neither converging nor diverging. The stability condition η λ<sub>max</sub> &lt; 2 is the same condition met in numerical physics for an explicit Euler step on a stiff mode.</p><p>Limits of the picture: the honey analogy assumes friction is strong and inertia negligible. It explains why the real dynamical system is stable while the numerical step can diverge. In higher dimensions every direction has its own curvature, and the steepest curvature fixes the limit.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="Driving question">
+<span class="kicker">Part 2 · Classification</span>
+<div class="q">A block slides down an incline when $\tan\theta>\mu$. From 300 lab trials $(\theta,\mu)\to$ slides or stays, can a program learn the boundary without being told the rule?</div>
+<div class="cols">
+  <div class="card amber"><p><b>Question.</b> What shape do you expect the decision boundary to have in the $(\theta,\mu)$ plane?</p></div>
+  <div class="card green step"><p>Physics says the boundary is the curve $\mu=\tan\theta$. The models are not told this rule; they only see labelled trials.</p></div>
+</div>
+<aside class="notes"><p>Show of hands: yes or no. Then ask what shape the boundary will have. Physics says the curve mu = tan(theta). Do not reveal what the model finds yet. (2 min)</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="When the output is a class">
+<span class="kicker">Part 2 · Classification</span>
+<h2>When the output is a class</h2>
+<div class="cols">
+  <table class="table-md"><tr><th></th><th>regression (week 6)</th><th>classification (today)</th></tr><tr><td>target</td><td>a number</td><td>a label: 1 = slides, 0 = stays</td></tr><tr><td>measure</td><td>squared error, RMSE</td><td>accuracy: fraction correct</td></tr><tr><td>the model draws</td><td>a curve through the data</td><td>a decision boundary between regions</td></tr></table>
+  <div class="stack">
+    <ul>
+      <li>300 synthetic trials: θ between 0° and 45°, μ between 0.1 and 0.9; label slides if $\tan\theta>\mu$.</li>
+      <li>15 labels flipped (5 %): misjudged trials. Fraction that slide: 0.46.</li>
+      <li>Split 60 / 20 / 20: 180 training, 60 validation, 60 test trials.</li>
+    </ul>
+  </div>
+</div>
+<p class="note">First classifier: k-nearest neighbours (kNN). The validation set chooses settings; the test set is used once at the end.</p>
+<aside class="notes"><p>What changes: the target is a label, 1 for slides, 0 for stays. A prediction is right or wrong, so we measure accuracy, the fraction correct, not a squared error. The model divides the feature plane into regions; the line between them is the decision boundary. Data: 300 synthetic trials, seed 4, theta uniform 0 to 45 degrees, mu uniform 0.1 to 0.9; label from tan(theta) &gt; mu; then 15 labels, 5 %, are flipped: misjudged trials, as in a real lab. 46 % slide. Split 60 / 20 / 20: 180 training, 60 validation, 60 test trials.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="How kNN decides">
+<span class="kicker">Part 2 · Classification</span>
+<h2>How kNN decides: distance, nearest k, vote</h2>
+<div class="cols w46 grow">
+  <div class="fig h520 "><img src="media/figs/fig04.png" alt="kNN: the seven nearest training trials of one new trial, in standardised units"></div>
+  <div class="stack">
+    <ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px">
+      <li>Compute the distance from the new trial to every training trial.</li>
+      <li>Take the k nearest: here k = 7; the dotted circle passes through the 7th, radius 0.454.</li>
+      <li class="step">Majority vote: 1 slides, 6 stays → <b>stays</b>.</li>
+    </ol>
+    <p class="note">New trial: validation trial no. 3, θ = 35.5°, μ = 0.840, $\tan\theta=0.714$, recorded label stays. Standardised: $z_\theta=0.82$, $z_\mu=1.36$.</p>
+    <div class="card indigo step"><p><b>What k does.</b> k = 1 copies the single nearest trial, flipped labels included. Large k smooths the boundary; with k equal to all 180 training trials the prediction is always the majority class. kNN stores the trials; it does not fit parameters.</p></div>
+  </div>
+</div>
+<aside class="notes"><p>The three steps on one validation trial, the gold star: theta = 35.5 degrees, mu = 0.840; tan theta = 0.714 is below mu, so physics says stays, and the recorded label is stays. The plot is in standardised units (next slide) with equal scales, so equal distance is a circle.</p><p>Step 1: distance from the star to all 180 training trials. Step 2: the 7 nearest, outlined; the dotted circle passes through the 7th, radius 0.454. Step 3: the vote, 1 slides and 6 stays, so the prediction is stays, correct.</p><p>Why 7? The validation set chooses it two slides later. What k does: with k = 1 the prediction copies the single nearest trial, so every flipped label carves out its own little island; with large k the vote averages over a wide region, the boundary gets smooth, and at k = 180 every trial gets the majority class of the whole training set. No training happens: kNN just stores the trials.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="Standardising">
+<span class="kicker">Part 2 · Classification</span>
+<h2>Standardise both features before measuring distance</h2>
+<div class="fig h300 "><img src="media/figs/fig05.png" alt="Seven nearest neighbours with raw and with standardised features"></div>
+<div class="cols" style="gap:26px">
+  <table class="table-sm"><tr><th>training set</th><th>θ (deg)</th><th>μ</th></tr><tr><td>mean</td><td style="text-align:right">25.56</td><td style="text-align:right">0.519</td></tr><tr><td>standard deviation</td><td style="text-align:right">12.21</td><td style="text-align:right">0.236</td></tr></table>
+  <div class="stack" style="gap:6px">
+    <p style="font-size:19px">Both features are standardised: $z=(x-\text{mean})/\text{std}$, with the training mean and std (the same four numbers shift and scale validation and test trials).</p>
+    <p style="font-size:19px">θ spans 44.0°, μ spans 0.80: raw Euclidean distance is almost only θ. Raw neighbours: θ within 1.3°, μ within 0.63, vote 6 slides and 1 stays (wrong). Standardised: θ within 7.0°, μ within 0.16, vote 1 slides and 6 stays (right).</p>
+    <p style="font-size:19px"><b>Validation at k = 7: standardised 0.917, raw 0.833.</b></p>
+  </div>
+</div>
+<aside class="notes"><p>What is standardised: both features, theta and mu. Each becomes z = (x - mean) / std, with the mean and standard deviation of the training set: theta mean 25.56 degrees, std 12.21 degrees; mu mean 0.519, std 0.236. The validation and test trials are shifted and scaled with the same four numbers.</p><p>Why: theta spans 44.0 degrees, mu only 0.80. In raw units a difference of one degree counts as much as a difference of 1 in mu, more than the whole range of mu, so the raw distance is almost only theta. The figure, both panels in raw units: left, the 7 nearest with raw features, a thin vertical strip: theta within 1.3 degrees, mu anywhere within 0.63; they vote 6 slides, 1 stays, wrong. Right, standardised: a compact patch, theta within 7.0 degrees and mu within 0.16; vote 1 slides, 6 stays, right.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="kNN explorer">
+<span class="kicker">Part 2 · Interactive</span>
+<h2>Choose k on the validation set, and see the neighbours</h2>
+<div class="cols w46 grow">
+  <div class="widget">
+    <label>k <input type="range" id="knn-k" min="1" max="25" step="2" value="7"> <b id="knn-kv" class="mono"></b></label>
+    <div class="row" style="gap:8px">
+      <button class="btn on" id="knn-std" data-mode="std">standardised</button>
+      <button class="btn" id="knn-raw" data-mode="raw">raw features</button>
+    </div>
+    <div class="readout">
+      <span>validation accuracy</span><b id="knn-acc"></b>
+      <span>vote of k nearest</span><b id="knn-vote"></b>
+      <span>prediction for star</span><b id="knn-pred"></b>
+    </div>
+    <p class="note">Star: validation trial no. 3, θ = 35.5°, μ = 0.840, recorded stays. The chart at right plots validation accuracy against odd k for both modes; the marker follows your choice.</p>
+  </div>
+  <canvas id="knn-canvas" width="1100" height="520"></canvas>
+</div>
+<aside class="notes"><p>Ask students to predict: which k gives the highest validation accuracy, and which mode should win? Drag k through 1, 3, 5, 7, 9, 25. Then switch between standardised and raw.</p><p>In standardised mode k = 7 gives 0.917; raw gives 0.833. k = 1 gives 0.800 on validation even though it scores 1.000 on its own training trials: it memorises every flipped label. Large k smooths the boundary and approaches the majority-class rate. The notebook's validation table was printed by the companion notebook; the widget recomputes distances and votes live from the same 180 training trials.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="Choosing k">
+<span class="kicker">Part 2 · Classification</span>
+<h2>The training set cannot choose k; validation can</h2>
+<table class="table-sm"><tr><th>k</th><th>1</th><th>3</th><th>5</th><th>7</th><th>9</th><th>11</th><th>13</th><th>15</th><th>17</th><th>19</th><th>21</th><th>23</th><th>25</th></tr><tr><td>validation accuracy</td><td style="text-align:right">0.800</td><td style="text-align:right">0.867</td><td style="text-align:right">0.883</td><td style="text-align:right"><b>0.917</b></td><td style="text-align:right">0.900</td><td style="text-align:right">0.900</td><td style="text-align:right">0.900</td><td style="text-align:right">0.900</td><td style="text-align:right">0.900</td><td style="text-align:right">0.883</td><td style="text-align:right">0.900</td><td style="text-align:right">0.900</td><td style="text-align:right">0.900</td></tr></table>
+<div class="cols">
+  <div class="card teal"><p><b>Best k on validation: 7.</b> The differences are one or two trials out of 60, so the maximum is not very sharp.</p></div>
+  <div class="card coral"><p><b>Why not training?</b> On its own training trials each trial's nearest neighbour is itself at distance 0, so k = 1 returns its own label: training accuracy 1.000, flipped labels included. It memorises the noise; validation at k = 1 is 0.800.</p></div>
+</div>
+<p class="note">k is a setting; the training set cannot choose it. Validation chooses k = 7, the first (smallest) k among ties.</p>
+<aside class="notes"><p>k is a setting, and the training set cannot choose it. Scored on its own training trials, each trial's nearest neighbour is the trial itself, at distance 0, so k = 1 just returns the trial's own label: training accuracy 1.000, flipped labels included. It memorises the noise. The validation set shows the cost: k = 1 gives 0.800, k = 3 0.867, k = 5 0.883, and k = 7 the maximum, 0.917; larger odd k give about 0.900. We take k = 7. The differences are one or two trials out of 60, so the choice is not very sharp. Also the validation curves are nearly flat for k ≥ 9; the exact tie-breaking rule is smallest k among ties.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="Decision regions">
+<span class="kicker">Part 2 · Classification</span>
+<h2>Standardising changes the decision regions</h2>
+<div class="fig h420 "><img src="media/figs/fig06.png" alt="kNN decision regions with and without standardising"></div>
+<p class="note">kNN (k = 7), validation accuracy: standardised 0.917, not standardised 0.833. Red region slides, blue region stays; dashed curve $\mu=\tan\theta$; round points training trials, squares validation trials.</p>
+<aside class="notes"><p>Both panels: kNN with k = 7, red region slides, blue stays; round points training trials, squares validation trials, dashed curve the physics boundary mu = tan(theta). Left: standardised features, validation 0.917; the boundary follows the dashed curve, although nobody told the model tan theta. Right: raw features: the distance is almost only theta, so the regions become vertical stripes and validation drops to 0.833.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="Test once and baseline">
+<span class="kicker">Part 2 · Classification</span>
+<h2>Test once, and compare with the trivial rule</h2>
+<div class="cols">
+  <table class="table-md"><tr><th></th><th>validation</th><th>test (used once)</th></tr><tr><td>kNN (k = 7)</td><td style="text-align:right">0.917</td><td style="text-align:right"><b>0.917</b></td></tr><tr><td>always 'stays' (most common in training)</td><td style="text-align:right">0.550</td><td style="text-align:right">0.550</td></tr></table>
+  <div class="stack">
+    <ul>
+      <li>Standard error of an accuracy near 0.92 with 60 trials: about 0.036.</li>
+      <li>A model must beat “always the most common class” to be useful.</li>
+      <li>The most common class in training is stays: 0.533 of training trials.</li>
+      <li>Physics rule $\tan\theta&gt;\mu$ on all 300 trials: 0.950 = 1 − 15/300, the flipped labels.</li>
+    </ul>
+  </div>
+</div>
+<p class="note">Do not go back and change k after seeing the test number. The test set is used once.</p>
+<aside class="notes"><p>Only now the test set, once: kNN with k = 7 scores 0.917 on the 60 test trials. Standard error with 60 trials about 0.036, so a few percent is within the noise. Is 0.917 good? Compare with the trivial rule: the most common class in the training set is stays (0.533 of the training trials); always answering stays scores 0.550 on the validation set and 0.550 on the test set. kNN is far above that. And the physics rule itself, tan theta &gt; mu, scores 0.950 on all 300 trials, exactly 1 minus 15/300, because of the flipped labels: no model can be expected to beat the label noise. Do not go back and change k after seeing the test number.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="Confusion matrix">
+<span class="kicker">Part 2 · Classification</span>
+<h2>The confusion matrix shows how the chosen model fails</h2>
+<div class="cols w64">
+  <table class="table-md"><tr><th></th><th>predicted: slides</th><th>predicted: stays</th></tr><tr><td>actual: slides</td><td style="text-align:center">24 (correct)</td><td style="text-align:center">3 (missed)</td></tr><tr><td>actual: stays</td><td style="text-align:center">2 (false alarm)</td><td style="text-align:center">31 (correct)</td></tr></table>
+  <div class="stack">
+    <div class="card indigo"><p><b>Rows = actual class, columns = predicted class, slides first.</b></p><p style="margin-top:8px">(24 + 31) / 60 = 0.917, the test accuracy.</p></div>
+    <div class="card coral"><p>sklearn's default puts label 0 (stays) first: <code>[[31, 2], [3, 24]]</code>. Ask for <code>labels = [1, 0]</code> so slides come first. Always label rows and columns.</p></div>
+  </div>
+</div>
+<p class="note">Chosen model: kNN (k = 7), 60 test trials: 24 slides correct, 3 slides missed, 2 false alarms, 31 stays correct.</p>
+<aside class="notes"><p>kNN with k = 7 on the 60 test trials. Rows are the actual class, columns the predicted class, slides first. 24 slides predicted correctly, 3 slides missed (predicted to stay), 2 false alarms (predicted to slide but stays), 31 stays predicted correctly. The diagonal over the total, (24 + 31) / 60, is exactly the test accuracy 0.917; the notebook asserts it. Warn about the default: scikit-learn's confusion_matrix puts label 0 first. With stays = 0, its default output is [[31, 2], [3, 24]]. We ask for labels = [1, 0] so that slides come first. Always label rows and columns.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2 · Classification" data-time="20 min" data-title="Iris flowers">
+<span class="kicker">Part 2 · Classification</span>
+<h2>More than two classes: Iris flowers</h2>
+<div class="cols w64 grow">
+  <div class="fig h420 "><img src="media/figs/fig07.png" alt="Iris: petal length against petal width by species"></div>
+  <div class="stack">
+    <table class="table-sm"><tr><th></th><th>setosa</th><th>versicolor</th><th>virginica</th></tr><tr><td>setosa</td><td style="text-align:center">15</td><td style="text-align:center">0</td><td style="text-align:center">0</td></tr><tr><td>versicolor</td><td style="text-align:center">0</td><td style="text-align:center">15</td><td style="text-align:center">0</td></tr><tr><td>virginica</td><td style="text-align:center">0</td><td style="text-align:center">1</td><td style="text-align:center">14</td></tr></table>
+    <p class="note">Rows = actual species, columns = predicted.</p>
+    <ul style="font-size:19px">
+      <li>150 flowers, 3 species, 4 features (cm); 50 of each species.</li>
+      <li>kNN with k = 5 fixed (no validation set): 105 training, 45 test flowers.</li>
+      <li>Test accuracy 0.978. One error, between versicolor and virginica.</li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>Brief: the same workflow with three classes. The Iris data shipped with scikit-learn: 150 flowers, 50 of each of three species, four measurements in cm. Setosa is far away, versicolor and virginica touch. Stratified split, 105 training and 45 test flowers; kNN with k = 5 fixed, so no validation set. Test accuracy 0.978: one virginica predicted as versicolor. The 3 x 3 confusion matrix shows the diagonal holds the correct predictions.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="22 min" data-title="Driving question">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<div class="q">kNN keeps every training trial. Can a compact rule do as well: yes/no questions, a line with a wide margin, a Gaussian per class?</div>
+<p class="lead">Same 300 trials, same split. Settings are chosen on validation; the test set is used once at the end.</p>
+<div class="card indigo step"><p>The classic classifiers draw different shapes of boundary: a staircase, a straight street, a curved kernel boundary, a quadratic curve. We compare them honestly.</p></div>
+<aside class="notes"><p>Classic classifiers before neural networks: decision tree, random forest, support vector machine, naive Bayes. Each draws a different shape of boundary. Before the break the tree and the forest; after the break the SVM, naive Bayes, and one comparison table. Ask: which shape do you expect from yes/no questions on one feature at a time? (2 min)</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="22 min" data-title="Decision tree">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Decision tree: a list of yes/no questions</h2>
+<div class="fig h380 "><img src="media/figs/fig08.png" alt="Decision tree of depth 2 fitted on raw theta and mu"></div>
+<div class="cols" style="gap:24px">
+  <div class="stack" style="gap:6px">
+    <p style="font-size:19px">One question about one feature at a time; follow yes (left) or no (right) to a leaf. A tree needs no standardising: every question compares one feature with a threshold, in physical units. We use CART (scikit-learn); ID3, C4.5 and others are variants of the same idea.</p>
+    <p class="note">value = [stays, slides] = training trials in the box.</p>
+  </div>
+  <div class="card indigo"><p style="font-size:19px"><b>The new trial (θ = 35.5°, μ = 0.840):</b> θ ≤ 22.55°? no → μ ≤ 0.57? no → leaf: stays (recorded: stays).</p></div>
+</div>
+<aside class="notes"><p>A tree of depth 2, fitted on the raw features: a tree needs no standardising, because every question compares one feature with a threshold, so the scale of the feature does not matter, and the questions come out in degrees. Each box: the question, the Gini impurity (next slide), the number of training trials, value = [stays, slides] counts, and the majority class. Root: is theta at most 22.55 degrees? 180 trials. Yes branch, 72 trials: is mu at most 0.20? yes: 9 slides, 0 stays, slides; no: 2 slides, 61 stays, stays. No branch, 108 trials: is mu at most 0.57? yes: 56 slides, 4 stays, slides; no: 17 slides, 31 stays, stays. Read our star trial down the tree: theta 35.5 &gt; 22.55, no; mu 0.840 &gt; 0.57, no; leaf: stays, correct. We use CART, the tree of scikit-learn; ID3, C4.5 and others are variants of the same idea.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="22 min" data-title="Gini impurity">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>How the tree chooses a question: Gini impurity</h2>
+<div class="mathblock">$$G=1-p_1^2-p_0^2\qquad (0:\ \text{pure group},\quad 0.5:\ \text{half and half})$$</div>
+<div class="fig h300 "><img src="media/figs/fig09.png" alt="Weighted Gini impurity after the split against the threshold, for theta and for mu"></div>
+<p style="font-size:19px">Root: 180 trials, fraction that slide 0.467, $G=0.498$. Best split on θ: θ ≤ 22.55°, weighted $G=0.366$ (left 72 trials, $G=0.259$; right 108, $G=0.438$). Best on μ: μ ≤ 0.28, $G=0.387$. Smallest wins. The same search is repeated inside each group.</p>
+<aside class="notes"><p>Gini impurity of a group: 1 minus p1 squared minus p0 squared. Zero for a pure group, 0.5 for a 50/50 mix. The root: 180 trials, 0.467 slide, Gini 0.498, almost the worst possible. For every feature and every threshold halfway between neighbouring values, the tree computes the impurity of the two groups after the split, weighted by their sizes. The curves: weighted Gini against the threshold, left for theta, right for mu. The lowest point on theta is at 22.55 degrees, 0.366; on mu at 0.28, 0.387. Theta wins: the root question is theta at most 22.55. Left group 72 trials with Gini 0.259, right group 108 with Gini 0.438. The notebook asserts that this hand computation gives exactly scikit-learn's root. Then the same is repeated inside each group.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="22 min" data-title="Tree boundary staircase">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>The boundary of a tree is a staircase</h2>
+<div class="fig h420 "><img src="media/figs/fig10.png" alt="Decision regions of trees of depth 2 and depth 8"></div>
+<p class="note">Each question is a vertical (θ = constant) or horizontal (μ = constant) cut. Depth 2: 4 leaves, training 0.872, validation 0.750. Depth 8: 25 leaves, training 0.994, validation 0.817. The true boundary $\mu=\tan\theta$ is smooth; the tree can only build it from horizontal and vertical steps.</p>
+<aside class="notes"><p>Every question cuts the plane with a vertical line, theta = constant, or a horizontal line, mu = constant. So the boundary is built from horizontal and vertical pieces: a staircase. Left: the depth-2 tree of the diagram, four rectangles: training 0.872, validation 0.750. Right: depth 8, 25 leaves, a fine staircase that hugs the dashed curve but also fences off single flipped trials: training 0.994, validation 0.817. Physics remark: the true boundary mu = tan theta is a smooth curve; a tree can only build it from horizontal and vertical steps.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="22 min" data-title="Tree depth">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Depth is the complexity setting</h2>
+<div class="cols w64 grow">
+  <div class="fig h330 "><img src="media/figs/fig11.png" alt="Training and validation accuracy against tree depth, and the regions of the chosen tree"></div>
+  <div class="stack">
+    <table class="table-xs"><tr><th>depth</th><th>training</th><th>validation</th></tr><tr><td>1</td><td style="text-align:right">0.744</td><td style="text-align:right">0.750</td></tr><tr><td>2</td><td style="text-align:right">0.872</td><td style="text-align:right">0.750</td></tr><tr><td>3</td><td style="text-align:right">0.894</td><td style="text-align:right">0.833</td></tr><tr><td><b>4</b></td><td style="text-align:right"><b>0.939</b></td><td style="text-align:right"><b>0.850</b></td></tr><tr><td>5</td><td style="text-align:right">0.950</td><td style="text-align:right">0.850</td></tr><tr><td>6</td><td style="text-align:right">0.967</td><td style="text-align:right">0.850</td></tr><tr><td>7</td><td style="text-align:right">0.972</td><td style="text-align:right">0.850</td></tr><tr><td>8</td><td style="text-align:right">0.994</td><td style="text-align:right">0.817</td></tr></table>
+    <p class="note">Chosen on validation: depth 4, smallest depth with best validation accuracy.</p>
+  </div>
+</div>
+<p class="note">Training rises towards 1 because the deep tree memorises flipped labels; validation peaks at depth 4. Same story as k in kNN and the polynomial degree of week 6.</p>
+<aside class="notes"><p>Training and validation accuracy for depth 1 to 8. Training rises steadily, 0.744 at depth 1 to 0.994 at depth 8: a deep tree memorises the training trials, flipped labels included. Validation rises to 0.850 at depth 4 and stays there to depth 7, then drops to 0.817. We choose depth 4, the smallest with the best validation accuracy: training 0.939, validation 0.850. Same story as the polynomial degree last week and k in kNN: too simple underfits, too flexible overfits, the validation set chooses. Right: the chosen tree's regions, a coarse staircase along the curve.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="22 min" data-title="Random forest">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Random forest: many trees vote</h2>
+<div class="cols w64 grow">
+  <div class="fig h440 "><img src="media/figs/fig12.png" alt="Random forest decision regions"></div>
+  <div class="stack">
+    <ul>
+      <li>200 trees, each on a random resample of the training trials and with random features at each split.</li>
+      <li>Majority vote of the trees: a smoother staircase, still axis-parallel.</li>
+      <li>A single tree is jumpy: a small change in the data changes its questions.</li>
+      <li><b>Training 1.000, validation 0.883.</b></li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>A random forest grows many trees, here 200, each on a random resample of the training trials and with a random choice of features at each split, and lets them vote. A single tree is jumpy: a small change in the data changes its questions. The vote of 200 trees is smoother, still made of axis-parallel steps. Settings fixed, not tuned: 200 trees, random_state 0. Training 1.000: the forest memorises the training set; validation 0.883.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="28 min" data-title="Linear SVM">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Support vector machine: the widest street</h2>
+<div class="cols w46 grow">
+  <div class="fig h520 "><img src="media/figs/fig13.png" alt="Linear SVM: boundary, margin lines and support vectors in standardised units"></div>
+  <div class="stack">
+    <div class="mathblock">
+      $$\text{boundary: } w\cdot x+b=0$$
+      $$\text{margin lines: } w\cdot x+b=\pm1$$
+      $$\text{width: } 2/|w|=0.779$$
+    </div>
+    <ul style="font-size:19px">
+      <li>Of all separating lines, the SVM picks the one with the widest empty street; figure in standardised units with equal scales.</li>
+      <li>Support vectors: 59 of 180 training trials; 3 exactly on the margin lines ($|w\cdot x+b|=1.000$), 56 inside the street or on the wrong side.</li>
+      <li>Only the support vectors fix the line: C = 1 chosen on validation (grid 0.1, 1, 10, 100: 0.883, 0.900, 0.900, 0.900).</li>
+      <li><b>Training 0.922, validation 0.900.</b></li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>Many straight lines separate the two classes about equally well. The linear SVM picks the one with the widest margin: the widest empty street between the classes. Figure in standardised units with equal scales, so the street looks as wide as it is. Gold: the boundary w·x + b = 0. Dotted: the margin lines w·x + b = +1 and -1; the street width is 2/|w| = 0.779 standardised units. Ringed: the support vectors, 59 of 180 training trials; only they fix the line. Green rings: 3 support vectors exactly on the margin lines; the notebook checks that w·x + b is 1.000 in size for them. The other 56 sit inside the street or on the wrong side: with flipped labels no empty street exists. C = 1 was chosen on validation from 0.1, 1, 10, 100 (0.883, 0.900, 0.900, 0.900; smallest C among ties). Training 0.922, validation 0.900. Note the line is straight, the dashed physics curve is not.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="28 min" data-title="Soft margin C">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Soft margin: what C does</h2>
+<div class="fig h330 "><img src="media/figs/fig14.png" alt="Linear SVM with small, chosen and large C"></div>
+<div class="cols3">
+  <div class="card coral"><p style="font-size:18px"><b>C = 0.01:</b> street width 2.786, 146 support vectors, training 0.917, validation 0.900. Cheap violations: wide street, can underfit.</p></div>
+  <div class="card indigo"><p style="font-size:18px"><b>C = 1:</b> street width 0.779, 59 support vectors, training 0.922, validation 0.900. Chosen on validation.</p></div>
+  <div class="card teal"><p style="font-size:18px"><b>C = 100:</b> street width 0.683, 51 support vectors, training 0.922, validation 0.900. Expensive violations: narrow street, can overfit.</p></div>
+</div>
+<p class="note">Only support vectors matter: drop a training trial that is not a support vector and refit → largest change in w and b is 0. Drop a support vector on the margin → 0.0205. On these data validation is 0.900 for all three C values, so C hardly matters here.</p>
+<aside class="notes"><p>The flipped labels make a perfect separation impossible, so the SVM pays a price C for every trial inside the street or on the wrong side. Small C, 0.01: cheap violations, a wide street, 2.786, 146 support vectors: a stiff, simple boundary that can underfit. Large C, 100: expensive violations, a narrower street, 0.683, 51 support vectors: it tries to put every trial on its side and can overfit. Chosen C = 1: 0.779 and 59. Honest remark: on these data validation is 0.900 for all three, so C hardly matters here; with a curved or noisier boundary it does. Bottom line: remove a training trial that is not a support vector and refit: w and b do not change at all (0). Remove a support vector: they move (0.0205).</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="28 min" data-title="Kernel SVM">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Kernel SVM: a boundary that bends</h2>
+<div class="cols w64 grow">
+  <div class="fig h440 "><img src="media/figs/fig15.png" alt="RBF kernel SVM decision regions"></div>
+  <div class="stack">
+    <div class="mathblock">$$\text{similarity: } \exp(-\gamma|x-x'|^2)$$</div>
+    <ul style="font-size:19px">
+      <li>The RBF kernel measures similarity: 1 for the same point, near 0 far away.</li>
+      <li>Boundary = weighted sum of bumps centred on the support vectors, so it can bend.</li>
+      <li>Equivalent picture: the kernel implicitly maps trials into a space with many more features, where a flat boundary is enough; those features are never computed.</li>
+      <li>C and γ chosen on validation from C in 0.1, 1, 10, 100 and γ in 0.1, 1, 10. Chosen C = 0.1, γ = 1: <b>training 0.928, validation 0.900.</b></li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>A straight line cannot follow mu = tan theta. The RBF kernel measures the similarity of two trials as exp(-gamma times their squared distance): 1 for the same point, near 0 far away. The kernel SVM's boundary is a weighted sum of such bumps centred on the support vectors, so it can bend. Equivalent picture, one sentence: the kernel implicitly maps the trials into a space with many more features, where a flat boundary is enough, without ever computing those features. gamma sets the width of the bumps, C the tolerance; both chosen on validation from C in 0.1, 1, 10, 100 and gamma in 0.1, 1, 10. Chosen: C = 0.1, gamma = 1; training 0.928, validation 0.900. The boundary bends gently along the dashed curve.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="28 min" data-title="Naive Bayes rule">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Naive Bayes: Bayes' rule on the incline</h2>
+<div class="mathblock">$$P(\text{slides}\mid\theta,\mu)=\frac{P(\theta,\mu\mid\text{slides})\,P(\text{slides})}{P(\theta,\mu)}$$</div>
+<table class="table-md"><tr><th>term</th><th>name</th><th>meaning on the incline</th></tr><tr><td>P(slides)</td><td>prior</td><td>fraction of training trials that slide: 0.467 (stays 0.533)</td></tr><tr><td>P(θ, μ | slides)</td><td>likelihood</td><td>how probable these θ, μ are among trials that slide</td></tr><tr><td>P(θ, μ)</td><td>evidence</td><td>same for both classes; makes the posteriors add up to 1</td></tr><tr><td>P(slides | θ, μ)</td><td>posterior</td><td>what we want; predict slides when above 0.5</td></tr></table>
+<p class="note">A generative model: it describes how each class produces data. kNN and the SVM draw the boundary directly.</p>
+<aside class="notes"><p>A different idea: model how each class produces data, then turn it around with Bayes' rule. The posterior, what we want, is the probability of slides given theta and mu. The prior is the fraction of training trials that slide, before looking at the trial: 0.467; stays 0.533. The likelihood is how probable these theta and mu are among trials that slide. The evidence is the same for both classes; it only makes the two posteriors add up to 1. Predict slides when the posterior is above 0.5. This is a generative model: it describes how each class produces data, while kNN and the SVM draw the boundary directly.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="28 min" data-title="Naive Bayes Gaussian">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>The naive step: one Gaussian per feature and class</h2>
+<div class="cols w46 grow">
+  <div class="fig h490 "><img src="media/figs/fig16.png" alt="Training histograms by class with the Gaussians of naive Bayes, for theta and mu"></div>
+  <div class="stack">
+    <div class="mathblock">$$P(\theta,\mu\mid\text{class})\approx P(\theta\mid\text{class})\,P(\mu\mid\text{class})$$</div>
+    <table class="table-xs"><tr><th>class</th><th>θ mean</th><th>θ std</th><th>μ mean</th><th>μ std</th></tr><tr><td>stays</td><td style="text-align:right">19.442°</td><td style="text-align:right">11.188°</td><td style="text-align:right">0.632</td><td style="text-align:right">0.190</td></tr><tr><td>slides</td><td style="text-align:right">32.548°</td><td style="text-align:right">9.211°</td><td style="text-align:right">0.389</td><td style="text-align:right">0.216</td></tr></table>
+    <ul style="font-size:18px">
+      <li>Features are assumed independent within a class; each is a Gaussian with the class's training mean and std.</li>
+      <li>Not true here: correlation of θ and μ within slides 0.46, within stays 0.26 (all trials −0.03). Sliding needs μ &lt; tan θ.</li>
+      <li>No setting to tune (<code>var_smoothing</code> at its default). Training is just the four means and four standard deviations.</li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>The naive step: assume theta and mu are independent within a class, so the likelihood is a product, P(theta | class) times P(mu | class), and model each factor as a Gaussian with the class's training mean and standard deviation. Training is just computing the four means and four standard deviations in the table. Figure: histograms of the training trials by class, with the Gaussians; theta on top, mu below. Sliding trials have larger theta, 32.548 against 19.442 degrees, and smaller mu, 0.389 against 0.632. Is the assumption true? Theta and mu were drawn independently, correlation over all training trials -0.03. But within a class they are not independent: sliding needs mu &lt; tan theta, so among sliding trials a larger theta allows a larger mu: correlation 0.46 among slides, 0.26 among stays. The assumption is violated, and it still works well here (next slide). Fitted on raw features; var_smoothing left at its default; nothing to tune.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="28 min" data-title="Naive Bayes trial">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>Naive Bayes: one trial by hand, and its boundary</h2>
+<div class="cols w46 grow">
+  <div class="stack">
+    <div class="card indigo" style="font-family:var(--mono);font-size:16px;line-height:1.55">
+      <div>slides: 0.0411 /deg × 0.210 × 0.467 = 0.00403</div>
+      <div>stays:&nbsp; 0.0127 /deg × 1.15 × 0.533 = 0.00781</div>
+      <div style="margin-top:6px"><b>P(slides | θ, μ) = 0.00403 / (0.00403 + 0.00781) = 0.340</b></div>
+    </div>
+    <p style="font-size:19px">Star trial θ = 35.5°, μ = 0.840. Each product: $P(\theta\mid\text{class})\times P(\mu\mid\text{class})\times\text{prior}$. 0.340 &lt; 0.5 → stays (recorded: stays).</p>
+    <ul style="font-size:19px">
+      <li>Boundary: posterior = 0.5, a quadratic curve (the log posterior ratio is quadratic in θ and μ).</li>
+      <li><b>Training 0.922, validation 0.917.</b></li>
+    </ul>
+  </div>
+  <div class="fig h470 "><img src="media/figs/fig17.png" alt="Naive Bayes regions with the posterior 0.5 curve"></div>
+</div>
+<aside class="notes"><p>The star trial again, theta = 35.5 degrees, mu = 0.840. For slides: the Gaussian density of theta is 0.0411 per degree, of mu 0.210, prior 0.467; product 0.00403. For stays: 0.0127 per degree, 1.15, prior 0.533; product 0.00781. The theta factor favours slides, the mu factor strongly favours stays. Normalise: 0.00403 / (0.00403 + 0.00781) = 0.340, below 0.5, so stays, correct. The notebook asserts that this equals scikit-learn's predict_proba. Right: the boundary where the posterior is 0.5. With one Gaussian per feature and class, the log of the posterior ratio is quadratic in theta and mu, so the boundary is a quadratic curve; here it bends close to the dashed physics curve. Training 0.922, validation 0.917, as high as kNN.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 2b · Classic classifiers" data-time="28 min" data-title="Comparison table">
+<span class="kicker">Part 2b · Classic classifiers</span>
+<h2>All classifiers side by side</h2>
+<div class="cols w64">
+  <table class="table-sm"><tr><th>incline, 60 validation trials</th><th>training</th><th>validation</th></tr><tr><td>kNN (k = 7)</td><td style="text-align:right">0.939</td><td style="text-align:right"><b>0.917</b></td></tr><tr><td>decision tree (depth 4)</td><td style="text-align:right">0.939</td><td style="text-align:right">0.850</td></tr><tr><td>random forest (200 trees)</td><td style="text-align:right">1.000</td><td style="text-align:right">0.883</td></tr><tr><td>linear SVM (C = 1)</td><td style="text-align:right">0.922</td><td style="text-align:right">0.900</td></tr><tr><td>RBF SVM (C = 0.1, γ = 1)</td><td style="text-align:right">0.928</td><td style="text-align:right">0.900</td></tr><tr><td>Gaussian naive Bayes</td><td style="text-align:right">0.922</td><td style="text-align:right"><b>0.917</b></td></tr><tr><td>physics rule tan θ &gt; μ (not learned)</td><td style="text-align:right">0.944</td><td style="text-align:right">0.933</td></tr><tr><td>always 'stays'</td><td style="text-align:right">0.533</td><td style="text-align:right">0.550</td></tr></table>
+  <div class="stack">
+    <ul style="font-size:19px">
+      <li>Standard error with 60 trials is about 0.036: kNN, forest, both SVMs and naive Bayes are within one standard error of the best. No winner is crowned.</li>
+      <li>Chosen on validation (first among ties): kNN (k = 7). Test, used once: 0.917.</li>
+      <li>Physics rule on all 300 trials: 0.950 = 1 − 15/300; the flipped labels cap everyone.</li>
+      <li>Watch training: the forest's 1.000 is memorising, not quality.</li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>Training and validation accuracy, every setting chosen on validation. Validation: kNN 0.917, tree 0.850, forest 0.883, linear SVM 0.900, RBF SVM 0.900, naive Bayes 0.917. Reference: the physics rule tan theta &gt; mu, not learned: 0.944 on training, 0.933 on validation, 0.950 on all 300 trials; the flipped labels cap everyone. Always stays: 0.550. With 60 validation trials the standard error is about 0.036 and one trial is 1.7 %: kNN, forest, both SVMs and naive Bayes are all within one standard error of the best. No winner is crowned. The rule says: take the highest validation accuracy, first in the table among ties, kNN with k = 7, and use the test set once: 0.917, the number of Part 2. Watch the training column: the forest's 1.000 and the deep tree show memorising, not quality. Logistic regression joins the comparison in Part 3.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Driving question">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<div class="q">kNN keeps all the training trials and votes. Can a model with only three numbers draw the boundary between slides and stays?</div>
+<p class="lead">It computes $z=w_1x_1+w_2x_2+b$ and answers “slides” when $z&gt;0$. What shape is its boundary?</p>
+<div class="card indigo step"><p>The boundary is $z=0$: a straight line in the plane of the two inputs. Three numbers: two weights and one bias.</p></div>
+<aside class="notes"><p>Take answers. The boundary is where z = 0: a straight line in the plane of the two inputs. Three numbers: two weights and a bias. (2 min)</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Weighted sum and sigmoid">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<h2>Weighted sum, sigmoid, probability</h2>
+<div class="mathblock">
+  $$z=w_1x_1+w_2x_2+b=w\cdot x+b$$
+  $$a=\sigma(z)=\frac{1}{1+e^{-z}}$$
+</div>
+<div class="cols">
+  <div class="stack">
+    <ul>
+      <li>w: weights, b: bias. The sigmoid squeezes any z into a number between 0 and 1: $a$ is the predicted probability of class 1 (slides).</li>
+      <li>Predict slides when $a&gt;0.5$, which is the same as $z&gt;0$.</li>
+      <li>Boundary $z=0$: the straight line $w_1x_1+w_2x_2+b=0$.</li>
+    </ul>
+  </div>
+  <div class="card teal"><h3>This is one artificial neuron</h3><p>A weighted sum followed by an activation function. Logistic regression is the name in statistics; one neuron is the name in neural networks. Next week we combine many of them.</p></div>
+</div>
+<aside class="notes"><p>z is the weighted sum of the inputs plus the bias. The sigmoid squeezes any z into a number between 0 and 1, which we read as the probability of class 1, slides. Predict slides when the probability is above 0.5, which is the same as z &gt; 0. So the boundary is the straight line w1 x1 + w2 x2 + b = 0. This is logistic regression; it is also one artificial neuron: a weighted sum followed by an activation function. Next week we combine many of them.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Cross-entropy">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<h2>The loss: cross-entropy, minimised by gradient descent</h2>
+<div class="mathblock">
+  $$L=-\frac{1}{n}\sum_{i=1}^{n}\left[y_i\ln a_i+(1-y_i)\ln(1-a_i)\right]$$
+  $$\frac{\partial L}{\partial w_j}=\frac{1}{n}\sum_i (a_i-y_i)x_{ij},\qquad \frac{\partial L}{\partial b}=\frac{1}{n}\sum_i (a_i-y_i)$$
+  $$w\leftarrow w-\eta\frac{\partial L}{\partial w},\qquad b\leftarrow b-\eta\frac{\partial L}{\partial b}$$
+</div>
+<ul style="font-size:20px">
+  <li>A confident wrong answer ($a\to0$ when $y=1$) costs a lot. The gradient is the error $a-y$ times the input, averaged.</li>
+  <li>Why not squared error? With a sigmoid output it has flat regions where the gradient almost vanishes even when the answer is wrong; cross-entropy is one bowl.</li>
+  <li>Features: θ and μ, standardised with the training mean and standard deviation (the inputs of kNN). The model is not told $\tan\theta$. η = 1, 5000 steps from $w=0$, $b=0$.</li>
+</ul>
+<aside class="notes"><p>Cross-entropy: the average of minus the log of the probability given to the right answer. A confident wrong answer costs a lot. Its gradient is remarkably simple: the error a minus y times the input, averaged. Why not the squared error of Part 1? With a sigmoid output the squared error has flat regions where the gradient almost vanishes even when the answer is wrong; the cross-entropy is a single bowl. We minimise it with exactly the gradient-descent loop of Part 1: eta = 1, 5000 steps, from w = 0, b = 0. Features: theta and mu, standardised with the training mean and standard deviation, the same inputs as kNN. We do not give it tan theta; the true curve is only gently bent over 0 to 45 degrees, so a line should come close.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Trained neuron">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<h2>Our neuron, trained by gradient descent</h2>
+<div class="fig h350 "><img src="media/figs/fig18.png" alt="Cross-entropy versus step and the neuron&#x27;s straight boundary"></div>
+<div class="cols w64">
+  <table class="table-sm"><tr><th></th><th>w₁ (θ)</th><th>w₂ (μ)</th><th>b</th></tr><tr><td>our neuron (gradient descent)</td><td style="text-align:right">2.823</td><td style="text-align:right">−2.719</td><td style="text-align:right">−0.510</td></tr><tr><td>sklearn LogisticRegression</td><td style="text-align:right">2.822</td><td style="text-align:right">−2.718</td><td style="text-align:right">−0.510</td></tr></table>
+  <div class="stack" style="gap:4px">
+    <p style="font-size:18px">Same predictions on all 120 validation and test trials (agreement 1.000). Cross-entropy falls from 0.693 to 0.289 within about a hundred steps.</p>
+    <p style="font-size:18px"><b>Training 0.922, validation 0.900, test (used once) 0.967.</b></p>
+  </div>
+</div>
+<aside class="notes"><p>Left: the training cross-entropy falls from 0.693 (that is ln 2: every probability 0.5 at the start) to 0.289 and levels off within about a hundred steps; log axis. Right: training trials, the dashed physics boundary, and the gold straight line where z = 0. Weights 2.823 and -2.719, bias -0.510. scikit-learn's LogisticRegression without penalty on the same inputs gives 2.822, -2.718, -0.510, and the same prediction on all 120 validation and test trials: the library does nothing magic. Accuracy: training 0.922, validation 0.900. Logistic regression has no setting to choose here, so its test accuracy is reported once: 0.967.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Neuron explorer">
+<span class="kicker">Part 3 · Interactive</span>
+<h2>Inside one neuron: the weights set the boundary</h2>
+<div class="cols w46 grow">
+  <div class="widget">
+    <label>w₁ <input type="range" id="neu-w1" min="-4" max="4" step="0.001" value="2.823"> <b id="neu-w1v" class="mono"></b></label>
+    <label>w₂ <input type="range" id="neu-w2" min="-4" max="4" step="0.001" value="-2.719"> <b id="neu-w2v" class="mono"></b></label>
+    <label>b <input type="range" id="neu-b" min="-3" max="3" step="0.001" value="-0.510"> <b id="neu-bv" class="mono"></b></label>
+    <div class="row" style="gap:8px"><button class="btn" id="neu-reset">reset to trained weights</button></div>
+    <div class="readout">
+      <span>validation accuracy</span><b id="neu-acc"></b>
+      <span>star z, a = σ(z)</span><b id="neu-star"></b>
+      <span>star prediction</span><b id="neu-pred"></b>
+    </div>
+    <p class="note">Training weights: w = (2.823, −2.719), b = −0.510. The gold line is z = 0 in the original (θ, μ) plane; points are the 180 training trials.</p>
+  </div>
+  <canvas id="neuron-canvas" width="1100" height="520"></canvas>
+</div>
+<aside class="notes"><p>Ask students to predict what happens to the boundary when w2 becomes positive, or when the bias b increases. Move the sliders.</p><p>The line is z = w1 z_theta + w2 z_mu + b = 0, written back in raw (theta, mu) units. Changing b shifts the line parallel; changing w1 and w2 rotates it. The validation accuracy is recomputed live on the 60 validation trials. With the trained weights w = (2.823, -2.719), b = -0.510 the accuracy is 0.900 and the star trial has z = -1.904, a = 0.130, predicted stays. Try making w2 positive: the whole boundary tilts the wrong way and accuracy collapses.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Neuron vs kNN">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<h2>One neuron vs kNN on the incline</h2>
+<table class="table-md"><tr><th>incline, 60 trials per set</th><th>validation</th><th>test</th></tr><tr><td>our neuron (gradient descent)</td><td style="text-align:right">0.900</td><td style="text-align:right">0.967</td></tr><tr><td>sklearn LogisticRegression</td><td style="text-align:right">0.900</td><td style="text-align:right">0.967</td></tr><tr><td>kNN (k = 7), Part 2</td><td style="text-align:right">0.917</td><td style="text-align:right">0.917</td></tr><tr><td>always 'stays'</td><td style="text-align:right">0.550</td><td style="text-align:right">0.550</td></tr></table>
+<ul style="font-size:21px">
+  <li>Three numbers do about as well as kNN, which keeps all 180 training trials.</li>
+  <li>On validation kNN is one trial ahead; on test the neuron is three trials ahead. With standard error about 0.036 for 60 trials, neither is clearly better.</li>
+  <li>Physics explains why the line works: $\tan\theta$ is only gently curved between 0° and 45°. Giving the model $\tan\theta$ would make the true boundary exactly a straight line; the classic classifiers of Part 2b scored 0.850 to 0.917 on validation.</li>
+</ul>
+<aside class="notes"><p>One table. Our neuron and scikit-learn's: identical, 0.900 on validation, 0.967 on test. kNN with k = 7 from Part 2: 0.917 and 0.917. Always stays: 0.550. On validation kNN is one trial ahead, on test the neuron is three trials ahead. With the standard error of about 0.036 for 60 trials, neither is clearly better. The neuron needs three numbers; kNN keeps all 180 training trials. Physics explains why the line works: tan theta is only gently curved between 0 and 45 degrees. Discussion point: if we gave the model tan theta as a feature, the true boundary would be exactly a straight line. The classic classifiers of Part 2b scored 0.850 to 0.917 on validation; logistic regression at 0.900 sits in the same range.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Target band question">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<div class="q">Does the ball land in the target ($20\,\text{m}\le R\le30\,\text{m}$)? Can one straight line in the $(\theta,v)$ plane separate hits from misses?</div>
+<p class="lead">$R=v^2\sin(2\theta)/g$ · 1000 shots: $v$ from 10 to 25 m/s, $\theta$ from 10° to 80°, $g=9.81$ m/s².</p>
+<div class="card amber"><p><b>Sketch first.</b> For a fixed range $R$ the needed speed is $v=\sqrt{gR/\sin(2\theta)}$: a U-shaped curve, lowest at 45°. Where do hits lie?</p></div>
+<div class="card green step"><p>Hits lie between the curves for $R=20$ m and $R=30$ m, with misses on both sides (below and above the band).</p></div>
+<aside class="notes"><p>Let students sketch. For a fixed range R the needed speed is v = sqrt(gR / sin 2θ): a U-shape, lowest at 45 degrees. Hits lie between the curves for 20 m and 30 m, with misses on both sides. Do not reveal the figure yet. (2 min)</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="Target band plot">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<h2>The hits form a curved band</h2>
+<div class="fig h390 "><img src="media/figs/fig19.png" alt="Target band: one neuron&#x27;s straight probability lines and kNN regions"></div>
+<div class="cols" style="gap:20px">
+  <div class="card coral"><p style="font-size:18px"><b>One neuron.</b> Lines of equal probability are straight and parallel; largest probability on the plot 0.35, so it never says hit. Validation: 0 predicted hits, largest probability 0.336. Validation accuracy 0.775 = always miss.</p></div>
+  <div class="card teal"><p style="font-size:18px"><b>kNN (k = 1 chosen on validation).</b> Follows the band: validation 0.980. Data: 1000 shots, 239 in the target (0.239), R from 3.9 m to 63.4 m; split 600 / 200 / 200.</p></div>
+</div>
+<aside class="notes"><p>1000 shots, seed 7: 239 land in the target, a fraction of 0.239; ranges from 3.9 m to 63.4 m. Split 600 / 200 / 200. Dashed curves: v = sqrt(gR / sin 2θ) for R = 20 m (lower) and 30 m (upper), lowest at 45 degrees. Left: our neuron, trained exactly as on the incline. Its lines of equal probability are straight and parallel; the largest probability of a hit anywhere on the plot is 0.35, so it never says hit. On the validation set it predicts 0 shots in the target; the largest probability it gives a validation shot is 0.336. Right: kNN, k chosen on the validation set (k = 1; the labels here have no noise, so the nearest shot is reliable), follows the band: validation 0.980. Gold lines are probability levels 0.2 and 0.3.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 3 · Logistic regression = one neuron" data-time="30 min" data-title="One neuron is not enough">
+<span class="kicker">Part 3 · Logistic regression = one neuron</span>
+<h2>One neuron is not enough on the band</h2>
+<table class="table-md"><tr><th>target band, 200 shots per set</th><th>validation</th><th>test (used once)</th></tr><tr><td>one neuron (logistic regression)</td><td style="text-align:right">0.775</td><td style="text-align:right">0.715</td></tr><tr><td>always 'miss'</td><td style="text-align:right">0.775</td><td style="text-align:right">0.715</td></tr><tr><td>kNN (k = 1, chosen on validation)</td><td style="text-align:right"><b>0.980</b></td><td style="text-align:right"><b>0.950</b></td></tr></table>
+<ul style="font-size:21px">
+  <li>Validation shots the neuron predicts as “in the target”: 0. Its accuracy is exactly that of always answering miss.</li>
+  <li>One neuron draws one straight line. The band needs a boundary that bends twice.</li>
+  <li>Lesson: accuracy alone can hide a useless model. Always compare with the fraction of the most common class.</li>
+</ul>
+<aside class="notes"><p>The table. One neuron: validation 0.775, exactly the trivial rule always miss, 0.775; the notebook asserts that it is no better. kNN with k = 1: 0.980. Only now, once, the test set: one neuron 0.715, always miss 0.715, kNN 0.950. The neuron has learned nothing except that hits are rare. Lesson: accuracy alone hides a useless model; always compare with the most common class. One neuron draws one straight line; the band needs a boundary that bends, twice.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 4 · Clustering" data-time="20 min" data-title="Driving question">
+<span class="kicker">Part 4 · Clustering</span>
+<div class="q">60 metal samples lost their labels. Can an algorithm group them by density and specific heat? Can we name the groups?</div>
+<p class="lead">No labels to learn from: unsupervised learning. The samples are aluminium, iron and copper, 20 of each.</p>
+<div class="card amber"><p><b>Predict.</b> How many groups will you see in a plot of heat capacity against density? How could we name the groups afterwards without labels?</p></div>
+<div class="card green step"><p>Three groups are expected in the plot; the algorithm does not know. After clustering, compare each group with a handbook of physical constants.</p></div>
+<aside class="notes"><p>Show of hands: how many groups will we see in a plot of heat capacity against density? Expected: 3. The algorithm does not know. Ask how we could name the groups afterwards: compare with a handbook. (2 min)</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 4 · Clustering" data-time="20 min" data-title="K-means">
+<span class="kicker">Part 4 · Clustering</span>
+<h2>K-means, after standardising</h2>
+<div class="cols w64">
+  <div class="stack">
+    <ul style="font-size:20px">
+      <li>Handbook values at room temperature: aluminium 2.70 g/cm³, 0.897 J g⁻¹ K⁻¹; iron 7.87, 0.449; copper 8.96, 0.385. Each sample: 3 % relative noise, labels hidden (20 of each).</li>
+      <li>K-means: place k centres, assign each sample to the nearest, move each centre to the mean of its samples, repeat. It minimises the inertia, the sum of squared distances to the centres. <code>n_init</code> = 10 repeats from ten starts.</li>
+      <li>Standardise first: the two columns have different units and ranges; as for kNN, distance would otherwise be almost only density.</li>
+    </ul>
+  </div>
+  <div class="stack">
+    <table class="table-md"><tr><th></th><th>density</th><th>heat capacity</th></tr><tr><td>variance, raw units</td><td style="text-align:right">7.801</td><td style="text-align:right">0.054</td></tr></table>
+    <div class="card indigo"><p>Heat capacity carries only <b>0.69 %</b> of the raw variance, so in raw units it would be almost ignored. Standardising gives both features equal weight.</p></div>
+  </div>
+</div>
+<aside class="notes"><p>Data: handbook density and specific heat of aluminium 2.70 and 0.897, iron 7.87 and 0.449, copper 8.96 and 0.385 (g/cm3 and J/g/K at room temperature), 3 % relative noise on each measurement, seed 8; the labels are hidden. K-means: pick k centres, assign every sample to its nearest centre, move each centre to the mean of its samples, repeat; it minimises the inertia, the sum of squared distances to the centres. n_init = 10 repeats it from ten starts. Standardise first, as for kNN: in raw units the variance of density is 7.801 and of heat capacity 0.054, so heat capacity carries only 0.69 % of the total variance and would be almost ignored.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 4 · Clustering" data-time="20 min" data-title="K-means explorer">
+<span class="kicker">Part 4 · Interactive</span>
+<h2>K-means in action</h2>
+<div class="cols w46 grow">
+  <div class="widget">
+    <div class="row" style="gap:8px">
+      <button class="btn on" data-km="2">k = 2</button>
+      <button class="btn" data-km="3">k = 3</button>
+      <button class="btn" data-km="4">k = 4</button>
+    </div>
+    <div class="row" style="gap:8px">
+      <button class="btn" id="km-step">Step: assign + move</button>
+      <button class="btn" id="km-reset">Reset</button>
+    </div>
+    <div class="readout">
+      <span>iteration</span><b id="km-iter"></b>
+      <span>inertia (live)</span><b id="km-inertia"></b>
+      <span>notebook reference</span><b id="km-ref"></b>
+    </div>
+    <p class="note">Each click runs one k-means step on the 60 standardised metal samples from a fixed starting centre set. The notebook table uses <code>n_init</code> = 10, <code>random_state</code> = 0. Colours are cluster labels, crosses are centres.</p>
+  </div>
+  <canvas id="km-canvas" width="1100" height="520"></canvas>
+</div>
+<aside class="notes"><p>Ask students to predict where the centres move after the first assignment, especially for k = 2. Click Step repeatedly until the labels stop changing.</p><p>The widget runs Lloyd's algorithm live on the standardised observations exported by the notebook. Inertia is the sum of squared distances to the assigned centre; it can only fall or stay the same at each step. For k = 2 the two dense clusters are aluminium alone and iron + copper together. For k = 3 the algorithm separates iron and copper. The notebook reference values with n_init = 10 and random_state = 0 are: k = 2 inertia 3.102, silhouette 0.910; k = 3 inertia 0.771, silhouette 0.794; k = 4 inertia 0.560, silhouette 0.641. The live run may reach a different local minimum, which is why k-means uses several starts.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 4 · Clustering" data-time="20 min" data-title="Elbow and silhouette">
+<span class="kicker">Part 4 · Clustering</span>
+<h2>How many groups? Elbow and silhouette</h2>
+<div class="fig h300 "><img src="media/figs/fig20.png" alt="Elbow plot and silhouette scores"></div>
+<div class="cols w64">
+  <table class="table-sm"><tr><th>k</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td>inertia</td><td style="text-align:right">120.000</td><td style="text-align:right">3.102</td><td style="text-align:right"><b>0.771</b></td><td style="text-align:right">0.560</td><td style="text-align:right">0.436</td><td style="text-align:right">0.309</td></tr><tr><td>silhouette</td><td style="text-align:right">–</td><td style="text-align:right"><b>0.910</b></td><td style="text-align:right">0.794</td><td style="text-align:right">0.641</td><td style="text-align:right">0.525</td><td style="text-align:right">0.471</td></tr></table>
+  <p style="font-size:19px">Silhouette prefers $k=2$ (0.910 vs 0.794): iron and copper are close compared with aluminium. But the inertia drop from 2 to 3 is <b>2.33</b>, from 3 to 4 only <b>0.21</b>. Statistics suggests; the physicist decides: $k=3$.</p>
+</div>
+<aside class="notes"><p>Inertia always falls as k grows; look for the elbow. 120.000 for k = 1, 3.102 for k = 2, 0.771 for k = 3, then 0.560, 0.436, 0.309. The drop from 2 to 3 is 2.33, from 3 to 4 only 0.21. Silhouette, from -1 to 1, higher is better: 0.910 at k = 2, 0.794 at k = 3, then falling. So the silhouette prefers 2 groups: iron and copper are close to each other compared with aluminium. We know from the lab there are three kinds of sample, and the inertia still drops a lot from 2 to 3. Statistics suggests; the physicist decides: k = 3.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 4 · Clustering" data-time="20 min" data-title="Three groups">
+<span class="kicker">Part 4 · Clustering</span>
+<h2>Three groups, named by the handbook</h2>
+<div class="cols w64 grow">
+  <div class="fig h480 "><img src="media/figs/fig21.png" alt="K-means clusters of the metal samples"></div>
+  <div class="stack">
+    <table class="table-md"><tr><th>no.</th><th>density</th><th>heat cap.</th><th>metal</th></tr><tr><td>0</td><td style="text-align:right">7.946</td><td style="text-align:right">0.448</td><td>iron</td></tr><tr><td>1</td><td style="text-align:right">2.655</td><td style="text-align:right">0.903</td><td>aluminium</td></tr><tr><td>2</td><td style="text-align:right">9.029</td><td style="text-align:right">0.381</td><td>copper</td></tr></table>
+    <p style="font-size:19px">Centres in g/cm³ and J g⁻¹ K⁻¹; each cluster has 20 samples. The algorithm only numbers its groups; we name each by the nearest handbook value (distance in standardised units).</p>
+    <div class="card green"><p><b>Adjusted Rand index with the hidden labels: 1.000</b> (1 = identical grouping). A real lab does not have that answer key, which is why naming and k rest on physics.</p></div>
+  </div>
+</div>
+<aside class="notes"><p>K-means with k = 3 finds three groups of 20 samples. Centres back in physical units: cluster 0 at 7.946 and 0.448, cluster 1 at 2.655 and 0.903, cluster 2 at 9.029 and 0.381. The algorithm only numbers its groups; we name each by the nearest handbook value: iron, aluminium, copper. Diamonds: handbook values; crosses: cluster centres. The adjusted Rand index (ARI) compares the grouping with the hidden labels: 1.000, identical. A real lab does not have that answer key, which is why naming and k rest on physics.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Part 4 · Clustering" data-time="20 min" data-title="Iris without labels">
+<span class="kicker">Part 4 · Clustering</span>
+<h2>Iris again, without the labels</h2>
+<div class="cols">
+  <table class="table-md"><tr><th>species</th><th>cluster 0</th><th>cluster 1</th><th>cluster 2</th></tr><tr><td>setosa</td><td style="text-align:right">0</td><td style="text-align:right">50</td><td style="text-align:right">0</td></tr><tr><td>versicolor</td><td style="text-align:right">39</td><td style="text-align:right">0</td><td style="text-align:right">11</td></tr><tr><td>virginica</td><td style="text-align:right">14</td><td style="text-align:right">0</td><td style="text-align:right">36</td></tr></table>
+  <div class="stack">
+    <ul style="font-size:21px">
+      <li>Give k-means only the four standardised measurements, k = 3; compare with the species afterwards.</li>
+      <li>Setosa forms one clean cluster of 50. Versicolor and virginica overlap.</li>
+      <li><b>Adjusted Rand index with the species: 0.620</b> (1 = identical grouping).</li>
+      <li>Clustering finds groups, not names, and not always the true ones: the algorithm only sees distances.</li>
+    </ul>
+  </div>
+</div>
+<aside class="notes"><p>Give k-means only the four standardised measurements of the 150 flowers, k = 3, and compare with the species afterwards. Setosa forms one clean cluster of 50. Versicolor and virginica overlap: cluster 0 holds 39 versicolor and 14 virginica, cluster 2 holds 11 versicolor and 36 virginica. ARI 0.620, clearly below 1. Clustering finds groups, not names, and not always the true ones: the algorithm only sees distances.</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Summary" data-time="5 min" data-title="Six takeaways">
+<span class="kicker">Summary</span>
+<h2>Six takeaways</h2>
+<ol style="margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:9px;font-size:21px;line-height:1.36">
+  <li>Gradient descent finds parameters by stepping downhill on the loss. The learning rate must suit the steepest direction, or the steps diverge (spring: $\eta_{\max}=0.789$).</li>
+  <li>kNN: distance to every training trial, the k nearest, majority vote. Standardise both features first. Choose settings on validation, test once, compare with “always the most common class”.</li>
+  <li>Classic classifiers draw different boundaries: tree a staircase, forest a smoother staircase, linear SVM the widest street, kernel SVM a curve, naive Bayes a quadratic curve. Within a standard error, no winner.</li>
+  <li>The confusion matrix (rows actual, columns predicted) shows how a classifier fails.</li>
+  <li>Logistic regression is one neuron, $a=\sigma(w\cdot x+b)$, trained by gradient descent on the cross-entropy. Its boundary is a straight line: it fails on the target band (0.775 = always miss).</li>
+  <li>Clustering finds groups without labels. Elbow and silhouette are guides; physics names the groups and decides k (silhouette said 2, the lab said 3).</li>
+</ol>
+<aside class="notes"><p>Go through the six points; for each ask a student for today's example. 1: the spring, stable only below eta = 0.789. 2: kNN on the incline: distance, 7 nearest, vote; both features standardised (0.917 vs 0.833); test 0.917 against 0.550 for always stays. 3: the tree's staircase, the SVM's widest street, naive Bayes' Gaussians; validation 0.850 to 0.917, mostly within one standard error. 4: the confusion matrix 24, 3, 2, 31. 5: our neuron equals sklearn; on the target band 0.775, the same as always miss. 6: the silhouette said 2, the lab said 3. Questions. (4 min)</p></aside></section>
+
+<section class="slide " data-track="lecture" data-section="Summary" data-time="5 min" data-title="Next week">
+<span class="kicker">Summary</span>
+<h2>Next week: many neurons, the multilayer perceptron</h2>
+<table class="table-md"><tr><th>Week</th><th>Topic</th></tr><tr><td>6</td><td>Regression, validation and overfitting (done)</td></tr><tr><td><b>7</b></td><td><b>Classification, gradient descent and clustering (today)</b></td></tr><tr><td>8</td><td>The artificial neuron network: multilayer perceptron</td></tr><tr><td>9</td><td>Deep neural networks and CNNs</td></tr><tr><td>10</td><td>LSTM and graph neural networks</td></tr><tr><td>11</td><td>Transformers and large language models</td></tr></table>
+<p class="note">Today one neuron drew one straight line and failed on the band. Next week we combine many neurons in layers, the multilayer perceptron, and train them with the same gradient descent; it will learn the band. Optional: rerun the notebook with other seeds, k values and learning rates.</p>
+<aside class="notes"><p>Preview. Today one neuron drew one straight line and failed on the band. Next week we combine many neurons in layers, the multilayer perceptron, and train them with the same gradient descent; it will learn the band. Then deep networks and CNNs, LSTM and graph networks, transformers and large language models. Optional: rerun the notebook with other seeds, k values and learning rates. (1 min)</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 1 · Gradient descent learning rate" data-time="20 min" data-title="Problem 1: question">
+<span class="kicker">Problem 1 · Notebook Part 1</span>
+<h2>Which learning rate should you choose?</h2>
+<div class="q">Run gradient descent from $a=b=0$ for 100 steps on the spring data. What is the loss after 100 steps for $\eta=0.1$? Then try $\eta=0.3$ and $\eta=0.8$. Which is closest to the stability limit 0.789?</div>
+<div class="cols">
+  <div class="card amber"><span class="tag predict">Predict before running</span><p style="margin-top:10px;font-size:20px">Without computing, rank $\eta=0.1$, $0.3$, $0.8$ by final loss. Which run grows slowly at first and then explodes? Why?</p></div>
+  <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px;font-size:20px">Spring data: 30 loads, $k=25$ N/m, noise 3 mm; extension in mm. Loss and gradient from the lecture. Start $a=b=0$; 100 steps. Largest curvature $\lambda_{\max}=2.535$.</p></div>
+</div>
+<div class="card indigo step"><p><b>Plan.</b> Compute the factor $1-\eta\lambda_{\max}$ first; it predicts convergence or divergence before any loop.</p></div>
+<aside class="notes"><p>Time budget: 2 min predict, 4 min reasoning, 4 min compare with the animation, 5 min extension. Ask students to commit to a ranking before running code.</p><p>Expected initial reasoning: eta = 0.8 has factor 1 - 0.8*2.535 = -1.028, magnitude above 1, so it diverges; eta = 0.1 has factor +0.747, close to 1, so loss falls slowly; eta = 0.3 has factor +0.240, falls faster. Answer to the main question: eta = 0.1 gives 730 mm^2, eta = 0.3 gives 17.06 mm^2, eta = 0.8 gives 1.13867e+07 mm^2. Numerically 0.8 is closest to 0.789, and because it lies just above the limit it grows slowly at first and then diverges; 0.3 is the best convergent rate among the three.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 1 · Gradient descent learning rate" data-time="20 min" data-title="Problem 1: walkthrough">
+<span class="kicker">Problem 1 · Walkthrough</span>
+<h2>Three learning rates: slow, fast, unstable</h2>
+<div class="cols">
+  <div class="stack">
+    <div class="step"><span class="tag model">Model</span><p style="margin-top:8px;font-size:20px">$L(a,b)=\frac1n\sum (am_i+b-x_i)^2$; update $a\leftarrow a-\eta\partial_a L$, $b\leftarrow b-\eta\partial_b L$. Along the steep direction the error factor is $1-\eta\lambda_{\max}$ with $\lambda_{\max}=2.535$.</p></div>
+    <div class="step"><span class="tag">Reasoning</span><p style="margin-top:8px;font-size:20px">$\eta_{\max}=2/2.535=0.789$. For $\eta=0.1$ the factor is +0.747; for 0.3 it is +0.240; for 0.8 it is −1.028, just over 1 in size: it grows slowly at first, then exponentially.</p></div>
+    <div class="step"><span class="tag check">Check</span><p style="margin-top:8px;font-size:20px">$\eta=0.5$ factor −0.268 converges to 8.827 mm² in 100 steps; the minimum is 8.74 mm². At $\eta=0.3$: 17.06 mm² is close to the minimum.</p></div>
+  </div>
+  <div class="stack">
+    <div class="step"><span class="tag result">Result</span>
+    <table class="table-sm"><tr><th>η</th><th>factor</th><th>loss after 100 steps</th></tr><tr><td>0.1</td><td style="text-align:right">+0.747</td><td style="text-align:right">730 mm²</td></tr><tr><td>0.3</td><td style="text-align:right">+0.240</td><td style="text-align:right"><b>17.06 mm²</b></td></tr><tr><td>0.5</td><td style="text-align:right">−0.268</td><td style="text-align:right">8.827 mm²</td></tr><tr><td>0.8</td><td style="text-align:right">−1.028</td><td style="text-align:right">1.13867 × 10⁷ mm²</td></tr></table>
+    <p style="margin-top:8px;font-size:18px">Closest to 0.789 is $\eta=0.8$ (just above it: diverges). The best convergent rate among the three is $\eta=0.3$ (17.06 mm² vs minimum 8.74 mm²).</p></div>
+  </div>
+</div>
+<aside class="notes"><p>Model: least squares loss, gradient descent, and the scalar factor along the steep eigen-direction. The factor is the whole explanation: |1 - eta*lambda_max| &lt; 1 converges, &gt; 1 diverges. eta = 0.8 gives -1.028, magnitude 1.028; 1.028^100 is large in distance, and much larger in the loss after the initial error is amplified. The notebook prints 730.046, 17.0624, 1.13867e+07 mm^2. Numerically 0.8 is closest to the limit 0.789 (difference 0.011), but it lies just above the limit, so the loss grows slowly at first and then explodes. eta = 0.3 is the best convergent rate among the three and lands at 17.06 mm^2, close to the minimum 8.74 mm^2.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 1 · Gradient descent learning rate" data-time="20 min" data-title="Problem 1: animation">
+<span class="kicker">Problem 1 · Animation</span>
+<video src="media/p1_gradient.mp4" poster="media/p1_gradient.jpg" controls preload="metadata" playsinline></video>
+
+<div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+
+<p class="note" style="text-align:center">Pause after the factor lines: predict the shape of each loss curve before they are drawn.</p>
+<aside class="notes"><p>The animation shows the setup (least-squares numbers and the stability limit 0.789), the factor 1 - eta*lambda_max for four rates, the log-loss curves for eta = 0.02, 0.3, 0.5 and 0.8, and the result table. Pause at the curve drawing and ask which colour will end highest. K plays/pauses, [ and ] slow down or speed up.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 1 · Gradient descent learning rate" data-time="20 min" data-title="Your turn 1">
+<span class="kicker">Problem 1 · Your turn</span>
+<h2>Your turn: η = 0.2</h2>
+<div class="q" style="font-size:28px">Run the same 100 steps with $\eta=0.2$. Report the loss after the last step, then explain in one sentence why $\eta=0.8$ grows slowly at first.</div>
+<div class="cols w64">
+  <pre class="code">eta_try = 0.2
+path, losses = gradient_descent(eta_try, 100)
+loss_after = None   # replace with the loss after the last step
+print(loss_after)</pre>
+  <div class="card indigo"><h3>Hints</h3><ul style="font-size:19px"><li>Compute the factor $1-0.2\times2.535$ before running.</li><li>For $\eta=0.8$, compute $|1-0.8\times2.535|$; how much does the error grow per step?</li><li>Compare with the minimum loss 8.74 mm².</li></ul></div>
+</div>
+<aside class="notes"><p>Expected answer: eta = 0.2 gives loss 87.1872 mm^2 after 100 steps (factor +0.493, stable). For eta = 0.8 the factor is -1.028; its magnitude is only 2.8 % above 1, so at first the growth is slow, but it compounds exponentially every step and the loss eventually explodes. Common mistake: assuming eta = 0.8 converges because the first few losses are still small; check |factor| &lt; 1, not the sign.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 2 · kNN and standardising" data-time="25 min" data-title="Problem 2: question">
+<span class="kicker">Problem 2 · Notebook Part 2</span>
+<h2>Raw or standardised? The seven nearest neighbours</h2>
+<div class="q">Validation trial no. 3 has $\theta=35.5^\circ$, $\mu=0.840$ and recorded label stays. With $k=7$, find its seven nearest training trials twice: once in raw features and once after standardising $\theta$ and $\mu$ with the training mean and standard deviation. What does each vote predict?</div>
+<div class="cols">
+  <div class="card amber"><span class="tag predict">Predict before computing</span><p style="margin-top:10px;font-size:20px">Which version gives a compact neighbourhood? Which gives almost a vertical strip? Which vote agrees with the recorded label stays?</p></div>
+  <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px;font-size:20px">180 training trials, 60 validation. Training mean θ = 25.56°, std 12.21°; mean μ = 0.519, std 0.236. $\tan(35.5^\circ)=0.714$. Both features standardised: $z=(x-\text{mean})/\text{std}$.</p></div>
+</div>
+<aside class="notes"><p>Time budget: 2 min predict, 5 min compute, 4 min animation, 6 min extension.</p><p>Ask students to sketch the raw neighbourhood: because theta spans 44 degrees and mu only 0.80, raw Euclidean distance is dominated by theta, so the 7 nearest form a thin vertical strip. Standardising both features makes the neighbourhood a compact patch around the star.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 2 · kNN and standardising" data-time="25 min" data-title="Problem 2: walkthrough">
+<span class="kicker">Problem 2 · Walkthrough</span>
+<h2>Standardising turns a strip into a patch</h2>
+<div class="cols">
+  <div class="stack">
+    <div class="step"><span class="tag model">Model</span><p style="margin-top:8px;font-size:20px">$z_\theta=(\theta-25.56)/12.21$, $z_\mu=(\mu-0.519)/0.236$. Star: $z=(0.82,1.36)$. Distances are Euclidean in the chosen coordinates; take the 7 smallest; majority vote.</p></div>
+    <div class="step"><span class="tag">Reasoning</span><p style="margin-top:8px;font-size:20px">Raw distance is almost only θ: raw neighbours have θ within 1.3° but μ spread over 0.63. Standardised distance uses both: θ within 7.0°, μ within 0.16.</p></div>
+    <div class="step"><span class="tag check">Check</span><p style="margin-top:8px;font-size:20px">Validation accuracy at $k=7$: standardised 0.917, raw 0.833. The standardised vote agrees with the recorded label stays; the raw vote is wrong.</p></div>
+  </div>
+  <div class="stack">
+    <div class="step"><span class="tag result">Result</span>
+    <table class="table-sm"><tr><th>k = 7 neighbours</th><th>raw</th><th>standardised</th></tr><tr><td>θ spread</td><td style="text-align:right">1.3°</td><td style="text-align:right">7.0°</td></tr><tr><td>μ spread</td><td style="text-align:right">0.63</td><td style="text-align:right">0.16</td></tr><tr><td>vote</td><td style="text-align:right">6 slides, 1 stays</td><td style="text-align:right">1 slides, 6 stays</td></tr><tr><td>prediction</td><td style="text-align:right">slides (wrong)</td><td style="text-align:right">stays (right)</td></tr><tr><td>7th distance</td><td style="text-align:right">—</td><td style="text-align:right">0.454</td></tr></table>
+    <p style="margin-top:8px;font-size:18px">Star: validation trial no. 3, θ = 35.5°, μ = 0.840, $\tan\theta=0.714$, recorded stays.</p></div>
+  </div>
+</div>
+<aside class="notes"><p>Star z = (0.82, 1.36). Raw 7 nearest: θ within 1.3°, μ within 0.63; vote 6 slides and 1 stays, so raw kNN predicts slides, wrong. Standardised 7 nearest: θ within 7.0°, μ within 0.16; vote 1 slides and 6 stays, so standardised kNN predicts stays, right. The radius to the 7th standardised neighbour is 0.454. Validation accuracy at k = 7 is 0.917 standardised vs 0.833 raw. This is exactly the picture in fig05 of the source notebook.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 2 · kNN and standardising" data-time="25 min" data-title="Problem 2: animation">
+<span class="kicker">Problem 2 · Animation</span>
+<video src="media/p2_knn.mp4" poster="media/p2_knn.jpg" controls preload="metadata" playsinline></video>
+
+<div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+
+<p class="note" style="text-align:center">Pause before each vote reveal: ask students to count the highlighted colours.</p>
+<aside class="notes"><p>The animation first shows the setup numbers (180/60/60 split, training mean/std, star coordinates and label). Then it draws the raw panel and the standardised panel, rings the seven neighbours, shows the vote and the validation accuracies. Pause before the standardised vote and ask for the count. K plays/pauses, [ and ] change speed.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 2 · kNN and standardising" data-time="25 min" data-title="Your turn 2">
+<span class="kicker">Problem 2 · Your turn</span>
+<h2>Your turn: k = 1 and k = 25</h2>
+<div class="q" style="font-size:28px">On the validation set, compute the accuracy of standardised kNN with $k=1$ and with $k=25$. Which $k$ memorises the training set? Which boundary is smoother?</div>
+<div class="cols w64">
+  <pre class="code">k_try = 25   # try 1, then 25
+knn_try = make_pipeline(StandardScaler(),
+    KNeighborsClassifier(n_neighbors=k_try)).fit(Xc_train, yc_train)
+acc_k = None   # replace with knn_try.score(Xc_val, yc_val)</pre>
+  <div class="card indigo"><h3>Hints</h3><ul style="font-size:19px"><li>For $k=1$, each training trial's nearest neighbour is itself: training accuracy 1.000.</li><li>The validation table in the lecture has the values for all odd $k$.</li><li>Small $k$ follows noise; large $k$ smooths the boundary.</li></ul></div>
+</div>
+<aside class="notes"><p>Expected answers: k = 1 validation accuracy 0.800; k = 25 validation accuracy 0.900. k = 1 memorises the training set (training accuracy 1.000, flipped labels included) and has a jagged boundary. k = 25 averages over 25 trials, so the boundary is smoother and validation accuracy is higher despite not being the maximum. k = 7 is the best on validation with 0.917.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 3 · One sigmoid neuron" data-time="20 min" data-title="Problem 3: question">
+<span class="kicker">Problem 3 · Notebook Part 3</span>
+<h2>One sigmoid neuron by hand</h2>
+<div class="q">Weights $w=(0.5,-1.2)$, bias $b=0.3$, input $x=(2,1)$. Compute $z=w\cdot x+b$, then $a=\sigma(z)=1/(1+e^{-z})$. Report $a$ to three decimals. What class does the neuron predict when $a&gt;0.5$?</div>
+<div class="cols">
+  <div class="card amber"><span class="tag predict">Predict before computing</span><p style="margin-top:10px;font-size:20px">Will $z$ be positive? Will $a$ be far from 0.5 or close to it? What does that say about how confident the neuron is?</p></div>
+  <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px;font-size:20px">$z=w_1x_1+w_2x_2+b$; $\sigma(z)=1/(1+e^{-z})$; threshold $a=0.5$ is the same as $z=0$.</p></div>
+</div>
+<aside class="notes"><p>Time budget: 2 min predict, 4 min hand calculation, 4 min animation, 6 min extension.</p><p>Ask students to compute 0.5 times 2 = 1.0, minus 1.2 times 1, plus 0.3. The sum is 0.1, which is positive but very close to 0. So the neuron predicts class 1 but barely.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 3 · One sigmoid neuron" data-time="20 min" data-title="Problem 3: walkthrough">
+<span class="kicker">Problem 3 · Walkthrough</span>
+<h2>Weighted sum, then sigmoid</h2>
+<div class="cols">
+  <div class="stack">
+    <div class="step"><span class="tag model">Model</span><p style="margin-top:8px;font-size:20px">$z=w_1x_1+w_2x_2+b$ and $a=\sigma(z)=1/(1+e^{-z})$. Predict class 1 (slides) when $a&gt;0.5$, i.e. when $z&gt;0$.</p></div>
+    <div class="step"><span class="tag">Reasoning</span><p style="margin-top:8px;font-size:20px">$z=0.5(2)+(-1.2)(1)+0.3=1.0-1.2+0.3=0.1$.</p></div>
+    <div class="step"><span class="tag check">Check</span><p style="margin-top:8px;font-size:20px">$a=\sigma(0.1)\approx0.525$. Since $0.525&gt;0.5$ the neuron predicts class 1 (slides), but $z$ is close to 0: it is barely decided.</p></div>
+  </div>
+  <div class="stack">
+    <div class="step"><span class="tag result">Result</span>
+    <div class="card indigo" style="margin-top:8px"><p style="font-family:var(--mono);font-size:20px;line-height:1.6">z = 0.1<br>a = σ(0.1) ≈ 0.525<br>a &gt; 0.5 → class 1 (slides)</p></div>
+    <p style="margin-top:10px;font-size:18px">Trained incline neuron check: $w=(2.823,-2.719)$, $b=-0.510$; star $z_\star=(0.82,1.36)$ gives $z=-1.904$, $a=0.130&lt;0.5$ → stays (recorded stays).</p></div>
+  </div>
+</div>
+<aside class="notes"><p>Hand calculation: z = 1.0 - 1.2 + 0.3 = 0.1. Sigmoid of 0.1 is 1/(1+e^-0.1) = 0.525 to three decimals. Since a &gt; 0.5 the predicted class is 1 (slides), but the probability is barely above one half: z near 0 means an undecided neuron. Check with the trained incline neuron on the star trial: z_theta = 0.82, z_mu = 1.36, z = 2.823*0.82 - 2.719*1.36 - 0.510 = -1.904; a = 0.130, below 0.5, predicts stays, matching the recorded label.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 3 · One sigmoid neuron" data-time="20 min" data-title="Problem 3: animation">
+<span class="kicker">Problem 3 · Animation</span>
+<video src="media/p3_neuron.mp4" poster="media/p3_neuron.jpg" controls preload="metadata" playsinline></video>
+
+<div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+
+<p class="note" style="text-align:center">Pause at the sigmoid plot and ask where a = 0.5 sits on the curve.</p>
+<aside class="notes"><p>The animation computes the weighted sum term by term, plots the sigmoid, locates z = 0.1 and a = 0.525, states the prediction, and closes with the check on the trained incline neuron. Pause at the sigmoid plot and ask why z = 0 is the decision boundary. K plays/pauses, [ and ] change speed.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 3 · One sigmoid neuron" data-time="20 min" data-title="Your turn 3">
+<span class="kicker">Problem 3 · Your turn</span>
+<h2>Your turn: the trained neuron on the star trial</h2>
+<div class="q" style="font-size:28px">Use the trained incline neuron $w=(2.823,-2.719)$, $b=-0.510$ with the standardised star trial $z_\star=(0.82,1.36)$. Compute $z$ and $a=\sigma(z)$. Which class does it predict? Compare with the naive Bayes posterior 0.340.</div>
+<div class="cols w64">
+  <pre class="code">w = np.array([2.823, -2.719])
+b = -0.510
+z_star = w @ np.array([0.82, 1.36]) + b
+a_star = 1 / (1 + np.exp(-z_star))
+print(z_star, a_star)</pre>
+  <div class="card indigo"><h3>Hints</h3><ul style="font-size:19px"><li>Compute $2.823\times0.82$ and $-2.719\times1.36$ separately.</li><li>Sign of $z$ decides the class: $a&gt;0.5$ means $z&gt;0$.</li><li>Naive Bayes gave $P(\text{slides})\approx0.340$ for the same trial; both models agree on the label.</li></ul></div>
+</div>
+<aside class="notes"><p>Expected answer: z = 2.823*0.82 - 2.719*1.36 - 0.510 = -1.904; a = sigmoid(-1.904) = 0.130. Since a &lt; 0.5 the neuron predicts stays, matching the recorded label. The naive Bayes posterior for slides is 0.340, so P(stays) = 0.660; its probability is less extreme than the neuron's 0.130 but both agree on the predicted class. This shows the two models are not the same function even when their decisions agree.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 4 · K-means on metals" data-time="20 min" data-title="Problem 4: question">
+<span class="kicker">Problem 4 · Notebook Part 4</span>
+<h2>Two groups or three? K-means on the metals</h2>
+<div class="q">60 metal samples lost their labels. Density and specific heat capacity are measured with 3 % noise, then standardised. Run k-means with $k=2$ and with $k=3$. With $k=2$, which two metals share a cluster? Why does the silhouette prefer $k=2$ while the physics says $k=3$?</div>
+<div class="cols">
+  <div class="card amber"><span class="tag predict">Predict before running</span><p style="margin-top:10px;font-size:20px">Which two handbook metals are closest in density? Which cluster should form first when $k=2$? What happens to inertia from $k=2$ to $k=3$?</p></div>
+  <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px;font-size:20px">Handbook values: aluminium 2.70 g/cm³, 0.897 J g⁻¹ K⁻¹; iron 7.87, 0.449; copper 8.96, 0.385. Standardise both columns before distances. Inertia = sum of squared distances to the assigned centre.</p></div>
+</div>
+<aside class="notes"><p>Time budget: 2 min predict, 5 min discussion, 4 min animation, 6 min extension. Ask students to predict the k = 2 grouping from the handbook values: iron and copper have close densities (7.87 and 8.96) and similar low heat capacities, while aluminium has much lower density and higher heat capacity. Silhouette prefers two groups because iron and copper sit close together compared with aluminium; physics and the lab know there are three metals.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 4 · K-means on metals" data-time="20 min" data-title="Problem 4: walkthrough">
+<span class="kicker">Problem 4 · Walkthrough</span>
+<h2>Standardise, cluster, then name the groups</h2>
+<div class="cols">
+  <div class="stack">
+    <div class="step"><span class="tag model">Model</span><p style="margin-top:8px;font-size:19px">Raw variances: density 7.801, heat capacity 0.054; heat capacity carries only 0.69 % → standardise both features. K-means minimises inertia $\sum_i|x_i-c_{k(i)}|^2$.</p></div>
+    <div class="step"><span class="tag">Reasoning</span><p style="margin-top:8px;font-size:19px">Inertia falls from 3.102 at $k=2$ to 0.771 at $k=3$ (drop 2.33), then only to 0.560 at $k=4$ (drop 0.21). Silhouette: 0.910 at $k=2$, 0.794 at $k=3$, 0.641 at $k=4$.</p></div>
+    <div class="step"><span class="tag check">Check</span><p style="margin-top:8px;font-size:19px">$k=2$ groups iron + copper together, aluminium alone. $k=3$ separates all three; ARI with hidden labels 1.000. Silhouette prefers 2, the lab knows 3: physics decides $k=3$.</p></div>
+  </div>
+  <div class="stack">
+    <div class="step"><span class="tag result">Result</span>
+    <table class="table-sm"><tr><th>cluster (k = 3)</th><th>density</th><th>heat cap.</th><th>metal</th></tr><tr><td>0</td><td style="text-align:right">7.946</td><td style="text-align:right">0.448</td><td>iron</td></tr><tr><td>1</td><td style="text-align:right">2.655</td><td style="text-align:right">0.903</td><td>aluminium</td></tr><tr><td>2</td><td style="text-align:right">9.029</td><td style="text-align:right">0.381</td><td>copper</td></tr></table>
+    <p style="margin-top:8px;font-size:18px">Each cluster has 20 samples. With $k=2$: iron + copper together, aluminium alone. ARI (k = 3) = 1.000.</p></div>
+  </div>
+</div>
+<aside class="notes"><p>Standardising is essential: raw variance of density is 7.801 and of heat capacity 0.054, so heat capacity carries only 0.69 % of the raw variance and would be ignored. In standardised units inertia at k = 1 is 120.000, k = 2 is 3.102, k = 3 is 0.771, k = 4 is 0.560. The 2 to 3 drop is 2.33, the 3 to 4 drop only 0.21. Silhouette is highest at k = 2 with 0.910, then 0.794 at k = 3. With k = 2 the metals in the same cluster are iron and copper, matching their closeness in density and heat capacity; with k = 3 the centres are cluster 0 iron (7.946, 0.448), cluster 1 aluminium (2.655, 0.903), cluster 2 copper (9.029, 0.381), and the adjusted Rand index with the hidden labels is 1.000. Both are right for their purpose: statistics suggests two dense groups, physics knows there are three metals.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 4 · K-means on metals" data-time="20 min" data-title="Problem 4: animation">
+<span class="kicker">Problem 4 · Animation</span>
+<video src="media/p4_clustering.mp4" poster="media/p4_clustering.jpg" controls preload="metadata" playsinline></video>
+
+<div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+
+<p class="note" style="text-align:center">Pause after k = 2: ask which metals are grouped together and why.</p>
+<aside class="notes"><p>The animation starts from the raw metal samples with labels hidden, shows why standardising is needed (variance 7.801 vs 0.054, heat capacity 0.69 % of raw variance), then colours the samples for k = 2 and k = 3, names each k = 3 cluster by its nearest handbook metal, and ends with inertia, silhouette and ARI. Pause after k = 2 and ask which two metals are grouped. K plays/pauses, [ and ] change speed.</p></aside></section>
+
+<section class="slide " data-track="lab" data-section="Problem 4 · K-means on metals" data-time="20 min" data-title="Your turn 4">
+<span class="kicker">Problem 4 · Your turn</span>
+<h2>Your turn: Iris without labels</h2>
+<div class="q" style="font-size:28px">Give k-means only the four standardised measurements of the 150 Iris flowers, with $k=3$. Which species forms one clean cluster? Which two overlap? Report the adjusted Rand index with the species labels.</div>
+<div class="cols w64">
+  <pre class="code">from sklearn.preprocessing import StandardScaler
+X_i_std = StandardScaler().fit_transform(X_i)
+km_i = KMeans(n_clusters=3, n_init=10,
+              random_state=0).fit(X_i_std)
+ct = pd.crosstab(y_i, km_i.labels_)
+print(ct)</pre>
+  <div class="card indigo"><h3>Hints</h3><ul style="font-size:19px"><li>Setosa is far from the other two species in petal length and width.</li><li>Look at the crosstab: one species occupies a single column only.</li><li>ARI = 1 means identical grouping; 0 means agreement no better than chance.</li></ul></div>
+</div>
+<aside class="notes"><p>Expected answer: setosa forms one clean cluster of 50; versicolor and virginica overlap (cluster 0 has 39 versicolor and 14 virginica, cluster 2 has 11 versicolor and 36 virginica). The adjusted Rand index with the species labels is 0.620. The algorithm finds groups from distances only, not names and not always the biological species.</p></aside></section>
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked problems</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table></div>
+</div>
+
+<script src="media/lesson_data.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- minimal Python highlighting for pre.code ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW = /^(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|try|except|None|True|False|pass|lambda)$/;
+$$('pre.code').forEach(p => {
+  p.innerHTML = p.textContent.replace(/(#.*$)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*(?:e-?\d+)?)\b|([A-Za-z_]\w*)|([\s\S])/gm,
+    (m, com, str, num, word, other) => com ? `<span class="com">${esc(com)}</span>` : str ? `<span class="str">${esc(str)}</span>`
+      : num ? `<span class="num">${num}</span>` : word ? (KW.test(word) ? `<span class="kw">${word}</span>` : word) : esc(other));
+});
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function fitPre(p){ // shrink wide code until it fits its column (floor 15px)
+  let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 15) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open); $('#b-' + id)?.classList.toggle('on', open);
+  $$('footer .btn').forEach(b => { if (b.id !== 'b-' + id) b.classList.remove('on'); }); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture · 155 min + 20 min break' : 'Worked problems · four notebook problems'}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') $$('.overlay').forEach(x => x.classList.remove('open'));
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F' };
+function frame(cv, pad){ const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  c.font = '22px Inter, Helvetica, sans-serif'; c.lineWidth = 2;
+  return { c, x0: pad.l, y0: cv.height - pad.b, w: cv.width - pad.l - pad.r, h: cv.height - pad.t - pad.b, pb: pad.b }; }
+function axes(f, xl, yl){ const c = f.c; c.strokeStyle = COL.rule; c.beginPath();
+  c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  c.fillStyle = COL.muted; c.fillText(xl, f.x0 + f.w - c.measureText(xl).width, f.y0 + f.pb - 8);
+  c.save(); c.translate(f.x0 - 50, f.y0 - f.h / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(yl, 0, 0); c.restore(); }
+const sciFmt = (v, d) => { const [m, e] = v.toExponential(d).split('e');
+  return m + '\u00a0\u00d7\u00a010' + String(+e).replace('-', '\u207b').replace(/\d/g, k => '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'[k]); };
+const fmt = (x, d = 3) => x === 0 ? '0' : sciFmt(x, d);
+
+
+/* ================= Week 7 lesson widgets ================= */
+const DATA = window.LESSON_DATA || null;
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+const lossFmt = v => {
+  if (!isFinite(v)) return 'overflow';
+  if (Math.abs(v) >= 1e5) return sciFmt(v, 3);
+  return v.toPrecision(4);
+};
+const lossFmtshort = (v, d) => {
+  if (!isFinite(v)) return 'overflow';
+  if (Math.abs(v) >= 1e5) return sciFmt(v, 2);
+  return v.toPrecision(d || 4);
+};
+
+/* ---------- Widget 1: learning rate on the spring ---------- */
+let springCache = null;
+function springData(){
+  if (!springCache && DATA && DATA.spring) {
+    const m = DATA.spring.m, x = DATA.spring.x_mm;
+    springCache = { m, x, Lmin: DATA.spring.L_min, lam: DATA.spring.lambda_max,
+                    a_ls: DATA.spring.a_ls, b_ls: DATA.spring.b_ls };
+  }
+  return springCache;
+}
+function gdLosses(eta, steps){
+  const S = springData(); const m = S.m, x = S.x, n = m.length;
+  let a = 0, b = 0; const ls = [];
+  const L = (a, b) => { let s = 0; for (let i = 0; i < n; i++) { const r = a*m[i] + b - x[i]; s += r*r; } return s / n; };
+  ls.push(L(a, b));
+  for (let k = 0; k < steps; k++) {
+    let ga = 0, gb = 0;
+    for (let i = 0; i < n; i++) { const r = a*m[i] + b - x[i]; ga += r*m[i]; gb += r; }
+    ga = 2*ga/n; gb = 2*gb/n;
+    a -= eta*ga; b -= eta*gb;
+    const l = L(a, b);
+    ls.push(l);
+    if (!isFinite(l) || l > 1e300) { while (ls.length <= steps) ls.push(Infinity); break; }
+  }
+  return ls;
+}
+function drawEta(){
+  const cv = $('#eta-canvas'); if (!cv || !springData()) return;
+  const eta = +$('#eta-k').value;
+  const S = springData();
+  const factor = 1 - eta * S.lam;
+  const ls = gdLosses(eta, 100);
+  const finalLoss = ls[ls.length - 1];
+  $('#eta-kv').textContent = eta.toFixed(2);
+  $('#eta-factor').textContent = (factor >= 0 ? '+' : '') + factor.toFixed(3);
+  $('#eta-loss').textContent = lossFmt(finalLoss) + ' mm²';
+  let st, col;
+  if (Math.abs(Math.abs(factor) - 1) < 1e-9) { st = 'oscillates forever at the limit'; col = COL.amber; }
+  else if (Math.abs(factor) > 1) { st = factor < 0 ? 'diverges (alternating, growing)' : 'diverges'; col = COL.coral; }
+  else if (factor < 0) { st = 'overshoots, converges'; col = COL.indigo; }
+  else { st = 'converges monotonically'; col = COL.teal; }
+  const stEl = $('#eta-status'); stEl.textContent = st; stEl.style.color = col;
+
+  const f = frame(cv, { l: 76, r: 28, t: 28, b: 56 });
+  const c = f.c;
+  // compute y range from reference and current curves
+  const refs = [0.02, 0.5, 0.9].map(e => ({ e, ls: gdLosses(e, 100) }));
+  let ymax = 27;
+  const toY = l => {
+    if (!isFinite(l) || l <= 0) return 40;
+    return Math.log10(Math.max(l, 1e-12) / S.Lmin);
+  };
+  const curY = ls.map(toY);
+  const refY = refs.map(r => r.ls.map(toY));
+  ymax = Math.max(ymax, Math.min(40, Math.max(...curY.filter(isFinite))));
+  if (!isFinite(ymax)) ymax = 30;
+  const ymin = -0.6;
+  const X = i => f.x0 + f.w * i / 100;
+  const Y = v => f.y0 - f.h * (Math.max(ymin, Math.min(ymax, v)) - ymin) / (ymax - ymin);
+  // grid and axes
+  c.strokeStyle = COL.rule; c.fillStyle = COL.muted; c.font = '17px Inter, Helvetica, sans-serif'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  c.textAlign = 'right';
+  for (let t = 0; t <= ymax; t += (ymax > 20 ? 5 : 2)) {
+    const py = Y(t);
+    c.strokeStyle = 'rgba(217,212,199,.55)'; c.beginPath(); c.moveTo(f.x0, py); c.lineTo(f.x0 + f.w, py); c.stroke();
+    c.fillStyle = COL.muted; c.fillText(String(t), f.x0 - 10, py + 5);
+  }
+  c.textAlign = 'center';
+  for (let i = 0; i <= 100; i += 20) { c.fillStyle = COL.muted; c.fillText(String(i), X(i), f.y0 + 22); }
+  c.fillText('gradient-descent step', f.x0 + f.w/2, f.y0 + 46);
+  c.save(); c.translate(22, f.y0 - f.h/2); c.rotate(-Math.PI/2); { const big = c.font, small = '12px Inter, Helvetica, sans-serif', segs = [['log', 0], ['10', 1], ['(L / L', 0], ['min', 1], [')', 0]];
+    const wd = segs.map(([s, k]) => { c.font = k ? small : big; return c.measureText(s).width; });
+    let x0 = -wd.reduce((a, b) => a + b, 0) / 2; c.textAlign = 'left';
+    segs.forEach(([s, k], i) => { c.font = k ? small : big; c.fillText(s, x0, k ? 5 : 0); x0 += wd[i]; });
+    c.font = big; c.textAlign = 'center'; }
+  c.restore();
+  // minimum line
+  c.setLineDash([5,5]); c.strokeStyle = COL.muted; c.beginPath(); c.moveTo(f.x0, Y(0)); c.lineTo(f.x0 + f.w, Y(0)); c.stroke(); c.setLineDash([]);
+  // reference curves
+  refs.forEach((r, k) => {
+    const cols = [COL.teal, COL.indigo, COL.coral];
+    c.strokeStyle = cols[k]; c.globalAlpha = 0.28; c.lineWidth = 2.5; c.beginPath();
+    refY[k].forEach((v, i) => { const px = X(i), py = Y(v); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+    c.stroke(); c.globalAlpha = 1;
+  });
+  // current curve
+  c.strokeStyle = col; c.lineWidth = 4; c.beginPath();
+  curY.forEach((v, i) => { const px = X(i), py = Y(v); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+  c.stroke();
+  // marker
+  const lastX = X(100), lastY = Y(curY[100]);
+  c.fillStyle = col; c.beginPath(); c.arc(lastX, lastY, 5, 0, 2*Math.PI); c.fill();
+}
+if ($('#eta-k')) $('#eta-k').oninput = drawEta;
+
+/* ---------- Widget 2: kNN on the incline ---------- */
+let knnMode = 'std';
+function drawKnn(){
+  const cv = $('#knn-canvas'); if (!cv || !DATA || !DATA.incline) return;
+  const I = DATA.incline;
+  const k = +$('#knn-k').value;
+  $('#knn-kv').textContent = String(k);
+  $('#knn-std').classList.toggle('on', knnMode === 'std');
+  $('#knn-raw').classList.toggle('on', knnMode === 'raw');
+  const mean = I.mean, scale = I.scale;
+  const star = I.star;
+  const sx = knnMode === 'std' ? star.z[0] : star.theta;
+  const sy = knnMode === 'std' ? star.z[1] : star.mu;
+  const dist = [];
+  I.X_train.forEach((p, i) => {
+    const px = knnMode === 'std' ? (p[0]-mean[0])/scale[0] : p[0];
+    const py = knnMode === 'std' ? (p[1]-mean[1])/scale[1] : p[1];
+    dist.push({ i, d: Math.hypot(px - sx, py - sy) });
+  });
+  dist.sort((a, b) => a.d - b.d);
+  const nearest = dist.slice(0, k);
+  let slides = 0; nearest.forEach(o => slides += I.y_train[o.i]);
+  const stays = k - slides;
+  const pred = slides > stays / 1 ? 'slides' : 'stays';
+  const pred2 = slides > stays ? 'slides' : 'stays';
+  const accTable = knnMode === 'std' ? I.knn_val : I.knn_val_raw;
+  $('#knn-acc').textContent = (+accTable[String(k)]).toFixed(3) + ' (' + knnMode + ')';
+  $('#knn-vote').textContent = `${slides} slides, ${stays} stays`;
+  $('#knn-pred').textContent = pred2 + (pred2 === (I.y_train ? (star.label === 1 ? 'slides' : 'stays') : '') ? ' (correct)' : ' (wrong)');
+
+  const f = frame(cv, { l: 62, r: 300, t: 26, b: 58 });
+  const c = f.c;
+  const xmin = 0, xmax = 46, ymin = 0.08, ymax = 0.93;
+  const X = t => f.x0 + f.w * (t - xmin) / (xmax - xmin);
+  const Y = m => f.y0 - f.h * (m - ymin) / (ymax - ymin);
+  // axes
+  c.strokeStyle = COL.rule; c.fillStyle = COL.muted; c.font = '17px Inter, Helvetica, sans-serif'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  c.textAlign = 'center';
+  for (let t = 0; t <= 45; t += 15) { c.fillStyle = COL.muted; c.fillText(String(t), X(t), f.y0 + 22); }
+  c.fillText('θ (deg)', f.x0 + f.w/2, f.y0 + 44);
+  c.textAlign = 'right';
+  for (let m = 0.1; m <= 0.91; m += 0.2) { c.fillStyle = COL.muted; c.fillText(m.toFixed(1), f.x0 - 8, Y(m) + 5); }
+  c.save(); c.translate(20, f.y0 - f.h/2); c.rotate(-Math.PI/2); c.fillText('μ', 0, 0); c.restore();
+  // physics curve
+  c.strokeStyle = COL.muted; c.setLineDash([5,5]); c.lineWidth = 1.5; c.beginPath();
+  let first = true;
+  for (let t = 0; t <= 45; t += 0.5) {
+    const m = Math.tan(t * Math.PI / 180); if (m < ymin || m > ymax) continue;
+    const px = X(t), py = Y(m); first ? c.moveTo(px, py) : c.lineTo(px, py); first = false;
+  }
+  c.stroke(); c.setLineDash([]);
+  // points
+  I.X_train.forEach((p, i) => {
+    c.fillStyle = I.y_train[i] === 1 ? 'rgba(208,85,63,.48)' : 'rgba(58,79,154,.45)';
+    c.beginPath(); c.arc(X(p[0]), Y(p[1]), 3.4, 0, 2*Math.PI); c.fill();
+  });
+  // highlighted neighbours (in raw plot coordinates)
+  nearest.forEach(o => {
+    const p = I.X_train[o.i];
+    c.fillStyle = I.y_train[o.i] === 1 ? COL.coral : COL.indigo;
+    c.beginPath(); c.arc(X(p[0]), Y(p[1]), 6.5, 0, 2*Math.PI); c.fill();
+    c.strokeStyle = COL.ink; c.lineWidth = 1.7; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 8.5, 0, 2*Math.PI); c.stroke();
+    c.strokeStyle = 'rgba(30,35,40,.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(star.theta), Y(star.mu)); c.lineTo(X(p[0]), Y(p[1])); c.stroke();
+  });
+  // star
+  const stX = X(star.theta), stY = Y(star.mu);
+  drawStar(c, stX, stY, 10, 4.5, 5, COL.amber);
+  c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.stroke();
+  // mini accuracy chart on right
+  const gx = f.x0 + f.w + 50, gy = f.y0 - f.h, gw = 205, gh = f.h;
+  const ks = [1,3,5,7,9,11,13,15,17,19,21,23,25];
+  let lo = 0.74, hi = 0.94;
+  const GX = kk => gx + gw * (kk - 1) / 24;
+  const GY = a => gy + gh * (1 - (a - lo) / (hi - lo));
+  c.strokeStyle = COL.rule; c.lineWidth = 1.5; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx, gy + gh); c.lineTo(gx + gw, gy + gh); c.stroke();
+  c.fillStyle = COL.ink; c.font = '600 16px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  c.fillText('validation accuracy', gx, gy - 34);
+  c.font = '14px Inter, Helvetica, sans-serif'; c.fillStyle = COL.muted;
+  c.fillText('standardised', gx, gy - 14);
+  c.fillStyle = COL.amber; c.fillText('raw', gx + 96, gy - 14);
+  const drawCurve = (tab, col) => {
+    c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath();
+    ks.forEach((kk, i) => { const px = GX(kk), py = GY(+tab[String(kk)]); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+    c.stroke();
+  };
+  drawCurve(I.knn_val_raw, COL.amber);
+  drawCurve(I.knn_val, COL.indigo);
+  c.fillStyle = COL.muted; c.font = '13px Inter, Helvetica, sans-serif'; c.textAlign = 'center';
+  [1,7,13,19,25].forEach(kk => c.fillText(String(kk), GX(kk), gy + gh + 18));
+  c.fillText('k', gx + gw/2, gy + gh + 36);
+  c.textAlign = 'right';
+  [0.75, 0.80, 0.85, 0.90].forEach(a => { c.fillStyle = COL.muted; c.fillText(a.toFixed(2), gx - 6, GY(a) + 4); });
+  const accNow = +accTable[String(k)];
+  c.fillStyle = knnMode === 'std' ? COL.indigo : COL.amber;
+  c.beginPath(); c.arc(GX(k), GY(accNow), 6, 0, 2*Math.PI); c.fill();
+  c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.stroke();
+}
+function drawStar(c, x, y, ro, ri, n, color){
+  c.beginPath();
+  for (let i = 0; i < 2*n; i++) {
+    const r = i % 2 ? ri : ro, a = -Math.PI/2 + i*Math.PI/n;
+    const px = x + r*Math.cos(a), py = y + r*Math.sin(a);
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.closePath(); c.fillStyle = color; c.fill();
+}
+if ($('#knn-k')) $('#knn-k').oninput = drawKnn;
+$$('#knn-std, #knn-raw').forEach(b => b.onclick = () => {
+  knnMode = b.dataset.mode;
+  // keep k odd, same value
+  drawKnn();
+});
+
+/* ---------- Widget 3: one neuron on the incline ---------- */
+const NEU_DEFAULT = { w1: 2.823, w2: -2.719, b: -0.510 };
+function neuVals(){
+  const w1 = +$('#neu-w1').value, w2 = +$('#neu-w2').value, b = +$('#neu-b').value;
+  $('#neu-w1v').textContent = w1.toFixed(3);
+  $('#neu-w2v').textContent = w2.toFixed(3);
+  $('#neu-bv').textContent = b.toFixed(3);
+  return { w1, w2, b };
+}
+function drawNeuron(){
+  const cv = $('#neuron-canvas'); if (!cv || !DATA || !DATA.incline) return;
+  const I = DATA.incline;
+  const mean = I.mean, scale = I.scale;
+  const { w1, w2, b } = neuVals();
+  let correct = 0;
+  I.X_val.forEach((p, i) => {
+    const zt = (p[0] - mean[0]) / scale[0], zm = (p[1] - mean[1]) / scale[1];
+    const z = w1*zt + w2*zm + b;
+    if ((z > 0 ? 1 : 0) === I.y_val[i]) correct++;
+  });
+  const acc = correct / I.X_val.length;
+  const star = I.star;
+  const zstar = w1*star.z[0] + w2*star.z[1] + b;
+  const astar = sigmoid(zstar);
+  $('#neu-acc').textContent = acc.toFixed(3);
+  $('#neu-star').textContent = zstar.toFixed(3) + ', ' + astar.toFixed(3);
+  const pred = astar > 0.5 ? 'slides' : 'stays';
+  const rec = star.label === 1 ? 'slides' : 'stays';
+  $('#neu-pred').textContent = pred + (pred === rec ? ' (correct)' : ' (wrong)');
+
+  const f = frame(cv, { l: 62, r: 26, t: 26, b: 58 });
+  const c = f.c;
+  const xmin = 0, xmax = 46, ymin = 0.08, ymax = 0.93;
+  const X = t => f.x0 + f.w * (t - xmin) / (xmax - xmin);
+  const Y = m => f.y0 - f.h * (m - ymin) / (ymax - ymin);
+  c.strokeStyle = COL.rule; c.fillStyle = COL.muted; c.font = '17px Inter, Helvetica, sans-serif'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  c.textAlign = 'center';
+  for (let t = 0; t <= 45; t += 15) { c.fillStyle = COL.muted; c.fillText(String(t), X(t), f.y0 + 22); }
+  c.fillText('θ (deg)', f.x0 + f.w/2, f.y0 + 44);
+  c.textAlign = 'right';
+  for (let m = 0.1; m <= 0.91; m += 0.2) { c.fillStyle = COL.muted; c.fillText(m.toFixed(1), f.x0 - 8, Y(m) + 5); }
+  c.save(); c.translate(20, f.y0 - f.h/2); c.rotate(-Math.PI/2); c.fillText('μ', 0, 0); c.restore();
+  // physics curve
+  c.strokeStyle = COL.muted; c.setLineDash([5,5]); c.lineWidth = 1.5; c.beginPath();
+  let first = true;
+  for (let t = 0; t <= 45; t += 0.5) {
+    const m = Math.tan(t * Math.PI / 180); if (m < ymin || m > ymax) continue;
+    const px = X(t), py = Y(m); first ? c.moveTo(px, py) : c.lineTo(px, py); first = false;
+  }
+  c.stroke(); c.setLineDash([]);
+  // training points
+  I.X_train.forEach((p, i) => {
+    c.fillStyle = I.y_train[i] === 1 ? 'rgba(208,85,63,.42)' : 'rgba(58,79,154,.40)';
+    c.beginPath(); c.arc(X(p[0]), Y(p[1]), 3.2, 0, 2*Math.PI); c.fill();
+  });
+  // boundary z=0: w1*(t-mean0)/scale0 + w2*(m-mean1)/scale1 + b = 0
+  if (Math.abs(w2) > 1e-4) {
+    const pts = [];
+    for (let t = 0; t <= 45; t += 0.5) {
+      const zt = (t - mean[0]) / scale[0];
+      const zm = -(w1*zt + b) / w2;
+      const m = mean[1] + scale[1] * zm;
+      if (m >= ymin - 0.2 && m <= ymax + 0.2) pts.push([X(t), Y(Math.max(ymin, Math.min(ymax, m)))]);
+    }
+    if (pts.length > 1) {
+      c.strokeStyle = COL.amber; c.lineWidth = 3.5; c.beginPath();
+      pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    }
+  } else {
+    c.fillStyle = COL.amber; c.font = '600 17px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+    c.fillText('w₂ ≈ 0: boundary is nearly vertical or absent', f.x0 + 12, f.y0 - f.h + 24);
+  }
+  // star
+  const stX = X(star.theta), stY = Y(star.mu);
+  drawStar(c, stX, stY, 10, 4.5, 5, COL.amber);
+  c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.stroke();
+  // caption inside plot
+  c.fillStyle = COL.muted; c.font = '15px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  c.fillText('gold line: z = 0 (straight boundary)', f.x0 + 12, f.y0 - f.h + 22);
+  c.fillText('dashed: physics μ = tan θ', f.x0 + 12, f.y0 - f.h + 42);
+  // accuracy bar
+  c.fillStyle = COL.shade || '#E9E4D8'; c.fillRect(f.x0, f.y0 + 58, f.w, 8);
+  c.fillStyle = COL.indigo; c.fillRect(f.x0, f.y0 + 58, f.w * acc, 8);
+}
+['#neu-w1', '#neu-w2', '#neu-b'].forEach(sel => { if ($(sel)) $(sel).oninput = drawNeuron; });
+if ($('#neu-reset')) $('#neu-reset').onclick = () => {
+  $('#neu-w1').value = NEU_DEFAULT.w1; $('#neu-w2').value = NEU_DEFAULT.w2; $('#neu-b').value = NEU_DEFAULT.b;
+  drawNeuron();
+};
+
+/* ---------- Widget 4: k-means on the metals ---------- */
+const KM_COLS = [COL.indigo, COL.amber, COL.teal, COL.coral];
+let kmK = 2, kmStep = 0, kmTraj = [];
+function kmeansTrajectory(X, k){
+  const n = X.length;
+  // deterministic farthest-first initial centres: start from point farthest from the mean
+  let cx = 0, cy = 0; X.forEach(p => { cx += p[0]; cy += p[1]; }); cx /= n; cy /= n;
+  let first = 0, best = -1;
+  for (let i = 0; i < n; i++) { const d = Math.hypot(X[i][0]-cx, X[i][1]-cy); if (d > best) { best = d; first = i; } }
+  const centers = [X[first].slice()];
+  while (centers.length < k) {
+    let bd = -1, bi = 0;
+    for (let i = 0; i < n; i++) {
+      let mind = Infinity;
+      centers.forEach(c => { const d = Math.hypot(X[i][0]-c[0], X[i][1]-c[1]); if (d < mind) mind = d; });
+      if (mind > bd) { bd = mind; bi = i; }
+    }
+    centers.push(X[bi].slice());
+  }
+  const states = [];
+  let prevLab = null;
+  for (let it = 0; it < 30; it++) {
+    const lab = X.map(p => {
+      let bi = 0, bd = Infinity;
+      centers.forEach((c, j) => { const d = Math.hypot(p[0]-c[0], p[1]-c[1]); if (d < bd) { bd = d; bi = j; } });
+      return bi;
+    });
+    const assignCenters = centers.map(c => c.slice());
+    // inertia with current centres (before move)
+    let inertia = 0; X.forEach((p, i) => { const c = centers[lab[i]]; inertia += (p[0]-c[0])**2 + (p[1]-c[1])**2; });
+    states.push({ centers: assignCenters, labels: lab.slice(), inertia });
+    // move centres
+    const newC = centers.map(c => c.slice());
+    for (let j = 0; j < k; j++) {
+      let sx = 0, sy = 0, cnt = 0;
+      X.forEach((p, i) => { if (lab[i] === j) { sx += p[0]; sy += p[1]; cnt++; } });
+      if (cnt) newC[j] = [sx/cnt, sy/cnt];
+    }
+    for (let j = 0; j < k; j++) centers[j] = newC[j];
+    const same = prevLab && lab.every((v, i) => v === prevLab[i]);
+    prevLab = lab;
+    if (same) break;
+  }
+  return states;
+}
+function kmSelect(k){
+  kmK = k;
+  $$('[data-km]').forEach(b => b.classList.toggle('on', +b.dataset.km === k));
+  if (!DATA || !DATA.metals) return;
+  kmTraj = kmeansTrajectory(DATA.metals.X_std, k);
+  kmStep = 0;
+  drawKmeans();
+}
+function drawKmeans(){
+  const cv = $('#km-canvas'); if (!cv || !DATA || !DATA.metals || !kmTraj.length) return;
+  const M = DATA.metals;
+  const st = kmTraj[Math.min(kmStep, kmTraj.length - 1)];
+  $('#km-iter').textContent = `${Math.min(kmStep, kmTraj.length - 1) + 1} / ${kmTraj.length}`;
+  $('#km-inertia').textContent = st.inertia.toFixed(3);
+  const refI = M.inertia[kmK - 1];
+  const refS = M.silhouette[kmK - 1];
+  $('#km-ref').textContent = `inertia ${refI.toFixed(3)}, silhouette ${refS === null ? '–' : refS.toFixed(3)}`;
+
+  const f = frame(cv, { l: 58, r: 26, t: 26, b: 54 });
+  const c = f.c;
+  const lim = 2.6;
+  const X = v => f.x0 + f.w * (v + lim) / (2*lim);
+  const Y = v => f.y0 - f.h * (v + lim) / (2*lim);
+  // axes through origin
+  c.strokeStyle = COL.rule; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(f.x0, Y(0)); c.lineTo(f.x0 + f.w, Y(0)); c.moveTo(X(0), f.y0 - f.h); c.lineTo(X(0), f.y0); c.stroke();
+  c.fillStyle = COL.muted; c.font = '16px Inter, Helvetica, sans-serif'; c.textAlign = 'center';
+  c.fillText('standardised density', f.x0 + f.w/2, f.y0 + 38);
+  c.save(); c.translate(20, f.y0 - f.h/2); c.rotate(-Math.PI/2); c.fillText('standardised heat capacity', 0, 0); c.restore();
+  c.textAlign = 'right';
+  for (const t of [-2, -1, 1, 2]) { c.fillStyle = COL.muted; c.fillText(String(t), X(t) - 4, Y(0) + 18); }
+  // points
+  M.X_std.forEach((p, i) => {
+    const lab = st.labels[i];
+    c.fillStyle = KM_COLS[lab % KM_COLS.length];
+    c.globalAlpha = 0.82;
+    c.beginPath(); c.arc(X(p[0]), Y(p[1]), 5.2, 0, 2*Math.PI); c.fill();
+    c.globalAlpha = 1;
+  });
+  // centres as crosses
+  st.centers.forEach((cc, j) => {
+    const px = X(cc[0]), py = Y(cc[1]);
+    c.strokeStyle = COL.ink; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(px - 8, py - 8); c.lineTo(px + 8, py + 8); c.moveTo(px + 8, py - 8); c.lineTo(px - 8, py + 8); c.stroke();
+  });
+}
+$$('[data-km]').forEach(b => b.onclick = () => kmSelect(+b.dataset.km));
+if ($('#km-step')) $('#km-step').onclick = () => {
+  if (kmStep < kmTraj.length - 1) kmStep++;
+  drawKmeans();
+};
+if ($('#km-reset')) $('#km-reset').onclick = () => { kmStep = 0; drawKmeans(); };
+
+/* redraw the active widget when its slide becomes visible */
+function redrawAll(){
+  const s = cur(); if (!s) return;
+  if (s.querySelector('#eta-canvas')) drawEta();
+  if (s.querySelector('#knn-canvas')) drawKnn();
+  if (s.querySelector('#neuron-canvas')) drawNeuron();
+  if (s.querySelector('#km-canvas')) { if (!kmTraj.length && DATA && DATA.metals) { kmSelect(2); } else drawKmeans(); }
+}
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('load', () => { if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); redrawAll(); });
+</script>
+</body>
+</html>

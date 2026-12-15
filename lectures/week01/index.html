@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 1 · A changing world, changing professions</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:26px 64px 20px;display:none;flex-direction:column;gap:12px;overflow:hidden}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 64px/1.08 var(--serif);margin:0}
+h2{font:700 42px/1.1 var(--serif);margin:0}
+h3{font:600 23px var(--sans);margin:0 0 6px}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.muted{color:var(--muted)}
+.lead{font-size:26px;color:#3b4046;line-height:1.38}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*,.cols4>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 20px}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.card h3{font-size:21px;margin-bottom:6px}
+.card p,.card li{font-size:20px;line-height:1.36}
+.card.sm p,.card.sm li{font-size:18px;line-height:1.34}
+.card.xs p,.card.xs li{font-size:17px;line-height:1.32}
+.q{font:600 32px/1.25 var(--serif);border-left:6px solid var(--amber);padding:4px 0 4px 22px}
+.qbox{font:600 28px/1.25 var(--serif);border-left:6px solid var(--amber);padding:4px 0 4px 20px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+pre{margin:0;font:400 18px/1.36 var(--mono);white-space:pre;overflow:auto;border-radius:10px;padding:10px 14px}
+pre.code{background:#FBFAF6;border:1px solid var(--rule);font-size:17px}
+pre.out{background:#1E2328;color:#EDE8DC}
+pre.out::before{content:"output";display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9aa0a6;margin-bottom:2px}
+.kw{color:var(--indigo);font-weight:600}.str{color:#8c6a2f}.com{color:#8a8f96;font-style:italic}.num{color:var(--amber)}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:21px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left}
+th{font-weight:600;color:var(--muted);font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+table.compact{font-size:18px}
+table.compact th,table.compact td{padding:5px 8px}
+table.compact th{font-size:14px}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:12px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:4px}
+.pipe div{flex:1;background:var(--card);border:1px solid var(--rule);padding:12px 12px;font-size:19px;position:relative;margin-right:24px;border-radius:10px}
+.pipe div:last-child{margin-right:0}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:21px}
+.pipe b{display:block;font-size:20px;margin-bottom:3px}
+.pipe small{color:var(--muted);font-size:15px}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.weeks div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:17px;line-height:1.28}
+.weeks div b{font:700 13px var(--sans);color:var(--muted);display:block;letter-spacing:.08em;margin-bottom:2px}
+.weeks .now{border:2px solid var(--indigo);background:#EEF1FA}
+.weeks .exam{background:#F6DCD6;border-color:#e8b9ae}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.widget label{font:600 17px var(--sans);display:flex;gap:12px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--indigo);height:24px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font:500 19px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:17px}
+canvas{width:100%;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px;display:block}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+video{height:600px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.97);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+#map h3{font:700 30px var(--serif);margin-bottom:10px}
+#map .sec{font:700 14px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:14px 0 4px}
+#map a{display:flex;gap:12px;font-size:18px;padding:4px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 15px var(--mono);min-width:26px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:16px 40px;font-size:20px;line-height:1.48}
+#notes h4{margin:0 0 4px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:20px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;align-items:center;flex:1}
+.spacer{flex:1}
+.logo{height:44px;width:auto;display:block}
+.portrait{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--rule);float:left;margin:0 16px 6px 0}
+.portrait-sm{width:68px;height:68px}
+.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:7px 0;font-size:21px}
+.kv:last-child{border-bottom:0}
+.kv b{font-family:var(--mono);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.nested-box{border:2px solid var(--rule);border-radius:12px;padding:8px 10px 8px 14px;background:var(--card)}
+.nested-box .nested-box{margin-top:7px}
+.nested-box .nb-title{font-weight:700;font-size:19px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.nested-box .nb-sub{font-size:16px;color:var(--muted);font-weight:400}
+.nested-box.ai{border-left:6px solid var(--indigo)}
+.nested-box.ml{border-left:6px solid var(--teal)}
+.nested-box.dl{border-left:6px solid var(--amber)}
+.nested-box.llm{border-left:6px solid var(--ink)}
+.statrow{display:flex;gap:14px;align-items:stretch}
+.statbox{flex:1;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 16px}
+.statbox .num{font:700 38px var(--mono);line-height:1.08}
+.statbox .num.sm{font-size:30px}
+.bigstat{font:700 44px/1 var(--mono);letter-spacing:-.02em}
+.bigstat.sm{font-size:34px}
+.statbox .lbl{font-size:17px;color:var(--muted);margin-top:4px;line-height:1.26}
+.milestone-list{display:flex;flex-direction:column;gap:7px}
+.milestone{display:grid;grid-template-columns:78px 1fr;gap:8px;border-bottom:1px solid var(--rule);padding-bottom:5px}
+.milestone:last-child{border-bottom:0}
+.milestone .yr{font:600 16px var(--mono);color:var(--indigo)}
+.milestone b{font-size:17px}
+.milestone span{display:block;font-size:15px;line-height:1.26;color:var(--muted)}
+.room{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;text-align:center;font-size:19px}
+.room b{display:block;font-size:22px;margin-bottom:4px}
+.wallbox{background:var(--shade);border-left:4px dashed var(--muted);border-right:4px dashed var(--muted);border-radius:6px;padding:16px 10px;text-align:center;font-size:18px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{padding:6px 11px;font-size:15px}
+.wrow{display:flex;align-items:center;gap:10px;font-size:16px}
+.wrow .nm{flex:0 0 218px;line-height:1.2}
+.wrow input[type=range]{flex:1;accent-color:var(--indigo);height:22px}
+.wrow b{font:600 16px var(--mono);width:32px;text-align:right}
+.wreadout{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:17px;align-items:baseline}
+.wreadout .val{font:600 19px var(--mono)}
+.stage-cap{font-size:15px;color:var(--muted)}
+.answer{background:#DDEEDF;border-left:6px solid var(--green);border-radius:10px;padding:9px 14px;font-size:19px}
+.answer p{font-size:19px}
+.chip{display:inline-block;background:var(--shade);border-radius:999px;padding:3px 11px;font-size:16px;margin:0 5px 5px 0}
+.two-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+.two-list p{font-size:18px;line-height:1.3}
+.tick{list-style:none;padding-left:0}
+.tick li{padding-left:22px;position:relative}
+.tick li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.s18 p,.s18 li,.s18 td{font-size:18px;line-height:1.34}
+.s20 p,.s20 li{font-size:20px;line-height:1.36}
+.credit p,.credit li{font-size:15px;line-height:1.38}
+.timeline-bar{display:flex;height:46px;border-radius:8px;overflow:hidden;border:1px solid var(--rule);font:600 15px var(--sans)}
+.timeline-bar div{display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:2px 4px}
+.bar-scale{height:54px;background:var(--shade);border-radius:10px;position:relative;border:1px solid var(--rule)}
+.bar-scale i{position:absolute;top:0;bottom:0;display:block}
+.bar-scale span{position:absolute;top:56px;transform:translateX(-50%);font:600 15px var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Week 1</span>
+  <div class="tracks"><button data-t="lecture" class="on">Lecture</button><button data-t="lab">Worked cases</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="9 min" data-title="Title">
+
+  <div class="title-grid">
+    <div class="stack">
+      <img class="logo" src="media/logo_ytu_c.svg" alt="Yıldız Technical University">
+      <span class="kicker">FEF3001 · Introduction to Artificial Intelligence · Fall 2026</span>
+      <h1>A changing world, <em>changing</em> professions</h1>
+      <p class="lead">Week 1 · The changing world and professions in the age of AI</p>
+      <p style="font-size:21px">Physics and chemistry undergraduates · Teaching language: English</p>
+      <p style="margin-top:10px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted">Yıldız Technical University · Faculty of Arts and Sciences</span></p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Lecture</h3><p>What intelligence is and how we test it; the history of AI in brief.</p></div>
+      <div class="card teal"><h3>Worked cases</h3><p>What AI changes in work: tasks, not whole jobs.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈2 min · Welcome. This is the official week-1 topic of the course form: “The changing world and professions in the age of AI.” Two halves today: intelligence and its test (reason, history, Turing, kinds and uses), then work and professions (tasks, evidence, balance). First, the practical information.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="9 min" data-title="The 16-week map">
+
+  <span class="kicker">Orientation · Course instruction</span>
+  <h2>Sixteen weeks, two halves</h2>
+  <p class="lead">Three hours a week, face to face, no prerequisites · 3 ECTS · 3 local credits. Weeks 1–7: AI and people · Week 8: midterm · Weeks 9–15: data, models and applications · Week 16: final.</p>
+  <div class="weeks">
+    <div class="now"><b>WEEK 1 · NOW</b>The changing world and professions in the age of AI</div>
+    <div><b>WEEK 2</b>Everyday AI tools and examples of correct use</div>
+    <div><b>WEEK 3</b>Evaluating and verifying AI outputs</div>
+    <div><b>WEEK 4</b>Academic integrity: writing, research and sources with AI</div>
+    <div><b>WEEK 5</b>Professional ethics and career strategies</div>
+    <div><b>WEEK 6</b>Humans and AI in critical thinking</div>
+    <div><b>WEEK 7</b>Human relations, society and democracy</div>
+    <div class="exam"><b>WEEK 8</b><b>Midterm</b></div>
+    <div><b>WEEKS 9–10</b>Data and data types · models: training, testing, limits</div>
+    <div><b>WEEKS 11–13</b>Application areas · projects · discipline cases</div>
+    <div><b>WEEKS 14–15</b>Applications, the future · AI in science and humanities</div>
+    <div class="exam"><b>WEEK 16</b><b>Final</b></div>
+  </div>
+  <aside class="notes"><p>≈3 min · Everything on this slide is from the official course form (Ders Bilgi Formu, FEF3001). 3 h/week face to face, 3 ECTS, 3 local credits, no prerequisites. Add orally what the form does not contain: room, hours, quiz date, where materials are posted, attendance rules.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="9 min" data-title="How the grade is made">
+
+  <span class="kicker">Orientation · Course instruction</span>
+  <h2>How the grade is made</h2>
+  <p class="lead">One quiz, one midterm in week 8, one final in week 16. Work during the term counts for 60%, the final for 40%.</p>
+  <div class="timeline-bar">
+    <div style="flex:20;background:var(--indigo)">Quiz · 20%</div>
+    <div style="flex:40;background:var(--teal)">Midterm · 40% · week 8</div>
+    <div style="flex:40;background:var(--amber)">Final · 40% · week 16</div>
+  </div>
+  <div class="cols3" style="margin-top:6px">
+    <div class="card indigo"><h3>Quiz · 20%</h3><p>One quiz during the term.</p></div>
+    <div class="card teal"><h3>Midterm · 40%</h3><p>In week 8.</p></div>
+    <div class="card amber"><h3>Final · 40%</h3><p>In week 16.</p></div>
+  </div>
+  <aside class="notes"><p>≈2 min · Official scheme from the course form: quiz 20%, midterm 40%, final 40%; term work 60%, final 40%. Discrepancy to mention orally: the course notes list an older scheme (midterm 25%, 3 short quizzes 5%, one quiz 20%, final 40%); announce the official scheme and confirm it with the coordinator.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="9 min" data-title="90 hours of work">
+
+  <span class="kicker">Orientation · Course instruction</span>
+  <h2>90 hours of work</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="kv"><span>In class (14 × 3 h)</span><b>42 h</b></div>
+      <div class="kv"><span>Study outside class (1 h a week)</span><b>14 h</b></div>
+      <div class="kv"><span>Quiz</span><b>8 h</b></div>
+      <div class="kv"><span>Midterm</span><b>12 h</b></div>
+      <div class="kv"><span>Final</span><b>14 h</b></div>
+      <div class="card green sm step"><span class="tag check">Check</span><p style="margin-top:6px">42 + 14 + 8 + 12 + 14 = 90 h. With 1 ECTS = 30 h of workload: 90 / 30 = 3.0 ECTS, matching the 3 ECTS on the course form.</p></div>
+    </div>
+    <div class="stack">
+      <pre class="out step">in class:      42 h  (14 x 3 h)
+outside study: 14 h  (14 x 1 h)
+quiz:          8 h
+midterm:       12 h
+final:         14 h
+total:         90 h
+90 / 30 = 3.0 ECTS</pre>
+      <p class="stage-cap">Numbers from the notebook, Part 1 · source: official course form (workload table).</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈2 min · Read the five rows and let students add them. The 30 h per ECTS is the standard workload conversion used in the notebook; the form itself reports 90 h total and 3 ECTS. Ask: which row would you underestimate before seeing the table?</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="9 min" data-title="Who teaches, what to read">
+
+  <span class="kicker">Orientation · People and books</span>
+  <h2>Who teaches, what to read</h2>
+  <div class="cols">
+    <div class="card indigo">
+      <h3>Instructors</h3>
+      <p>Prof. Dr. Ersoy Öz <span class="muted">(coordinator)</span><br>Prof. Dr. Fatma Noyan Tekeli<br>Doç. Dr. Selçuk Alp<br>Doç. Dr. Alper Yılmaz</p>
+      <p class="muted" style="margin-top:10px;font-size:18px">From the course notes (slide 2). The course is taught by a team; the lecture notes are the main resource.</p>
+    </div>
+    <div class="card teal sm">
+      <h3>Resources</h3>
+      <ul>
+        <li>Lecture notes</li>
+        <li>Öz &amp; Alp · <i>Makine Öğrenmesinde Sınıflandırma Yöntemleri ve R Uygulamaları</i> · Nobel, 2020</li>
+        <li>Çelik, Köleoğlu &amp; Çemrek · <i>Veri Madenciliği ve Makine Öğrenmesi ile Farklı Alanlarda Uygulamalar</i> · 2022</li>
+        <li>Şahin, Doğan &amp; Sivri · <i>Sağlık Bilimlerinde Yapay Zeka</i> · 2020</li>
+        <li>Yılmaz · <i>Yapay Zeka</i> · Kodlab, 2022</li>
+        <li>Bonaccorso · <i>Machine Learning Algorithms</i> · Packt, 2017</li>
+        <li>Köse &amp; Demirtürk · <i>Optimizasyon Modelleme ve Yapay Zeka Algoritmaları</i> · 2023</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>≈1 min · Instructors and books are from the course notes, not the official form. Do not add office hours or contact details that are not in the source.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="9 min" data-title="Learning outcomes">
+
+  <span class="kicker">Orientation · Course instruction</span>
+  <h2>What you will be able to do</h2>
+  <p class="lead">The five learning outcomes on the course form.</p>
+  <div class="stack s20">
+    <div class="card sm"><b>1</b> · Explain the definition, scope and basic principles of AI.</div>
+    <div class="card sm"><b>2</b> · Prepare data: preprocessing, training and test sets.</div>
+    <div class="card sm"><b>3</b> · Use blind, heuristic and local search and optimisation.</div>
+    <div class="card sm"><b>4</b> · Apply neural networks, genetic algorithms, logistic regression, k-NN, naive Bayes, SVM, random forests and clustering.</div>
+    <div class="card sm"><b>5</b> · Understand the basic concepts of natural language processing.</div>
+  </div>
+  <aside class="notes"><p>≈1 min · Read the five outcomes as the map of the semester; today's lecture starts outcome 1 (definition and scope of AI). Later weeks 9–15 carry outcomes 2–5.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 1 · Reason and intelligence" data-time="6 min" data-title="Reason and intelligence">
+
+  <span class="kicker">Act 1 · Reason and intelligence</span>
+  <div class="q">Are reason and intelligence the same thing? Can one exist without the other?</div>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="card sm">
+        <img class="portrait portrait-sm" src="media/aristotle.jpg" alt="Bust of Aristotle">
+        <p><b>“All men by nature desire to know.”</b></p>
+        <p class="muted" style="margin-top:4px">First line of Aristotle’s Metaphysics (translation Ross, 1908). Reason (<i>akıl</i>) and intelligence (<i>zekâ</i>) are where knowing happens; everyday language often treats them as one word.</p>
+      </div>
+      <div class="step card teal sm"><h3>Reason is the broad base</h3><p>In Turkish usage, <i>akıl</i> is the power to think and understand: wide, deep, including judgement about what matters.</p></div>
+      <div class="step card amber sm"><h3>Intelligence is the sharp apex</h3><p><i>Zekâ</i> is thinking, reasoning, perceiving facts, judging and concluding. It rises from the base of reason and narrows into a focused, problem-solving point.</p></div>
+    </div>
+    <div class="stack" style="align-items:center;justify-content:center;padding-top:8px">
+      <svg viewBox="0 0 420 340" width="420" height="340" role="img" aria-label="Pyramid schematic: reason as the broad base, intelligence as the sharp apex">
+        <polygon points="210,24 396,300 24,300" fill="#E9E4D8" stroke="#D9D4C7" stroke-width="3"/>
+        <line x1="210" y1="150" x2="210" y2="300" stroke="#D9D4C7" stroke-width="2" stroke-dasharray="6 6"/>
+        <text x="210" y="42" text-anchor="middle" font-family="Inter, Arial" font-size="21" font-weight="700" fill="#C98A12">Intelligence · apex</text>
+        <text x="210" y="272" text-anchor="middle" font-family="Inter, Arial" font-size="25" font-weight="700" fill="#0F7C80">Reason</text>
+        <text x="210" y="296" text-anchor="middle" font-family="Inter, Arial" font-size="16" fill="#6B7078">akıl · broad base</text>
+      </svg>
+      <p class="stage-cap">Schematic analogy of the course notes.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Ask for predictions before revealing the two cards. The pyramid is the analogy of the course notes (slide 6), drawn schematically. Translation: Ross (1908). Ask for an example of someone very intelligent but unreasonable (fiction is fine).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 1 · Reason and intelligence" data-time="6 min" data-title="Descartes and the narrowed apex">
+
+  <span class="kicker">Act 1 · Reason and intelligence</span>
+  <h2>Descartes splits mind from body</h2>
+  <div class="cols">
+    <div class="card sm">
+      <img class="portrait" src="media/descartes.jpg" alt="Portrait of Descartes">
+      <h3>Mind and mechanism</h3>
+      <p>Descartes separated a thinking mind from a body that works like a machine (<i>Meditations</i>, 1641). Once the body is a mechanism, the question follows: could a mechanism think?</p>
+      <p class="muted" style="margin-top:8px;font-size:17px">The Descartes link is the course notes’ reading (slide 5); keep it as an interpretation.</p>
+    </div>
+    <div class="step card coral sm">
+      <span class="tag warn">Warning from the notes</span>
+      <h3 style="margin-top:8px">An apex without a base narrows</h3>
+      <p>The course notes warn that modern society rewards intelligence above reason. Only the sharp point, without ethics, empathy or emotional understanding, makes a person narrower, not wiser.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Reveal the warning card after asking: what is lost if a person has the sharp apex but not the broad base? Expected answers: judgement about what matters, ethics, empathy, emotional understanding. Keep the Descartes point as the course notes' interpretation, not as a settled claim about Descartes' full philosophy.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · What is AI?" data-time="6 min" data-title="AI is a goal, learning is a method">
+
+  <span class="kicker">Act 2 · What is AI?</span>
+  <div class="q">Is a chess program that never learns anything “AI”?</div>
+  <div class="cols w64">
+    <div class="stack">
+      <p class="lead" style="font-size:22px"><b>Artificial intelligence:</b> computers doing tasks such as learning, reasoning and problem solving that we call intelligent in people.</p>
+      <div class="nested-box ai">
+        <div class="nb-title">Artificial intelligence <span class="nb-sub">the goal: tasks we call intelligent</span></div>
+        <div class="nested-box ml step">
+          <div class="nb-title">Machine learning <span class="nb-sub">learn the rules from examples</span></div>
+          <div class="nested-box dl step">
+            <div class="nb-title">Deep learning <span class="nb-sub">many layers, many parameters · most results since 2012</span></div>
+            <div class="nested-box llm step">
+              <div class="nb-title">Language models <span class="nb-sub">ChatGPT, Gemini and others generate text, code and images</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card amber sm"><span class="tag predict">Predict</span><p style="margin-top:8px">Commit to an answer before revealing: is a chess program that never learns anything still AI?</p></div>
+      <div class="step card green sm"><span class="tag check">Answer</span><p style="margin-top:8px"><b>Yes.</b> Deep Blue (1997) was AI without learning: search and a hand-tuned evaluation. AI is wider than machine learning. Learning feeds intelligence; intelligence applies what was learned.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min · Definitions first. Legg &amp; Hutter (“A Collection of Definitions of Intelligence”, 2007, arXiv:0706.3639) collected about 70 definitions in three groups (general, psychologists, AI researchers) and summarised them as: intelligence measures an agent’s ability to achieve goals in a wide range of environments. Ask: by this definition, is a chess program intelligent? (“Wide range” fails it.) Answer to the prediction: yes — Deep Blue used search and a hand-tuned evaluation, no machine learning; AI is wider than ML. The course form’s later weeks (9–10) are about the ML shell.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Machines that act, machines that think" data-time="12 min" data-title="Six eras overview">
+
+  <span class="kicker">Act 3 · Milestones</span>
+  <h2>Machines that act came before machines that think</h2>
+  <p class="lead">From automata in Alexandria to language models: six eras, twenty-four milestones. The eras are not to scale in time.</p>
+  <div class="grid3">
+    <div class="card sm"><span class="tag">1st c. – 1703</span><h3>Water, gears and binary</h3><p>Mechanical motion first, then mechanical arithmetic. Leibniz’s 0 and 1 become the language of every later computer.</p></div>
+    <div class="card sm"><span class="tag">1946 – 1956</span><h3>Electronics, and a name</h3><p>ENIAC computes electronically; Turing asks whether machines can think; a draughts program plays; in 1956 the field is named “artificial intelligence”.</p></div>
+    <div class="card sm"><span class="tag">1958 – 1972</span><h3>Symbols, and the first robots</h3><p>AI as manipulating symbols with rules. ELIZA only matched patterns, yet people confided in it, which alarmed its own author.</p></div>
+    <div class="card sm"><span class="tag">1972 – 1993</span><h3>Logic programs and slow cars</h3><p>Prolog reasons with logical rules. The Stanford Cart needed hours to cross one room: perception was far harder than chess.</p></div>
+    <div class="card sm"><span class="tag">1997 – 2014</span><h3>Champions fall, robots get faces</h3><p>Deep Blue wins by searching about 200 million positions a second. Social robots imitate expressions. A chatbot “passes” a weak version of Turing’s test.</p></div>
+    <div class="card sm"><span class="tag">2016 – 2023</span><h3>Learning at scale</h3><p>Systems that learn from huge amounts of data: AlphaGo, neural translation, GPT-2, ChatGPT, GPT-4, and AI assistants inside everyday software.</p></div>
+  </div>
+  <aside class="notes"><p>≈4 min · About 80 s per era is the full source pace; here read one card per era as it reveals, then let the rest be seen. Road is not to scale in time. Dates and figures are checked in the source notes; the next two slides give the 24 milestones in detail.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Machines that act, machines that think" data-time="12 min" data-title="The road in detail: eras 1–3">
+<span class="kicker">Act 3 · Milestones · 1 of 2</span>
+<h2>The road in detail: eras 1–3</h2>
+<div class="cols3"><div class="card xs" style="padding:14px 16px"><span class="tag">1st c. – 1703</span><h3 style="margin-top:6px">Automata &amp; calculators</h3><div class="milestone-list"><div class="milestone"><div class="yr">1st c.</div><div><b>Hero of Alexandria</b><span>automata driven by water, air and steam; the aeolipile</span></div></div><div class="milestone"><div class="yr">1206</div><div><b>al-Jazari</b><span>water clocks and programmable automata, described in his Book of Ingenious Devices</span></div></div><div class="milestone"><div class="yr">1623</div><div><b>Schickard</b><span>a calculating clock: adds and subtracts, helps multiply</span></div></div><div class="milestone"><div class="yr">1679</div><div><b>Leibniz</b><span>binary arithmetic with only 0 and 1 (published 1703)</span></div></div></div></div><div class="card xs" style="padding:14px 16px"><span class="tag">1946 – 1956</span><h3 style="margin-top:6px">Electronic computers</h3><div class="milestone-list"><div class="milestone"><div class="yr">1946</div><div><b>ENIAC</b><span>all-electronic: ~18,000 vacuum tubes, ~30 tons, 5,000 additions/s</span></div></div><div class="milestone"><div class="yr">1950</div><div><b>Turing · Asimov</b><span>“Computing Machinery and Intelligence” · I, Robot</span></div></div><div class="milestone"><div class="yr">1952</div><div><b>Strachey</b><span>a draughts program plays full games on the Ferranti Mark 1</span></div></div><div class="milestone"><div class="yr">1956</div><div><b>Dartmouth</b><span>a summer project gives the field its name</span></div></div></div></div><div class="card xs" style="padding:14px 16px"><span class="tag">1958 – 1972</span><h3 style="margin-top:6px">Symbols &amp; first robots</h3><div class="milestone-list"><div class="milestone"><div class="yr">1958</div><div><b>LISP</b><span>McCarthy’s language for symbolic computation</span></div></div><div class="milestone"><div class="yr">1961</div><div><b>Unimate</b><span>the first industrial robot arm on a General Motors line</span></div></div><div class="milestone"><div class="yr">1966</div><div><b>ELIZA</b><span>Weizenbaum’s scripted “therapist” chats in plain English</span></div></div><div class="milestone"><div class="yr">1966–72</div><div><b>Shakey</b><span>SRI: a mobile robot that perceives, plans and acts</span></div></div></div></div></div>
+<aside class="notes"><p>≈4 min for this half · Read four milestones per era in one pass; keep the main line: machines that act came first, then machines that reason in symbols, then learning at scale. Dates are the checked dates from the source road (for example Leibniz’s binary manuscript 1679, published 1703; ENIAC 5,000 additions/s; Deep Blue 1997).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Machines that act, machines that think" data-time="12 min" data-title="The road in detail: eras 4–6">
+<span class="kicker">Act 3 · Milestones · 2 of 2</span>
+<h2>The road in detail: eras 4–6</h2>
+<div class="cols3"><div class="card xs" style="padding:14px 16px"><span class="tag">1972 – 1993</span><h3 style="margin-top:6px">Logic, cars &amp; PCs</h3><div class="milestone-list"><div class="milestone"><div class="yr">1972</div><div><b>Prolog</b><span>Colmerauer &amp; Roussel: programming by logical rules</span></div></div><div class="milestone"><div class="yr">1979</div><div><b>Stanford Cart</b><span>crosses a chair-filled room alone, in about five hours</span></div></div><div class="milestone"><div class="yr">1981</div><div><b>IBM PC</b><span>model 5150: the personal-computer era</span></div></div><div class="milestone"><div class="yr">1993</div><div><b>Cog</b><span>MIT starts a humanoid robot that learns from interaction</span></div></div></div></div><div class="card xs" style="padding:14px 16px"><span class="tag">1997 – 2014</span><h3 style="margin-top:6px">Games &amp; social robots</h3><div class="milestone-list"><div class="milestone"><div class="yr">1997</div><div><b>Deep Blue</b><span>beats world champion Kasparov, 3½–2½</span></div></div><div class="milestone"><div class="yr">late 1990s</div><div><b>Kismet</b><span>MIT: a robot face that reacts with expressions</span></div></div><div class="milestone"><div class="yr">2000</div><div><b>ASIMO</b><span>Honda’s humanoid walks and climbs stairs</span></div></div><div class="milestone"><div class="yr">2014</div><div><b>Eugene Goostman</b><span>a chatbot convinces 33% of judges: a contested “pass”</span></div></div></div></div><div class="card xs" style="padding:14px 16px"><span class="tag">2016 – 2023</span><h3 style="margin-top:6px">Learning at scale</h3><div class="milestone-list"><div class="milestone"><div class="yr">2016</div><div><b>AlphaGo</b><span>beats Lee Sedol 4–1 at Go</span></div></div><div class="milestone"><div class="yr">2019</div><div><b>GPT-2</b><span>a language model writes fluent paragraphs</span></div></div><div class="milestone"><div class="yr">2022</div><div><b>ChatGPT</b><span>public release, 30 November 2022</span></div></div><div class="milestone"><div class="yr">2023</div><div><b>GPT-4 · Bard · Copilot</b><span>language models enter search and office software</span></div></div></div></div></div>
+<aside class="notes"><p>≈4 min for this half · Read four milestones per era in one pass; keep the main line: machines that act came first, then machines that reason in symbols, then learning at scale. Dates are the checked dates from the source road (for example Leibniz’s binary manuscript 1679, published 1703; ENIAC 5,000 additions/s; Deep Blue 1997).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Machines that act, machines that think" data-time="12 min" data-title="The AI winters">
+
+  <span class="kicker">Act 3 · After Dartmouth</span>
+  <h2>Promises outrun results</h2>
+  <div class="q">Why does a field shrink when promises outrun results?</div>
+  <p class="lead">Twice, in the 1970s and the late 1980s, progress fell short of promises; funding was cut and research shrank: the “AI winters”.</p>
+  <div class="cols">
+    <div class="card indigo sm"><span class="tag">1970s</span><h3 style="margin-top:8px">First winter</h3><p>Progress fell short of promises. The Lighthill report (UK, 1973) is the source named for this winter; funding was cut and research shrank.</p></div>
+    <div class="card amber sm"><span class="tag">Late 1980s</span><h3 style="margin-top:8px">Second winter</h3><p>The expert-system market collapsed; again funding was cut and research shrank.</p></div>
+  </div>
+  <p class="stage-cap">Winter spans are schematic. Sources: Lighthill report (UK, 1973); collapse of the expert-system market.</p>
+  <aside class="notes"><p>≈3 min · Ask the opening question and take two answers. Winter spans are schematic in the original roadmap; do not present exact start/end years as agreed dates. First winter: Lighthill report (UK, 1973). Second: collapse of the expert-system market.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Machines that act, machines that think" data-time="12 min" data-title="Go: too many positions">
+
+  <span class="kicker">Act 3 · After Dartmouth</span>
+  <h2>Go: too many positions to search</h2>
+  <div class="q">Why could Deep Blue’s brute force never work for Go?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="statrow">
+        <div class="statbox"><div class="num sm">$2.08\times10^{170}$</div><div class="lbl">legal Go positions (Tromp, 2016)</div></div>
+        <div class="statbox"><div class="num sm">$\approx 4.8\times10^{44}$</div><div class="lbl">chess positions (Tromp’s estimate)</div></div>
+      </div>
+      <div class="card sm"><p>Go was invented in China more than 2,500 years ago and is played on a 19 × 19 grid. Its legal positions dwarf chess.</p>
+      <p style="margin-top:6px" class="muted">Deep Blue (1997) searched about 200 million positions per second.</p></div>
+    </div>
+    <div class="step card green sm">
+      <span class="tag check">What changed</span>
+      <p style="margin-top:8px"><b>AlphaGo learned from games and self-play instead of searching everything.</b></p>
+      <p style="margin-top:6px">The number of legal positions is far too large for exhaustive search; learning from examples and self-play is the method that reached Go.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min · Let students estimate how many positions a tree search would need. Sources: J. Tromp, 2016: 2.08 × 10^170 legal Go positions; chess ≈ 4.8 × 10^44 (Tromp’s estimate). Go’s origin is traditionally dated 2,500–4,000 years ago; the stops say more than 2,500 years. Deep Blue ≈ 200 million positions/s (IBM). AlphaGo beat Lee Sedol 4–1 in 2016. Bridge to kinds of AI and to learning at scale.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 4 · The imitation game" data-time="9 min" data-title="The imitation game">
+
+  <span class="kicker">Act 4 · The imitation game · 1950</span>
+  <h2>Replace “can it think?” with a game</h2>
+  <div class="q">What would you ask to unmask the machine?</div>
+  <div class="grid3" style="align-items:center;margin-top:2px">
+    <div class="room"><b>C · Interrogator</b>types questions and must say which hidden player is the machine</div>
+    <div class="wallbox"><b>Wall</b><br>only text passes</div>
+    <div class="room"><b>X · human</b><b>Y · machine</b>two hidden players</div>
+  </div>
+  <div class="cols" style="margin-top:4px">
+    <div class="card sm"><p>An interrogator <b>C</b> types questions to two hidden players, a human and a machine, and must say which is which. <b>Only text passes the wall.</b></p></div>
+    <div class="card indigo sm"><p>If the interrogator cannot reliably tell them apart, call the machine intelligent. A. M. Turing, “Computing Machinery and Intelligence”, <i>Mind</i> 59 (1950).</p></div>
+  </div>
+  <aside class="notes"><p>≈3 min · Ask students for one question they would type to unmask the machine, and why. Emphasise that only text passes the wall: appearance, voice and physical presence are excluded by design. The test is operational and human-centred (notes, slides 41–42).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 4 · The imitation game" data-time="9 min" data-title="Turing forecast and Chinese Room">
+
+  <span class="kicker">Act 4 · The imitation game · 1950</span>
+  <h2>A forecast, and a doubt</h2>
+  <div class="cols">
+    <div class="card indigo">
+      <span class="tag">Turing’s forecast for the year 2000</span>
+      <div style="display:flex;gap:16px;align-items:flex-start;margin-top:8px">
+        <img class="portrait portrait-sm" style="float:none;margin:0;flex:0 0 68px" src="media/turing.jpg" alt="Portrait of Alan Turing">
+        <div>
+          <div class="bigstat" style="margin:0 0 6px;color:var(--indigo)">≤ 70%</div>
+          <p>Turing predicted that by the year 2000, after five minutes of questioning, an average interrogator would pick out the machine correctly <b>no more than 70% of the time</b>.</p>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:18px">Intelligence judged by behaviour: if the interrogator cannot reliably tell them apart, call the machine intelligent.</p>
+    </div>
+    <div class="step card amber">
+      <img class="portrait" src="media/searle.jpg" alt="Portrait of John Searle">
+      <h3>Symbols without meaning?</h3>
+      <p>Searle’s Chinese Room (1980): a person following a rule book can answer in Chinese without understanding a word.</p>
+      <p style="margin-top:8px">Passing the test may show <b>imitation</b>, not understanding or consciousness.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Source: A. M. Turing, “Computing Machinery and Intelligence”, Mind 59 (1950); forecast quoted in §6. Searle, Behavioral and Brain Sciences 3 (1980). Ask: could a system pass the game without understanding? Explain that the test measures how we judge, not what happens inside. Reveal Searle's card after taking one objection.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 4 · The imitation game" data-time="9 min" data-title="A pass, or a trick?">
+
+  <span class="kicker">Act 4 · The imitation game</span>
+  <h2>A pass, or a trick?</h2>
+  <div class="cols">
+    <div class="card amber sm">
+      <div class="statrow" style="margin-bottom:8px">
+        <div class="statbox"><div class="num" style="color:var(--amber)">33%</div><div class="lbl">of judges fooled · Eugene Goostman · 2014</div></div>
+        <div class="statbox"><div class="num sm">30%</div><div class="lbl">threshold</div></div>
+      </div>
+      <p>In 2014 a chatbot posing as a 13-year-old non-native speaker convinced 33% of judges in five-minute chats (Royal Society event, 7 June 2014).</p>
+      <p style="margin-top:6px">Experts saw a competition won by excuses for odd answers, not a passed test.</p>
+    </div>
+    <div class="step card teal sm">
+      <span class="tag">Today</span>
+      <div class="statbox" style="margin:8px 0"><div class="num" style="color:var(--teal)">73%</div><div class="lbl">judged human · GPT-4.5 with a persona prompt · 2025 preprint</div></div>
+      <p>In a 2025 preprint (Jones &amp; Bergen, arXiv:2503.23674), GPT-4.5 with a persona prompt was judged human 73% of the time in three-party tests. <b>Does that settle it?</b></p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Goostman: Royal Society event, 7 June 2014 (threshold 30%); 33% of judges in five-minute chats; experts saw a competition won by excuses for odd answers, not a passed test. Jones &amp; Bergen, “Large Language Models Pass the Turing Test”, arXiv:2503.23674 (2025, preprint): GPT-4.5 with a persona prompt was judged human 73% of the time in three-party tests. Stress that this is a preprint; ask whether a three-party test settles understanding.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Kinds and uses" data-time="10 min" data-title="Kinds of AI">
+
+  <span class="kicker">Act 5 · Kinds of AI</span>
+  <h2>How wide is an intelligence?</h2>
+  <div class="cols w64">
+    <div class="widget">
+      <div class="btns" id="cap-btns">
+        <button class="btn" data-cap="human">Human</button>
+        <button class="btn on" data-cap="narrow">Narrow</button>
+        <button class="btn" data-cap="general">General</button>
+        <button class="btn" data-cap="super">Super</button>
+      </div>
+      <canvas id="cap-canvas" width="1100" height="520"></canvas>
+      <p id="cap-desc" style="font-size:19px;line-height:1.35"></p>
+      <p class="stage-cap">Schematic heights, not measurements · tasks at or above human level: <span id="cap-count" style="font-family:var(--mono)">2 / 12</span></p>
+    </div>
+    <div class="stack">
+      <div class="card teal sm"><h3>Narrow AI: one task each</h3><p>Almost all AI in use today: a system built for one task, such as a voice assistant or the recommendations on Netflix and YouTube. Superhuman at Go, useless at shoelaces.</p></div>
+      <div class="card amber sm"><h3>General AI: everything a person can</h3><p>Artificial general intelligence would do nearly any cognitive task a human can. It does not exist yet; whether and when it will is debated.</p></div>
+      <div class="card coral sm"><h3>Superintelligence: beyond us</h3><p>A theoretical level above human ability everywhere. It raises the hardest social, ethical and safety questions.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min · From the notes, slide 45. Heights are schematic. Try each button: Human is moderate at almost everything; Narrow is superhuman at a few tasks and hopeless at shoelaces; General is hypothetical human level everywhere; Super is a theoretical level beyond us. Closing question: where would you place ChatGPT — narrow, or something in between? Expect disagreement: language models cover many tasks unevenly; that unevenness (the “jagged frontier”) is a theme of later weeks.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Kinds and uses" data-time="10 min" data-title="AI in your department">
+
+  <span class="kicker">Act 5 · Where AI is used</span>
+  <h2>AI in your department</h2>
+  <p class="lead">Physics, chemistry, mathematics, statistics, molecular biology, languages and literature, humanities and social sciences: each already uses AI.</p>
+  <div class="grid2">
+    <div class="card sm"><h3>Physics</h3><p class="muted">collider data · sky surveys · rare collisions</p></div>
+    <div class="card sm"><h3>Chemistry</h3><p class="muted">drug candidates · green processes · how candidates bind</p></div>
+    <div class="card sm"><h3>Mathematics</h3><p class="muted">theorem proving · optimisation · searching for proofs</p></div>
+    <div class="card sm"><h3>Statistics</h3><p class="muted">big data · ML models</p></div>
+    <div class="card sm"><h3>Molecular biology</h3><p class="muted">CRISPR targets · personalised medicine</p></div>
+    <div class="card sm"><h3>Western languages</h3><p class="muted">text analysis · summarising · patterns in text</p></div>
+    <div class="card sm"><h3>Turkish language &amp; literature</h3><p class="muted">morphology · old manuscripts</p></div>
+    <div class="card sm"><h3>Humanities &amp; social sciences</h3><p class="muted">social networks · linguistic diversity</p></div>
+  </div>
+  <aside class="notes"><p>≈4 min · From the notes, slides 46–59 and 67–74. This faculty's eight departments: physics, chemistry, mathematics, statistics, molecular biology, western languages, Turkish language &amp; literature, humanities &amp; social sciences. Ask: which task in your department would you hand to AI first, and which never? Take one example from physics and one from chemistry if the room is quiet. Bridge to weeks 13–15 of the course form (discipline-specific cases).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Kinds and uses" data-time="10 min" data-title="Same approaches, different data">
+
+  <span class="kicker">Act 5 · Where AI is used</span>
+  <h2>Different data, same logic</h2>
+  <div class="cols">
+    <div class="card sm">
+      <h3>The same six approaches</h3>
+      <ul>
+        <li>Prediction · diagnosis</li>
+        <li>Pattern recognition</li>
+        <li>Control · optimisation</li>
+        <li>Recognition · identification</li>
+        <li>Knowledge discovery</li>
+        <li>Decision support</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="step card teal sm"><h3>The same six approaches</h3><p>Particle physicists recognise rare collisions; chemists predict how drug candidates bind; mathematicians search for proofs; linguists find patterns in text.</p></div>
+      <div class="step card indigo sm"><h3>Different data, same logic</h3><p>Collider events, molecules, manuscripts, social networks: once a problem is data plus a goal, the tools of this course apply.</p></div>
+    </div>
+  </div>
+  <div class="card xs" style="padding:12px 16px">
+    <span class="tag">Eleven general application areas named in the notes</span>
+    <div style="margin-top:6px"><span class="chip">games</span><span class="chip">language</span><span class="chip">images</span><span class="chip">production</span><span class="chip">robotics</span><span class="chip">knowledge-based systems</span><span class="chip">data analysis</span><span class="chip">chatbots</span><span class="chip">design</span><span class="chip">agriculture</span><span class="chip">management</span></div>
+  </div>
+  <aside class="notes"><p>≈3 min · Reveal the two step cards one at a time. The six approaches are the bridge from department examples to the tools of the course. The eleven general application areas are named orally in the source notes; they are listed here so students see the full map.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="Will AI replace chemists?">
+
+  <span class="kicker">Act 6 · Work</span>
+  <div class="q" style="font-size:44px">“Will AI replace <em>chemists</em>?”</div>
+  <p class="lead">The wrong question. A job is not one thing.</p>
+  <div class="stack">
+    <div class="step card teal sm"><h3>A job is a bundle of tasks</h3><p>Reading, writing, measuring, analysing, planning, teaching. One word — “chemist” — hides many different tasks.</p></div>
+    <div class="step card amber sm"><h3>AI changes tasks, by different amounts</h3><p>Some tasks change a lot; others barely at all. The effects are not spread evenly across a job.</p></div>
+    <div class="step card indigo sm"><h3>The better question</h3><p>Which tasks change, by how much, and what happens to the time that is freed?</p></div>
+  </div>
+  <aside class="notes"><p>≈3 min · Take two or three answers to the title question before revealing the steps. One cube in the source scene is one hour of an illustrative week (scored in the next slide). The point of the act: move the unit of analysis from the job to the task.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="Score a chemist's week">
+
+  <span class="kicker">Act 6 · Try it on one week</span>
+  <h2>Score a chemist’s week</h2>
+  <p class="lead" style="font-size:22px">An illustrative 40-hour week. Each task gets an exposure score: <b>1</b> if an LLM alone could cut its time a lot, <b>0.5</b> if only with extra tools, <b>0</b> if not at all. The scores are our judgement.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <table class="compact">
+        <thead><tr><th>Task</th><th>Hours</th><th>Score e</th></tr></thead>
+        <tbody>
+          <tr><td>Literature search &amp; reading</td><td>6</td><td>1</td></tr>
+          <tr><td>Writing reports &amp; papers</td><td>6</td><td>1</td></tr>
+          <tr><td>Sample prep &amp; instruments</td><td>12</td><td>0</td></tr>
+          <tr><td>Data analysis &amp; plotting</td><td>8</td><td>0.5</td></tr>
+          <tr><td>Planning experiments</td><td>4</td><td>0.5</td></tr>
+          <tr><td>Meetings, teaching, supervision</td><td>4</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <div class="card green sm step"><span class="tag check">Check</span><p style="margin-top:6px">The 12 hours of sample preparation and instrument work carry no exposure. Half-exposed hours count ½: 12 hours get score 0.5, contributing 6 weighted hours.</p></div>
+    </div>
+    <div class="stack">
+      <div class="card indigo sm"><p style="font-family:var(--mono);font-size:19px;line-height:1.5">E<sub>time</sub> = Σ h<sub>i</sub>e<sub>i</sub> / Σ h<sub>i</sub><br>= (6 + 6 + 4 + 2) / 40 = 18 / 40</p></div>
+      <pre class="out step">total hours = 40 h
+weighted exposed hours = 18 h
+E_time = 18 / 40 = 0.45
+tasks with any exposure = 4 / 6 = 0.67
+tasks fully exposed = 2 / 6 = 0.33
+hours in tasks with e &gt;= 0.5 = 24 / 40 = 0.60</pre>
+      <div class="card amber sm step"><span class="tag warn">Three honest numbers</span><p style="margin-top:6px">Same week: <b>0.45</b> by time · <b>0.67</b> (4 of 6) tasks with any exposure · <b>0.33</b> (2 of 6) tasks fully exposed. Always give the definition with the number.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈7 min · Walk the table slowly and ask students to compute Σ hᵢeᵢ before revealing the output: 6 + 6 + 0 + 4 + 2 + 0 = 18; 18 / 40 = 0.45. Then show the task-count numbers: 4 of 6 tasks have some exposure (0.67), 2 of 6 are fully exposed (0.33). Invite a chemistry student to re-score “data analysis” to 1 and a physics student to argue “planning” down to 0 — the headline moves (22/40 = 0.55; 16/40 = 0.40). Same numbers as notebook Part 2.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="Re-score the week">
+
+  <span class="kicker">Act 6 · Interactive</span>
+  <h2>Re-score the week — the headline moves</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <p class="stage-cap">Move any score (0, 0.5 or 1). Hours stay fixed; the readouts and bars update.</p>
+      <div class="wrow"><span class="nm">Literature search &amp; reading <span class="muted">(6 h)</span></span><input class="ch-slider" data-i="0" type="range" min="0" max="1" step="0.5" value="1"><b id="ch-v0">1.0</b></div>
+<div class="wrow"><span class="nm">Writing reports &amp; papers <span class="muted">(6 h)</span></span><input class="ch-slider" data-i="1" type="range" min="0" max="1" step="0.5" value="1"><b id="ch-v1">1.0</b></div>
+<div class="wrow"><span class="nm">Sample prep &amp; instruments <span class="muted">(12 h)</span></span><input class="ch-slider" data-i="2" type="range" min="0" max="1" step="0.5" value="0"><b id="ch-v2">0.0</b></div>
+<div class="wrow"><span class="nm">Data analysis &amp; plotting <span class="muted">(8 h)</span></span><input class="ch-slider" data-i="3" type="range" min="0" max="1" step="0.5" value="0.5"><b id="ch-v3">0.5</b></div>
+<div class="wrow"><span class="nm">Planning experiments <span class="muted">(4 h)</span></span><input class="ch-slider" data-i="4" type="range" min="0" max="1" step="0.5" value="0.5"><b id="ch-v4">0.5</b></div>
+<div class="wrow"><span class="nm">Meetings, teaching, supervision <span class="muted">(4 h)</span></span><input class="ch-slider" data-i="5" type="range" min="0" max="1" step="0.5" value="0"><b id="ch-v5">0.0</b></div>
+
+      <div class="btns"><button class="btn" id="ch-reset">Reset to source scores</button><span class="stage-cap" style="align-self:center">Source scoring: e = 1, 1, 0, 0.5, 0.5, 0.</span></div>
+    </div>
+    <div class="stack">
+      <canvas id="chem-canvas" width="900" height="430"></canvas>
+      <div class="widget" style="padding:12px 16px">
+        <div class="wreadout">
+          <span>Weighted exposed hours Σ h<sub>i</sub>e<sub>i</sub></span><span class="val" id="ch-sum">18.0 h</span>
+          <span>Time-weighted exposure E<sub>time</sub> (total 40 h)</span><span class="val" id="ch-et">0.45</span>
+          <span>Tasks with any exposure</span><span class="val" id="ch-any">4 / 6 = 0.67</span>
+          <span>Tasks fully exposed</span><span class="val" id="ch-full">2 / 6 = 0.33</span>
+        </div>
+        <p id="ch-verdict" style="font-size:18px;line-height:1.35"><span class="ok">Source scoring: E<sub>time</sub> = 0.45.</span> Move one score and watch the number.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Let students try the changes named in the source notes: raise data analysis from 0.5 to 1 → 22/40 = 0.55 (+0.10); lower planning from 0.5 to 0 → 16/40 = 0.40 (−0.05). Ask: which change moves the headline more, and why? Because data analysis carries 8 hours and planning carries 4. Then lower writing reports from 1 to 0.5 → 15/40 = 0.38 (this is Case 1's Your turn). The point is not the exact score but that the scores are judgement and the definition must travel with the number.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="Four kinds of task">
+
+  <span class="kicker">Act 6 · The task framework</span>
+  <h2>Four kinds of task</h2>
+  <p class="lead">Routine or non-routine, cognitive or manual — Autor, Levy &amp; Murnane (2003).</p>
+  <div class="cols w64">
+    <div class="grid2">
+      <div class="card sm" style="border-left:6px solid var(--teal)"><b>Routine · cognitive</b><p class="muted" style="margin-top:4px">bookkeeping · repeated calculations · data entry</p></div>
+      <div class="card sm" style="border-left:6px solid var(--amber)"><b>Non-routine · cognitive</b><p class="muted" style="margin-top:4px">writing · programming · summarising · designing an experiment</p></div>
+      <div class="card sm" style="border-left:6px solid var(--teal)"><b>Routine · manual</b><p class="muted" style="margin-top:4px">assembly-line work · repetitive pipetting</p></div>
+      <div class="card sm" style="border-left:6px solid var(--amber)"><b>Non-routine · manual</b><p class="muted" style="margin-top:4px">sample preparation · repairing an instrument · fieldwork</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card teal sm"><span class="tag">Earlier computers</span><h3 style="margin-top:8px">Took the routine tasks</h3><p>Bookkeeping, repeated calculations, assembly lines: tasks that can be written down as explicit rules.</p></div>
+      <div class="step card amber sm"><span class="tag">Language models</span><h3 style="margin-top:8px">Reach the non-routine cognitive tasks</h3><p>Writing, summarising, programming: the non-routine cognitive tasks that graduates do most. <b>That is what is new.</b></p></div>
+      <p class="stage-cap">Robots and lab automation act on the manual row; language models on the cognitive row.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min · Ask students to place three tasks from a chemistry lab in the grid before revealing the examples. Earlier computerisation lit up the routine column (both rows); language models reach the non-routine cognitive quadrant. Robots and lab automation act on the manual row. A job is a bundle across quadrants; Case 4 in the worked-cases track practises this classification.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="47% or 9%">
+
+  <span class="kicker">Act 6 · Measurement</span>
+  <h2>The headline depends on what you count</h2>
+  <div class="cols">
+    <div class="card indigo">
+      <span class="tag">Frey &amp; Osborne (2013)</span>
+      <div class="bigstat" style="margin:12px 0 4px;color:var(--indigo)">47%</div>
+      <p>of US employment at high risk of computerisation, <b>counting whole occupations</b>.</p>
+      <div class="bar-scale" style="margin-top:14px"><i style="left:0;width:47%;background:var(--indigo);border-radius:9px 0 0 9px"></i></div>
+    </div>
+    <div class="step card teal">
+      <span class="tag">Arntz, Gregory &amp; Zierahn (OECD, 2016)</span>
+      <div class="bigstat" style="margin:12px 0 4px;color:var(--teal)">9%</div>
+      <p>asked the same question <b>task by task within jobs</b>.</p>
+      <div class="bar-scale" style="margin-top:14px"><i style="left:0;width:9%;background:var(--teal);border-radius:9px 0 0 9px"></i></div>
+    </div>
+  </div>
+  <div class="step card amber sm"><p><b>Unit:</b> the same economy gives 47% when the unit is the whole occupation, and 9% when the unit is the task within a job. In the notebook the ratio is 5.2×. Not a contradiction — a different question.</p></div>
+  <aside class="notes"><p>≈4 min · Source: Frey &amp; Osborne (2013): 47% of US employment at high risk of computerisation, counting whole occupations. Arntz, Gregory &amp; Zierahn (OECD, 2016): 9%, asking the same question task by task within jobs. Ask students to predict which number is larger before revealing 9%. The key critical-thinking move: ask “47% or 9% of what?”</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="Exposed is not replaced">
+
+  <span class="kicker">Act 6 · Measurement</span>
+  <h2>Exposed is not replaced</h2>
+  <div class="cols">
+    <div class="card amber">
+      <span class="tag">Eloundou et al. · preprint 2023</span>
+      <div class="statrow" style="margin-top:10px">
+        <div class="statbox"><div class="num" style="color:var(--amber)">80%</div><div class="lbl">of US workers have at least <b>10%</b> of their tasks exposed</div></div>
+        <div class="statbox"><div class="num" style="color:var(--amber)">19%</div><div class="lbl">have at least <b>50%</b> of their tasks exposed</div></div>
+      </div>
+      <p style="margin-top:10px">“Exposed” means a model could cut the time, nothing more.</p>
+    </div>
+    <div class="step card teal">
+      <span class="tag">Eloundou et al. · Science 2024</span>
+      <div class="statrow" style="margin-top:10px">
+        <div class="statbox"><div class="num" style="color:var(--teal)">1.8%</div><div class="lbl">of jobs have more than half their tasks exposed to an <b>LLM alone</b></div></div>
+        <div class="statbox"><div class="num" style="color:var(--teal)">46%</div><div class="lbl">once <b>LLM-based software</b> is included</div></div>
+      </div>
+      <p style="margin-top:10px"><b>Same authors, new definition:</b> the peer-reviewed version changed the measure.</p>
+    </div>
+  </div>
+  <div class="step card indigo sm"><p><b>Always ask:</b> exposure of what, by which definition? The key critical-thinking stop of the lecture: same economy, 9% to 47% “at risk”, driven by the unit (occupation vs task) and the definition.</p></div>
+  <aside class="notes"><p>≈6 min · Eloundou et al. (preprint, 2023): about 80% of US workers have at least 10% of their tasks exposed to language models; about 19% have at least half. “Exposed” means a model could cut the time, nothing more. The peer-reviewed version (Science, 2024): 1.8% of jobs have more than half their tasks exposed to an LLM alone, 46% once LLM-based software is included. The numbers changed between preprint and peer review because the measure changed. Next slide lets students change the definition on the same 40-hour week.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="Four ways to count one week">
+
+  <span class="kicker">Act 6 · Interactive</span>
+  <h2>Same week, four ways to count</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <p class="stage-cap">Choose a definition. The highlighted value and the sentence below change; the week does not.</p>
+      <div class="btns">
+        <button class="btn on" data-count="time">Time-weighted</button>
+        <button class="btn" data-count="any">Any exposure</button>
+        <button class="btn" data-count="half">e ≥ 0.5 hours</button>
+        <button class="btn" data-count="full">Fully exposed</button>
+      </div>
+      <div class="wreadout" style="margin-top:4px">
+        <span>Definition</span><span class="val" id="count-val" style="font-size:24px">0.45</span>
+        <span>Expression</span><span class="val" id="count-expr" style="font-size:17px">18 / 40</span>
+      </div>
+      <p id="count-desc" style="font-size:19px;line-height:1.35">Every hour counts in proportion to its score. Half-exposed hours count ½.</p>
+      <p class="stage-cap">All four values come from the same six-task, 40-hour week in notebook Part 2.</p>
+    </div>
+    <div class="stack">
+      <canvas id="count-canvas" width="900" height="420"></canvas>
+      <div class="card amber sm"><p>In the studies, the same kind of choice — <b>unit, threshold, scope</b> — moves the headline from 9% to 47%, from 80% to 19%, and from 1.8% to 46%. Give the definition with the number.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Press each definition and ask: which number is “the” exposure of this week? None is wrong; each answers a different question. Time-weighted 18/40 = 0.45; tasks with any exposure 4/6 = 0.67; hours in tasks with e ≥ 0.5 = 24/40 = 0.60; tasks fully exposed 2/6 = 0.33. This is the concrete miniature of the measurement debate in the studies. Note: the “whole occupation” style of counting would label the job exposed if any task is exposed, which is why unit matters; here we only show the four definitions computed from the source scores.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 6 · Work and tasks" data-time="25 min" data-title="Large gains, jagged edge">
+
+  <span class="kicker">Act 6 · Field evidence</span>
+  <h2>Large gains, and a jagged edge</h2>
+  <div class="cols">
+    <div class="card teal sm">
+      <span class="tag">Field study 1 · Customer support</span>
+      <div class="statrow" style="margin:10px 0 8px">
+        <div class="statbox"><div class="num" style="color:var(--teal)">+14%</div><div class="lbl">average · issues resolved per hour</div></div>
+        <div class="statbox"><div class="num" style="color:var(--green)">+34%</div><div class="lbl">novice &amp; low-skilled</div></div>
+      </div>
+      <p><b>5,179 agents</b> with an AI assistant. Little effect for the most experienced (Brynjolfsson, Li &amp; Raymond).</p>
+      <p class="muted" style="margin-top:6px;font-size:17px">NBER w31161 (2023); QJE 2025.</p>
+    </div>
+    <div class="step card amber sm">
+      <span class="tag">Field study 2 · BCG consultants · 758</span>
+      <h3 style="margin-top:8px">Inside the frontier, better; outside, worse</h3>
+      <p>Inside the frontier (Dell’Acqua et al., 2023): <b>12.2%</b> more tasks, <b>25.1%</b> faster, <b>over 40%</b> higher quality.</p>
+      <p style="margin-top:6px">Outside it: <b>19 percentage points</b> less likely to reach a correct answer.</p>
+      <p class="muted" style="margin-top:6px;font-size:17px">HBS Working Paper 24-013. Two field studies, not surveys.</p>
+    </div>
+  </div>
+  <div class="step card indigo sm"><p><b>A skill:</b> knowing where the frontier runs in your own field. People using AI on a task outside its competence did worse than people without it, because they trusted a plausible wrong answer. The ridge is jagged — schematic in the source scene.</p></div>
+  <aside class="notes"><p>≈6 min · Two field studies, not surveys. Stress the second result: people using AI on a task outside its competence did worse than people without it, because they trusted a plausible wrong answer. The frontier is jagged; Case 3 in the worked-cases track computes illustrative baselines from these numbers. Sources: NBER w31161 (2023), QJE 2025; HBS Working Paper 24-013.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 7 · Balance and the profession" data-time="13 min" data-title="A list does not decide">
+
+  <span class="kicker">Act 7 · Advantages and disadvantages</span>
+  <h2>A list does not decide</h2>
+  <p class="lead">AI brings real benefits and real costs. Before weighing them, list them.</p>
+  <div class="cols">
+    <div class="card green sm">
+      <h3>What AI does well</h3>
+      <div class="two-list">
+        <p>Fewer human errors</p><p>Risky work</p><p>No fatigue or boredom</p><p>Huge calculations</p><p>Translation</p><p>Help with diagnosis</p><p>Better use of energy and resources</p>
+      </div>
+    </div>
+    <div class="step card coral sm">
+      <h3>What it can do badly</h3>
+      <div class="two-list">
+        <p>High cost</p><p>Weakened skills</p><p>Lost jobs</p><p>No empathy</p><p>Privacy risks</p><p>Bias copied from data</p><p>Isolation</p><p>Wrong answers delivered confidently</p>
+      </div>
+    </div>
+  </div>
+  <div class="step card indigo sm">
+    <span class="tag">The weights are ours</span>
+    <p style="margin-top:6px">Which side wins depends on the task, the stakes and whether the output can be checked. Deciding that is a human job, and a theme of weeks 3–6.</p>
+  </div>
+  <p class="stage-cap">Equal weights per item in the source scene: schematic — the list alone does not settle a balance.</p>
+  <aside class="notes"><p>≈5 min · From the notes, slides 60–64. Reveal advantages, then disadvantages, then the weight card. Ask: give one task where the balance tips clearly each way. Future uses named in the notes (slide 65): health (personal treatment, early diagnosis), education (personalised learning), transport (autonomous vehicles), research (drug discovery); concerns: jobs, data privacy and security, ethics. Do not let the list suggest a measured balance; the weights depend on task, stakes and checkability.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 7 · Balance and the profession" data-time="13 min" data-title="What stays with the scientist">
+
+  <span class="kicker">Act 7 · The profession</span>
+  <div class="q" style="font-size:38px">What stays with the <em>scientist</em>?</div>
+  <p class="lead">As generating gets cheap, the scarce part is judgement.</p>
+  <div class="cols">
+    <div class="card indigo">
+      <span class="tag">Harder to hand over</span>
+      <ul class="tick" style="margin-top:8px">
+        <li>Choosing the question</li>
+        <li>Choosing the model and its assumptions</li>
+        <li>Designing the measurement</li>
+        <li>Checking units, limits and controls</li>
+        <li>Taking responsibility</li>
+      </ul>
+    </div>
+    <div class="step card teal">
+      <span class="tag">What this course trains</span>
+      <ul class="tick" style="margin-top:8px">
+        <li>Using tools well (week 2)</li>
+        <li>Verifying output (week 3)</li>
+        <li>Integrity with sources (week 4)</li>
+        <li>Data and models (weeks 9–10)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="step card amber sm"><p><b>Invite a counter-argument:</b> the claim is specific — verification ability becomes more valuable as generation becomes cheap (the frontier and balance stops). What would make this claim false?</p></div>
+  <aside class="notes"><p>≈4 min · Keep it from becoming reassurance without content: the claim is specific — verification ability becomes more valuable as generation becomes cheap (the frontier and balance stops). Invite one counter-argument from the room before moving to the recap.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Recap" data-time="4 min" data-title="Recap">
+
+  <span class="kicker">Recap</span>
+  <h2>Test the behaviour, count the tasks</h2>
+  <div class="grid2">
+    <div class="card sm"><h3>Intelligence is hard to define</h3><p>So Turing tested behaviour: the imitation game replaces “can it think?” with a game.</p></div>
+    <div class="card sm"><h3>A job is a bundle of tasks</h3><p>AI changes some a lot, others barely, and the number depends on what you count.</p></div>
+  </div>
+  <div class="card amber">
+    <span class="tag predict">Exit question</span>
+    <p style="margin-top:8px;font-size:23px"><b>Name one task in your future job AI will change a lot, and one it will barely touch.</b></p>
+  </div>
+  <p class="muted" style="font-size:19px">Next week · Everyday AI tools and examples of correct use</p>
+  <aside class="notes"><p>≈4 min · Collect exit answers on paper; the best ones open week 2. Total source pacing ≈ 90 min: course 9 · mind 12 · history 12 · Turing 9 · kinds &amp; uses 10 · work 25 · balance 13. The worked-cases track is a separate workshop for the same week.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Recap" data-time="4 min" data-title="Sources and credits">
+
+  <span class="kicker">Sources and credits</span>
+  <h2>Sources and credits</h2>
+  <div class="cols credit">
+    <div class="stack">
+      <p><b>Content.</b> Adapted and fact-checked from the FEF3001 course notes “Yapay Zekaya Giriş, Hafta 1–2” (Week 1–2) and the course’s English Week 1 journey; course information from the official YTÜ course form (Ders Bilgi Formu, FEF3001).</p>
+      <p><b>Named sources in the stops.</b> Legg &amp; Hutter (2007, arXiv:0706.3639); A. M. Turing, “Computing Machinery and Intelligence”, Mind 59 (1950); Searle, Behavioral and Brain Sciences 3 (1980); Royal Society event, 7 June 2014; Jones &amp; Bergen (2025 preprint, arXiv:2503.23674); Lighthill report (UK, 1973); Tromp (2016); Autor, Levy &amp; Murnane (2003); Frey &amp; Osborne (2013); Arntz, Gregory &amp; Zierahn (OECD, 2016); Eloundou et al. (preprint 2023; Science 2024); Brynjolfsson, Li &amp; Raymond (NBER w31161, 2023; QJE 2025); Dell’Acqua et al. (HBS Working Paper 24-013, 2023).</p>
+      <p><b>Note.</b> All diagrams, cubes, bars and the frontier ridge are schematic illustrations unless a slide says otherwise; heights, cubes and weights are not measurements.</p>
+    </div>
+    <div class="stack">
+      <p><b>Images.</b> YTÜ logo from the course material.</p>
+      <p>Portraits via Wikimedia Commons: Aristotle — bust after Lysippos (Palazzo Altemps), public domain; Descartes — after Frans Hals, public domain; Turing — Elliott &amp; Fry, public domain; Searle — FranksValli, CC BY-SA 4.0. Portraits and the logo are used from the Week 1 source assets.</p>
+      <p><b>Worked cases.</b> Every number on the worked-cases slides is printed by <code>out/notebook.ipynb</code>; the animations in <code>out/media/</code> were rendered for this lesson.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Read the source list as the provenance map. Course facts are from the official form; the history and studies carry the names in the stops. Keep the credits slide faithful to the meta.js credits of the original Week 1 journey; only images actually used in this deck are listed.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Cases · Overview" data-time="5 min" data-title="Worked cases: overview">
+
+  <span class="kicker">Worked cases · Overview</span>
+  <h2>Four ways to reason about AI and work</h2>
+  <p class="lead">Each case follows the same path: <b>question → model → reasoning → result → check</b>. Predict first; then follow the walkthrough and the animation; then solve “Your turn”.</p>
+  <div class="grid2">
+    <div class="card teal sm"><h3>Case 1 · Score a chemist’s week</h3><p>Turn a 40-hour week into three honest exposure numbers: 0.45 by time, 0.67 of tasks with any exposure, 0.33 fully exposed.</p></div>
+    <div class="card indigo sm"><h3>Case 2 · Four headlines, one economy</h3><p>Why 47% vs 9%, 80% vs 19%, 1.8% vs 46%: unit, threshold and scope.</p></div>
+    <div class="card amber sm"><h3>Case 3 · Inside and outside the frontier</h3><p>Compute the gains and losses from two field studies; separate percent from percentage points.</p></div>
+    <div class="card coral sm"><h3>Case 4 · Classify tasks in the 2 × 2</h3><p>Place eight tasks in the Autor–Levy–Murnane framework and say which quadrant each technology reaches.</p></div>
+  </div>
+  <p class="muted" style="font-size:18px">All numbers are computed in <code>out/notebook.ipynb</code>. Each case has its own animation.</p>
+  <aside class="notes"><p>≈5 min · Explain the workshop rhythm: 2 min prediction, whole-class attempt, walkthrough with the notebook, animation, then Your turn. Students can open out/notebook.ipynb in Colab or Jupyter and run the checks themselves. Time budget: about 15 min per case.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Score a chemist's week" data-time="15 min" data-title="Case 1: question">
+
+  <span class="kicker">Case 1 · Question · Notebook Part 2</span>
+  <h2>How exposed is a chemist’s 40-hour week?</h2>
+  <div class="q">An illustrative research chemist works 40 hours in six tasks. What part of the week is exposed to an LLM alone?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px">Four of the six tasks have some exposure, but the 12 hours of sample preparation and instrument work have none. Will the time-weighted exposure be <b>above or below 0.5</b>?</p></div>
+    <div class="card teal sm"><span class="tag setup">What you need</span>
+      <p style="margin-top:6px">Exposure score e: 1 if an LLM alone could cut the task’s time a lot; 0.5 if only with extra tools; 0 if not at all. The scores are our judgement.</p>
+      <table class="compact" style="margin-top:6px"><tbody>
+        <tr><td>Literature search &amp; reading</td><td>6 h</td></tr>
+        <tr><td>Writing reports &amp; papers</td><td>6 h</td></tr>
+        <tr><td>Sample prep &amp; instruments</td><td>12 h</td></tr>
+        <tr><td>Data analysis &amp; plotting</td><td>8 h</td></tr>
+        <tr><td>Planning experiments</td><td>4 h</td></tr>
+        <tr><td>Meetings, teaching, supervision</td><td>4 h</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Take a show of hands for “above 0.5” and “below 0.5” before showing any scores. Common reasoning error: using the 4-of-6 task fraction and answering 0.67 to a question about hours. The next slide reveals the scores.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Score a chemist's week" data-time="15 min" data-title="Case 1: walkthrough">
+
+  <span class="kicker">Case 1 · Walkthrough</span>
+  <h2>Weight each task by its hours</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="card indigo sm"><span class="tag setup">Setup</span>
+        <table class="compact" style="margin-top:6px"><thead><tr><th>Task</th><th>h</th><th>e</th><th>h·e</th></tr></thead><tbody>
+          <tr><td>Literature search</td><td>6</td><td>1</td><td>6</td></tr>
+          <tr><td>Writing reports</td><td>6</td><td>1</td><td>6</td></tr>
+          <tr><td>Sample prep &amp; instruments</td><td>12</td><td>0</td><td>0</td></tr>
+          <tr><td>Data analysis &amp; plotting</td><td>8</td><td>0.5</td><td>4</td></tr>
+          <tr><td>Planning experiments</td><td>4</td><td>0.5</td><td>2</td></tr>
+          <tr><td>Meetings, teaching</td><td>4</td><td>0</td><td>0</td></tr>
+        </tbody></table>
+      </div>
+      <div class="step card amber sm"><span class="tag model">Model</span><p style="margin-top:6px;font-size:21px">$E_{\text{time}} = \dfrac{\sum_i h_i e_i}{\sum_i h_i} = \dfrac{6+6+0+4+2+0}{40} = \dfrac{18}{40}$</p></div>
+      <div class="step card green sm"><span class="tag check">Check</span><p style="margin-top:6px">Hours sum to 40; weighted exposed hours 18 ≤ 40. The 12 hours of sample preparation carry e = 0. Half-exposed hours count ½.</p></div>
+    </div>
+    <div class="stack">
+      <pre class="out step">total hours = 40 h
+weighted exposed hours = 18 h
+E_time = 18 / 40 = 0.45
+tasks with any exposure = 4 / 6 = 0.67
+tasks fully exposed = 2 / 6 = 0.33
+hours in tasks with e &gt;= 0.5 = 24 / 40 = 0.60</pre>
+      <pre class="out step">data analysis 0.5 -&gt; 1: 22 / 40 = 0.55
+planning 0.5 -&gt; 0:      16 / 40 = 0.40
+writing reports 1 -&gt; 0.5: 15 / 40 = 0.38</pre>
+      <div class="step card coral xs"><span class="tag warn">Read the three numbers together</span><p style="margin-top:6px">0.45 = time-weighted exposure; 0.67 = 4 of 6 tasks with any exposure; 0.33 = 2 of 6 tasks fully exposed. Same week, three honest numbers; never quote one without its definition.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min · Reveal in order: Setup table → Model formula → Reasoning arithmetic (Σ hᵢeᵢ = 18) → Result output → Check. Then reveal sensitivity: raising data analysis 0.5→1 gives 22/40 = 0.55; lowering planning 0.5→0 gives 16/40 = 0.40. Emphasise that the scores are judgement, not measurement. Full notebook output is in Part 2.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Score a chemist's week" data-time="15 min" data-title="Case 1: animation">
+
+  <span class="kicker">Case 1 · Animation</span>
+  <h2>Score a chemist’s 40-hour week</h2>
+  <video src="media/c1_chemist_week.mp4" poster="media/c1_chemist_week.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>≈2 min · Pause at the weighted-hours bar: why are the half-exposed bars (amber) half the size of fully exposed bars (teal)? Pause again at the Check stage and ask what happens to the headline if writing reports drops from 1 to 0.5. Play at 0.75× if students are copying the table.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Score a chemist's week" data-time="15 min" data-title="Your turn 1">
+
+  <span class="kicker">Case 1 · Your turn</span>
+  <h2>Your turn: move one score</h2>
+  <div class="qbox">If writing reports &amp; papers drops from e = 1 to e = 0.5, what is the time-weighted exposure?</div>
+  <div class="cols">
+    <pre class="code">scores_turn = score.copy()
+scores_turn[1] = 0.5
+answer = None   # replace with the value rounded to 2 decimals
+
+check("Your turn 2", answer == round(e_time(scores_turn), 2))</pre>
+    <div class="stack">
+      <div class="card indigo sm"><h3>Hints</h3><ul><li>The 6-hour writing task now contributes 6 × 0.5 = 3 weighted hours.</li><li>The weighted sum becomes 6 + 3 + 0 + 4 + 2 + 0 = 15.</li><li>Divide by the total 40 hours and round to two decimals.</li></ul></div>
+      <div class="step answer"><b>Answer:</b> 15 / 40 = <b>0.38</b>. Compare with the source 0.45: a single judgement about one 6-hour task moves the headline from 0.45 to 0.38.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Let students compute before revealing the answer. Common mistakes: forgetting to halve the 6 hours (keeping 6 instead of 3 → 18/40 = 0.45), or dividing by the number of tasks (15/6). In the notebook, Part 2 sensitivity prints “writing reports 1 -&gt; 0.5: 15 / 40 = 0.38”. Your turn check in notebook Part 2: answer == round(e_time(scores_turn), 2).</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Four headlines, one economy" data-time="15 min" data-title="Case 2: question">
+
+  <span class="kicker">Case 2 · Question · Notebook Part 3</span>
+  <h2>Why do credible estimates range from 1.8% to 80%?</h2>
+  <div class="q">Four studies measure exposure to AI in the same US economy. Are 47% and 9% contradicting one another?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px">Which gap is bigger: <b>47% vs 9%</b>, or <b>1.8% vs 46%</b>? What could explain a gap of this size without anyone making an arithmetic error?</p></div>
+    <div class="card teal sm"><span class="tag setup">The four studies</span>
+      <ul style="margin-top:6px">
+        <li><b>Frey &amp; Osborne (2013):</b> 47% — whole occupations.</li>
+        <li><b>Arntz, Gregory &amp; Zierahn (OECD, 2016):</b> 9% — tasks within jobs.</li>
+        <li><b>Eloundou et al. (preprint 2023):</b> 80% at ≥10%, 19% at ≥50% of tasks exposed.</li>
+        <li><b>Eloundou et al. (Science 2024):</b> 1.8% LLM alone, 46% with LLM-based software.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Collect predictions: most students notice that 47 vs 9 is about 5× while 1.8 vs 46 is about 26×. Let them guess the reasons before the walkthrough: unit of counting (occupation vs task), threshold on tasks (≥10% vs ≥50%), and scope/definition (LLM alone vs LLM-based software; preprint vs peer-reviewed measure).</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Four headlines, one economy" data-time="15 min" data-title="Case 2: walkthrough">
+
+  <span class="kicker">Case 2 · Walkthrough</span>
+  <h2>A headline is a question with a unit</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card sm"><span class="tag model">Model</span><p style="margin-top:6px">Headline = <b>unit of counting</b> × <b>threshold / definition</b> × <b>scope</b>. Before comparing two numbers, write down all three.</p></div>
+      <div class="step card indigo sm"><span class="tag">47% vs 9% · unit</span><p style="margin-top:6px">Whole occupations at high risk (Frey &amp; Osborne, 2013) vs tasks within jobs (Arntz et al., OECD 2016).</p></div>
+      <div class="step card amber sm"><span class="tag">80% vs 19% · threshold</span><p style="margin-top:6px">US workers with ≥10% of tasks exposed vs ≥50% of tasks exposed (Eloundou et al., preprint 2023).</p></div>
+      <div class="step card teal sm"><span class="tag">1.8% vs 46% · scope</span><p style="margin-top:6px">Jobs with &gt;50% of tasks exposed to an LLM alone vs with LLM-based software (Science 2024). Same authors, new definition.</p></div>
+      <div class="step card green sm"><span class="tag check">Check</span><p style="margin-top:6px">“Exposed” means a model could cut the time, nothing more. It does not mean the worker is replaced.</p></div>
+    </div>
+    <div class="stack">
+      <pre class="out step">47 / 9 = 5.2x
+46 / 1.8 = 25.6x
+80 - 19 = 61 percentage points
+46 - 1.8 = 44.2 percentage points</pre>
+      <table class="compact step">
+        <thead><tr><th>Pair</th><th>What changed</th></tr></thead>
+        <tbody>
+          <tr><td>47% vs 9%</td><td>unit: occupation vs task</td></tr>
+          <tr><td>80% vs 19%</td><td>threshold: ≥10% vs ≥50%</td></tr>
+          <tr><td>1.8% vs 46%</td><td>scope: LLM alone vs with software</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min · Reveal one pair card at a time, asking after each: is this a contradiction or a different question? Notebook Part 3 prints all six study numbers and the ratios 47/9 = 5.2x and 46/1.8 = 25.6x, plus 80 − 19 = 61 pp and 46 − 1.8 = 44.2 pp. Stress the key sentence from the source notes: same economy, 9% to 47% “at risk”, driven by the unit (occupation vs task) and the definition.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Four headlines, one economy" data-time="15 min" data-title="Case 2: animation">
+
+  <span class="kicker">Case 2 · Animation</span>
+  <h2>Four headlines, one economy</h2>
+  <video src="media/c2_headlines.mp4" poster="media/c2_headlines.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>≈2 min · Pause after the first pair (47% vs 9%) and ask which bar would move if the unit changed. Pause at the final Check frame and have students name the three questions: unit, threshold, scope. Emphasise the axis is 0–100% in every frame so the bar heights are comparable.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Four headlines, one economy" data-time="15 min" data-title="Your turn 2">
+
+  <span class="kicker">Case 2 · Your turn</span>
+  <h2>Your turn: name what changed</h2>
+  <div class="qbox">Match each pair of numbers to the thing that changed between them.</div>
+  <div class="cols">
+    <pre class="code">answer = {"47 vs 9": None, "80 vs 19": None, "1.8 vs 46": None}
+# choices: "unit", "threshold", "scope"
+
+check("Your turn 3", answer == {"47 vs 9": "unit",
+    "80 vs 19": "threshold", "1.8 vs 46": "scope"})</pre>
+    <div class="stack">
+      <div class="card indigo sm"><h3>Hints</h3><ul><li>“47% vs 9%” compares a whole occupation with a task inside a job.</li><li>“80% vs 19%” changes the cut-off on the share of tasks.</li><li>“1.8% vs 46%” changes what tool is allowed in the definition.</li></ul></div>
+      <div class="step answer"><b>Answer:</b> 47 vs 9 → <b>unit</b>; 80 vs 19 → <b>threshold</b>; 1.8 vs 46 → <b>scope</b>. The peer-reviewed Science 2024 version changed the measure, so the 1.8% and 46% numbers are not the preprint's 19%.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Common mistake: calling 47 vs 9 a “definition” difference — press for the sharper word: the unit of counting is the occupation vs the task. Also clarify that the Eloundou preprint (2023) and Science (2024) numbers come from different measures; the 19% and 46% are not directly interchangeable.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Inside and outside the frontier" data-time="15 min" data-title="Case 3: question">
+
+  <span class="kicker">Case 3 · Question · Notebook Part 4</span>
+  <h2>When does an AI assistant help — and when does it hurt?</h2>
+  <div class="q">Two field studies measured real workers using an AI assistant. When does performance rise, and when does it fall?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px">(a) Does the gain rise or fall with worker experience?<br>(b) If the assistant is used on a task outside its competence, does accuracy go up or down?</p></div>
+    <div class="card teal sm"><span class="tag setup">Two field studies</span>
+      <p style="margin-top:6px"><b>Customer support:</b> 5,179 agents; issues resolved per hour with an AI assistant (Brynjolfsson, Li &amp; Raymond).</p>
+      <p style="margin-top:6px"><b>BCG consultants:</b> 758 consultants; tasks inside and outside the AI’s frontier (Dell’Acqua et al., 2023).</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Take predictions on both questions. Many students expect gains to be largest for experienced workers; the study found the opposite (+34% for novice and low-skilled, little effect for the most experienced). Many expect AI to help everywhere; the BCG study found worse accuracy outside the frontier. Source notes: NBER w31161 (2023), QJE 2025; HBS Working Paper 24-013.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Inside and outside the frontier" data-time="15 min" data-title="Case 3: walkthrough">
+
+  <span class="kicker">Case 3 · Walkthrough</span>
+  <h2>Read the effect size — and its scale</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card teal xs"><span class="tag setup">Setup · customer support</span><p style="margin-top:5px"><b>5,179 agents.</b> Issues resolved per hour rose <b>14%</b> on average and <b>34%</b> for novice and low-skilled workers, with little effect for the most experienced.</p></div>
+      <div class="step card amber xs"><span class="tag model">Model · BCG inside frontier</span><p style="margin-top:5px"><b>758 consultants.</b> Inside the frontier: <b>12.2%</b> more tasks, <b>25.1%</b> faster, <b>over 40%</b> higher quality. Outside it: <b>19 percentage points</b> less likely to reach a correct answer.</p></div>
+      <div class="step card green xs"><span class="tag check">Check · percent vs percentage points</span><p style="margin-top:5px">“25.1% faster” multiplies time by 0.749: 60 min → 44.94 min. “−19 pp” subtracts 19 points from the baseline: 70% → 51%, not 70% × 0.81 = 56.7%.</p></div>
+      <div class="step card indigo xs"><span class="tag">Transfer</span><p style="margin-top:5px">The same arithmetic works on any baseline: 80 min × 0.749 = 59.92 min; 60% − 19 pp = 41%. The frontier is jagged; the skill is knowing where it runs in your field.</p></div>
+    </div>
+    <div class="stack">
+      <pre class="out step">Sources: NBER w31161 (2023), QJE 2025; HBS WP 24-013 (2023)
+Customer support (Brynjolfsson, Li &amp; Raymond):
+  agents = 5179
+  average gain = +14% issues resolved per hour
+  novice &amp; low-skilled gain = +34% issues resolved per hour
+BCG consultants (Dell&#x27;Acqua et al., 2023):
+  consultants = 758
+  inside frontier: +12.2% tasks, 25.1% faster, over 40% higher quality
+  outside frontier: -19 percentage points correct</pre>
+      <pre class="out step">Illustrative baselines (arithmetic only):
+20 issues/hour, +14%  -&gt; 22.8 issues/hour
+20 issues/hour, +34%  -&gt; 26.8 issues/hour
+10 tasks, +12.2%      -&gt; 11.22 tasks
+60 min, 25.1% faster  -&gt; 44.94 min
+70% correct, -19 pp   -&gt; 51% correct
+80 min, 25.1% faster  -&gt; 59.92 min
+60% correct, -19 pp   -&gt; 41% correct
+time factor: 1 - 0.251 = 0.749  (time falls to 74.9% of baseline)
+wrong relative scaling: 70% x 0.81 = 56.7% (not 51%)
+wrong relative scaling: 60% x 0.81 = 48.6% (not 41%)</pre>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min · Reveal facts first, then the baselines. The problem's baselines (20 issues/hour, 10 tasks, 60 min, 70% correct) are illustrative arithmetic, labelled as such in the notebook, not measured baselines from the studies. Stress “25.1% faster” reduces time to 74.9% of the baseline; “19 percentage points less likely” is not a relative 19% drop. The transfer numbers (80→59.92; 60→41) are also the Your turn answers.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Inside and outside the frontier" data-time="15 min" data-title="Case 3: animation">
+
+  <span class="kicker">Case 3 · Animation</span>
+  <h2>Inside and outside the frontier</h2>
+  <video src="media/c3_frontier.mp4" poster="media/c3_frontier.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>≈2 min · Pause on the ridge schematic (labelled schematic, not a measurement) and ask students to describe what “outside the frontier” means in their own discipline. Pause on the baseline bar comparison and ask why the same 19 points look different on a 60% baseline. Note the animation's arithmetic lines match notebook Part 4.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Inside and outside the frontier" data-time="15 min" data-title="Your turn 3">
+
+  <span class="kicker">Case 3 · Your turn</span>
+  <h2>Your turn: two new baselines</h2>
+  <div class="qbox">A consultant takes 80 min on a task inside the frontier. Another task has baseline accuracy 60% outside the frontier.</div>
+  <div class="cols">
+    <pre class="code">new_time = None      # 80 min, 25.1% faster
+new_accuracy = None  # 60%, 19 percentage points less likely
+
+check("Your turn 4",
+      new_time == round(80 * (1 - faster / 100), 2)
+      and new_accuracy == 60 + outside_pp)</pre>
+    <div class="stack">
+      <div class="card indigo sm"><h3>Hints</h3><ul><li>“25.1% faster” means time × (1 − 0.251) = time × 0.749.</li><li>“19 percentage points less likely” means subtract 19 from the percentage.</li><li>Keep the units: minutes for time, percent for accuracy.</li></ul></div>
+      <div class="step answer"><b>Answers:</b> 80 × 0.749 = <b>59.92 min</b>; 60% − 19 pp = <b>41%</b> correct.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Common mistakes: for time, subtracting 25.1% of 80 gives the same 59.92 min because a percent decrease multiplies by 0.749 — ask students to state the model explicitly as time × (1 − 0.251). For accuracy, multiplying 60 × 0.81 = 48.6% is the common wrong answer: the source reports percentage points, so subtract 19 to get 41%. Notebook Part 4 prints both values.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Classify tasks in the 2×2" data-time="15 min" data-title="Case 4: question">
+
+  <span class="kicker">Case 4 · Question · Notebook Part 5</span>
+  <h2>Which quadrant did each technology reach?</h2>
+  <div class="q">Cross routine–non-routine with cognitive–manual. Where do eight tasks sit, and which quadrant did earlier computers take compared with language models?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px">Which quadrant was the target of earlier computerisation? Which quadrant is newly reached by language models? Place <i>writing</i> and <i>repetitive pipetting</i> before you see the grid.</p></div>
+    <div class="card teal sm"><span class="tag setup">What you need</span>
+      <p style="margin-top:6px"><b>Axes</b> (Autor, Levy &amp; Murnane, 2003): routine vs non-routine; cognitive vs manual.</p>
+      <p style="margin-top:6px"><b>Eight tasks:</b> bookkeeping · data entry · writing · programming · assembly-line work · repetitive pipetting · sample preparation · repairing an instrument.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈3 min · Give students one minute to sketch a 2 × 2 and place writing and repetitive pipetting. The words “routine” and “manual” are often conflated; the axes separate them. In the source scene, earlier computerisation lit up the routine column; language models reach the non-routine cognitive quadrant; robots and lab automation act on the manual row.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Classify tasks in the 2×2" data-time="15 min" data-title="Case 4: walkthrough">
+
+  <span class="kicker">Case 4 · Walkthrough</span>
+  <h2>The task framework, filled in</h2>
+  <div class="cols w64">
+    <div class="grid2">
+      <div class="card sm" style="border-left:6px solid var(--teal)"><b>Routine · cognitive</b><p class="muted" style="margin-top:4px">bookkeeping<br>data entry</p></div>
+      <div class="card sm" style="border-left:6px solid var(--amber)"><b>Non-routine · cognitive</b><p class="muted" style="margin-top:4px">writing<br>programming</p></div>
+      <div class="card sm" style="border-left:6px solid var(--teal)"><b>Routine · manual</b><p class="muted" style="margin-top:4px">assembly-line work<br>repetitive pipetting</p></div>
+      <div class="card sm" style="border-left:6px solid var(--amber)"><b>Non-routine · manual</b><p class="muted" style="margin-top:4px">sample preparation<br>repairing an instrument</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card teal sm"><span class="tag">Reasoning</span><p style="margin-top:5px">Earlier computers took the <b>routine</b> column: tasks writable as explicit rules. Language models reach the <b>non-routine cognitive</b> quadrant: writing, summarising, programming.</p></div>
+      <pre class="out step">routine tasks = 4 / 8 = 0.50
+non-routine cognitive tasks = 2 / 8 = 0.25
+manual tasks = 4 / 8 = 0.50</pre>
+      <div class="step card green xs"><span class="tag check">Check</span><p style="margin-top:5px">Counts: routine 4/8 = 0.50; non-routine cognitive 2/8 = 0.25; manual 4/8 = 0.50. The grid classifies tasks, not jobs: one job is a bundle across quadrants.</p></div>
+      <div class="step card indigo xs"><span class="tag">Transfer</span><p style="margin-top:5px">Robots and lab automation act on the manual row (sample preparation, repairing an instrument); language models act on the cognitive row. The same person’s week spans several quadrants.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈6 min · Reveal the filled grid first, then the counts. The source scene gives 11 example tasks; this worked case uses 8 of them (2 per quadrant) so the fractions are simple. Notebook Part 5 prints all four quadrant lists and the summary counts. Ask students which quadrant their own lab week occupies most.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Classify tasks in the 2×2" data-time="15 min" data-title="Case 4: animation">
+
+  <span class="kicker">Case 4 · Animation</span>
+  <h2>Classify tasks in the 2 × 2 framework</h2>
+  <video src="media/c4_tasks_2x2.mp4" poster="media/c4_tasks_2x2.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>≈2 min · Pause after the routine column lights up: ask why “routine cognitive” tasks are the classic target of explicit rules. Pause again when non-routine cognitive lights up: what changed with language models? Ask students to name one task from their own week in each of the four quadrants.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Classify tasks in the 2×2" data-time="15 min" data-title="Your turn 4">
+
+  <span class="kicker">Case 4 · Your turn</span>
+  <h2>Your turn: classify four lab tasks</h2>
+  <div class="qbox">Use the same four quadrants to classify these tasks from a chemistry lab.</div>
+  <div class="cols">
+    <pre class="code">answer = {
+    "entering readings into a fixed template": None,
+    "writing a lab report": None,
+    "assembling sample tubes on a rack": None,
+    "fixing a blocked spectrometer": None,
+}
+# keys: "RC" routine cognitive, "NRC" non-routine cognitive,
+#       "RM" routine manual, "NRM" non-routine manual
+
+check("Your turn 5", answer == {
+    "entering readings into a fixed template": "RC",
+    "writing a lab report": "NRC",
+    "assembling sample tubes on a rack": "RM",
+    "fixing a blocked spectrometer": "NRM",
+})</pre>
+    <div class="stack">
+      <div class="card indigo sm"><h3>Hints</h3><ul><li>Ask two separate questions: can the task be written as explicit rules? Does it need hands or mainly thinking?</li><li>“Fixed template” and “a rack” are clues about routine repetition.</li><li>Fixing a blocked instrument is manual and non-routine — the fault is not known in advance.</li></ul></div>
+      <div class="step answer"><b>Answers:</b> fixed template → RC; lab report → NRC; sample tubes on a rack → RM; blocked spectrometer → NRM.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Common mistake: putting “writing a lab report” in routine cognitive because it feels like a standard assignment; it is non-routine cognitive, the quadrant language models newly reach. “Fixing a blocked spectrometer” is non-routine manual (repairing an instrument). Notebook Part 5 has the check.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Cases · Wrap-up" data-time="5 min" data-title="What the four cases share">
+
+  <span class="kicker">Worked cases · Wrap-up</span>
+  <h2>What the four cases share</h2>
+  <div class="grid2">
+    <div class="card teal sm"><h3>1 · Give the definition with the number</h3><p>A 40-hour week gives 0.45 by time, 0.67 of tasks with any exposure, 0.33 fully exposed. Scores are judgement; re-score and the number moves.</p></div>
+    <div class="card indigo sm"><h3>2 · Name unit, threshold and scope</h3><p>47% vs 9% is unit; 80% vs 19% is threshold; 1.8% vs 46% is scope. “Exposed” is not “replaced”.</p></div>
+    <div class="card amber sm"><h3>3 · Watch the scale</h3><p>Percent changes multiply a baseline; percentage-point changes add or subtract. Inside the frontier better, outside worse: −19 pp.</p></div>
+    <div class="card coral sm"><h3>4 · Classify the task, not the job</h3><p>Earlier computers took routine tasks; language models reach non-routine cognitive tasks. A job is a bundle across quadrants.</p></div>
+  </div>
+  <div class="card indigo sm"><p><b>Homework:</b> open <code>out/notebook.ipynb</code>, run Parts 1–5, and fill in the five <code>Your turn</code> checks. Exit question from the lecture: name one task in your future job AI will change a lot, and one it will barely touch.</p></div>
+  <aside class="notes"><p>≈5 min · Ask students to state which case felt most slippery and why. Point out that the notebook's Your turn checks print “✗ not yet” until the student replaces None; solutions are in the speaker notes of each Your turn slide and in the notebook outputs. Do not collect homework unless the instructor asks.</p></aside>
+</section>
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous step / slide</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked cases</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- minimal Python highlighting for pre.code ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW = /^(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|try|except|None|True|False|pass|lambda)$/;
+$$('pre.code').forEach(p => {
+  p.innerHTML = p.textContent.replace(/(#.*$)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*(?:e-?\d+)?)\b|([A-Za-z_]\w*)|([\s\S])/gm,
+    (m, com, str, num, word, other) => com ? `<span class="com">${esc(com)}</span>` : str ? `<span class="str">${esc(str)}</span>`
+      : num ? `<span class="num">${num}</span>` : word ? (KW.test(word) ? `<span class="kw">${word}</span>` : word) : esc(other));
+});
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function fitPre(p){ // shrink wide code until it fits its column (floor 14px)
+  let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 14) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open); $('#b-' + id)?.classList.toggle('on', open);
+  $$('footer .btn').forEach(b => { if (b.id !== 'b-' + id) b.classList.remove('on'); }); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture track' : 'Worked cases track'}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') $$('.overlay').forEach(x => x.classList.remove('open'));
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F', shade:'#E9E4D8', paper:'#F6F3EC' };
+
+/* ---------- Widget A: re-score a chemist's week ---------- */
+const CH_NAMES = ['Literature search & reading','Writing reports & papers','Sample prep & instruments','Data analysis & plotting','Planning experiments','Meetings, teaching, supervision'];
+const CH_HOURS = [6, 6, 12, 8, 4, 4];
+const CH_SRC = [1, 1, 0, 0.5, 0.5, 0];
+let chScores = CH_SRC.slice();
+function drawChemist(){
+  const cv = $('#chem-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  const pl = 300, pr = 190, pt = 24, pb = 44;
+  const rowH = (H - pt - pb) / 6, bw = W - pl - pr, maxH = 12;
+  let sum = 0, any = 0, full = 0;
+  c.textBaseline = 'middle';
+  for (let i = 0; i < 6; i++) {
+    const e = chScores[i], y = pt + i * rowH + rowH / 2;
+    sum += CH_HOURS[i] * e; if (e > 0) any++; if (e === 1) full++;
+    c.fillStyle = COL.ink; c.font = '18px Inter, Helvetica, Arial, sans-serif'; c.textAlign = 'right';
+    c.fillText(CH_NAMES[i], pl - 14, y);
+    const fullW = bw * CH_HOURS[i] / maxH;
+    const bx = pl;
+    c.fillStyle = '#EFEBE0'; c.fillRect(bx, y - 13, fullW, 26);
+    const col = e === 1 ? COL.teal : (e === 0.5 ? COL.amber : '#B9B3A5');
+    if (e > 0) { c.fillStyle = col; c.fillRect(bx, y - 13, fullW * e, 26); }
+    c.strokeStyle = COL.rule; c.lineWidth = 1; c.strokeRect(bx, y - 13, fullW, 26);
+    c.fillStyle = e === 1 ? COL.teal : (e === 0.5 ? COL.amber : COL.muted);
+    c.font = '600 17px "JetBrains Mono", Menlo, monospace'; c.textAlign = 'left';
+    c.fillText(`${CH_HOURS[i]} h × ${e} = ${(CH_HOURS[i]*e).toFixed(1)}`, bx + bw + 12, y);
+  }
+  c.fillStyle = COL.muted; c.font = '15px Inter, Helvetica, Arial, sans-serif'; c.textAlign = 'center';
+  c.fillText('task hours (bar length) · exposed part filled (score e)', pl + bw / 2, H - 14);
+  const et = sum / 40;
+  $('#ch-sum').textContent = `${sum.toFixed(1)} h`;
+  $('#ch-et').textContent = `${et.toFixed(2)}`;
+  $('#ch-any').textContent = `${any} / 6 = ${(any/6).toFixed(2)}`;
+  $('#ch-full').textContent = `${full} / 6 = ${(full/6).toFixed(2)}`;
+  const d = et - 0.45;
+  $('#ch-verdict').innerHTML = Math.abs(d) < 1e-9
+    ? '<span class="ok">Source scoring: E<sub>time</sub> = 0.45.</span> Move one score and watch the number.'
+    : `<b>Changed:</b> E<sub>time</sub> = ${et.toFixed(2)} (${d > 0 ? '+' : ''}${d.toFixed(2)} vs source 0.45). The same 40 hours now give a different headline.`;
+}
+$$('.ch-slider').forEach(inp => inp.addEventListener('input', () => {
+  const i = +inp.dataset.i; chScores[i] = +inp.value;
+  $('#ch-v' + i).textContent = (+inp.value).toFixed(1);
+  drawChemist();
+}));
+const chReset = $('#ch-reset');
+if (chReset) chReset.onclick = () => {
+  chScores = CH_SRC.slice();
+  $$('.ch-slider').forEach(inp => { const i = +inp.dataset.i; inp.value = CH_SRC[i]; $('#ch-v' + i).textContent = CH_SRC[i].toFixed(1); });
+  drawChemist();
+};
+
+/* ---------- Widget B: same week, four ways to count ---------- */
+const COUNT_DEFS = {
+  time: { label:'Time-weighted exposure', value:18/40, expr:'Σ hᵢ eᵢ / Σ hᵢ = 18 / 40 = 0.45', desc:'Every hour counts in proportion to its score. Half-exposed hours count ½.' },
+  any: { label:'Tasks with any exposure', value:4/6, expr:'4 / 6 = 0.67', desc:'Counts tasks, not hours: a 4-hour task weighs the same as a 12-hour task.' },
+  half: { label:'Hours in tasks with e ≥ 0.5', value:24/40, expr:'(6 + 6 + 8 + 4) / 40 = 24 / 40 = 0.60', desc:'A threshold on hours: tasks with score at least 0.5 are counted whole.' },
+  full: { label:'Tasks fully exposed', value:2/6, expr:'2 / 6 = 0.33', desc:'Only tasks with score e = 1 are counted.' }
+};
+const COUNT_MARKS = [['full', 2/6], ['time', 18/40], ['half', 24/40], ['any', 4/6]];
+let countKey = 'time';
+function drawCount(){
+  const cv = $('#count-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  const pl = 70, pr = 70, top = 78, bw = W - pl - pr;
+  // 40-hour task strip
+  c.fillStyle = COL.muted; c.font = '17px Inter, Helvetica, Arial, sans-serif'; c.textAlign = 'left';
+  c.fillText('The same 40-hour week:', pl, 34);
+  let x = pl;
+  const cols = ['#0F7C80', '#0F7C80', '#C9C3B5', '#E0A63C', '#E0A63C', '#C9C3B5'];
+  const hrs = [6, 6, 12, 8, 4, 4];
+  for (let i = 0; i < 6; i++) {
+    const w = bw * hrs[i] / 40;
+    c.fillStyle = cols[i]; c.fillRect(x, 48, w - 2, 20);
+    x += w;
+  }
+  // scale 0..1
+  const y = 190, h = 56;
+  c.fillStyle = '#EFEBE0'; c.fillRect(pl, y, bw, h);
+  c.strokeStyle = COL.rule; c.lineWidth = 1; c.strokeRect(pl, y, bw, h);
+  for (let k = 0; k <= 4; k++) {
+    const v = k / 4, px = pl + bw * v;
+    c.beginPath(); c.moveTo(px, y + h); c.lineTo(px, y + h + 9); c.strokeStyle = COL.muted; c.stroke();
+    c.fillStyle = COL.muted; c.font = '16px "JetBrains Mono", Menlo, monospace'; c.textAlign = 'center';
+    c.fillText(v.toFixed(2), px, y + h + 28);
+  }
+  const def = COUNT_DEFS[countKey];
+  // selected bar
+  c.fillStyle = COL.indigo; c.fillRect(pl, y, bw * def.value, h);
+  // markers
+  const colsM = { full: COL.coral, time: COL.indigo, half: COL.amber, any: COL.teal };
+  for (const [key, v] of COUNT_MARKS) {
+    const px = pl + bw * v;
+    const sel = key === countKey;
+    c.beginPath(); c.arc(px, y + h / 2, sel ? 11 : 6, 0, Math.PI * 2);
+    c.fillStyle = sel ? COL.ink : colsM[key]; c.fill();
+    c.strokeStyle = COL.paper; c.lineWidth = sel ? 3 : 2; c.stroke();
+    c.fillStyle = sel ? COL.ink : COL.muted; c.font = sel ? '700 18px "JetBrains Mono", Menlo, monospace' : '15px "JetBrains Mono", Menlo, monospace';
+    c.textAlign = 'center'; c.fillText(v.toFixed(2), px, y - (sel ? 26 : 16));
+  }
+  c.fillStyle = COL.ink; c.font = '700 24px Inter, Helvetica, Arial, sans-serif'; c.textAlign = 'left';
+  c.fillText(def.label, pl, 306);
+  c.fillStyle = COL.indigo; c.font = '600 22px "JetBrains Mono", Menlo, monospace';
+  c.fillText(def.expr + ' = ' + def.value.toFixed(2), pl, 342);
+  c.fillStyle = COL.muted; c.font = '18px Inter, Helvetica, Arial, sans-serif';
+  c.fillText(def.desc, pl, 376);
+  $('#count-val').textContent = def.value.toFixed(2);
+  $('#count-expr').textContent = def.expr;
+  $('#count-desc').textContent = def.desc;
+}
+$$('[data-count]').forEach(b => b.onclick = () => {
+  countKey = b.dataset.count;
+  $$('[data-count]').forEach(x => x.classList.toggle('on', x === b));
+  drawCount();
+});
+
+/* ---------- Widget C: how wide is an intelligence? ---------- */
+const CAP_TASKS = ['chess','Go','translation','face recognition','route finding','recommendations','tying shoelaces','consoling a friend','designing an experiment','fixing a bike','teaching a child','driving in snow'];
+const CAP_DATA = {
+  human: { label:'Human', vals: CAP_TASKS.map(() => 1.0), col: COL.green, desc:'A person is moderate at almost everything: human level across the ring of tasks.' },
+  narrow: { label:'Narrow AI', vals: [1.0, 1.05, 0.48, 0.70, 0.80, 0.56, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], col: COL.teal, desc:'Narrow AI: one task each — superhuman at Go or chess, useless at shoelaces. Almost all AI in use today.' },
+  general: { label:'General AI', vals: CAP_TASKS.map(() => 1.04), col: COL.amber, desc:'General AI (AGI): nearly any cognitive task a human can. It does not exist yet; whether and when is debated.' },
+  super: { label:'Superintelligence', vals: CAP_TASKS.map(() => 1.45), col: COL.coral, desc:'Superintelligence: a theoretical level above human ability everywhere; hardest social, ethical and safety questions.' }
+};
+let capKey = 'narrow';
+function drawCapability(){
+  const cv = $('#cap-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  const pl = 270, pr = 44, pt = 26, pb = 44;
+  const bw = W - pl - pr, maxV = 1.55;
+  const rowH = (H - pt - pb) / CAP_TASKS.length;
+  // grid ticks
+  for (const v of [0, 0.5, 1.0, 1.5]) {
+    const px = pl + bw * v / maxV;
+    c.strokeStyle = v === 1.0 ? COL.green : COL.rule; c.lineWidth = v === 1.0 ? 2 : 1;
+    if (v === 1.0) c.setLineDash([6, 5]);
+    c.beginPath(); c.moveTo(px, pt - 6); c.lineTo(px, H - pb + 2); c.stroke(); c.setLineDash([]);
+    c.fillStyle = v === 1.0 ? COL.green : COL.muted; c.font = '15px "JetBrains Mono", Menlo, monospace'; c.textAlign = 'center';
+    c.fillText(v === 1.0 ? 'human level' : v.toFixed(1), px, H - 14);
+  }
+  const d = CAP_DATA[capKey];
+  let atLevel = 0;
+  c.textBaseline = 'middle';
+  for (let i = 0; i < CAP_TASKS.length; i++) {
+    const y = pt + i * rowH + rowH / 2;
+    const v = d.vals[i]; if (v >= 1.0) atLevel++;
+    c.fillStyle = COL.ink; c.font = '18px Inter, Helvetica, Arial, sans-serif'; c.textAlign = 'right';
+    c.fillText(CAP_TASKS[i], pl - 14, y);
+    const w = bw * v / maxV;
+    c.fillStyle = '#EFEBE0'; c.fillRect(pl, y - rowH * 0.31, bw, rowH * 0.62);
+    c.fillStyle = d.col; c.fillRect(pl, y - rowH * 0.31, w, rowH * 0.62);
+  }
+  $$('[data-cap]').forEach(b => b.classList.toggle('on', b.dataset.cap === capKey));
+  $('#cap-desc').textContent = d.desc;
+  $('#cap-count').textContent = `${atLevel} / ${CAP_TASKS.length}`;
+}
+$$('[data-cap]').forEach(b => b.onclick = () => { capKey = b.dataset.cap; drawCapability(); });
+
+/* Call each widget's draw function when its slide becomes active. */
+function redrawAll(){ const s = cur();
+  if (s.querySelector('#chem-canvas')) drawChemist();
+  if (s.querySelector('#count-canvas')) drawCount();
+  if (s.querySelector('#cap-canvas')) drawCapability(); }
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('load', () => { if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); redrawAll(); });
+</script>
+</body>
+</html>

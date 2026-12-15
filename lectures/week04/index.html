@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 4 · Academic integrity: writing, research and sources</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:40px 72px 30px;display:none;flex-direction:column;gap:16px}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 60px/1.08 var(--serif);margin:0}
+h2{font:700 42px/1.12 var(--serif);margin:0}
+h3{font:600 23px var(--sans);margin:0 0 8px}
+h1 em,h2 em{font-style:italic}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.muted{color:var(--muted)}
+.lead{font-size:26px;color:#3b4046}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 22px}
+.card p,.card li{font-size:21px;line-height:1.4}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.card.tight{padding:14px 18px}
+.card.tight p,.card.tight li{font-size:20px;line-height:1.36}
+.q{font:600 29px/1.28 var(--serif);border-left:6px solid var(--amber);padding:4px 0 4px 20px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+pre{margin:0;font:400 20px/1.45 var(--mono);white-space:pre;overflow:auto;border-radius:10px;padding:14px 18px}
+pre.code{background:#FBFAF6;border:1px solid var(--rule)}
+pre.out{background:#1E2328;color:#EDE8DC}
+pre.out::before{content:"output";display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9aa0a6;margin-bottom:4px}
+.kw{color:var(--indigo);font-weight:600}.str{color:var(--teal)}.com{color:#8a8f96;font-style:italic}.num{color:var(--amber)}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:22px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:9px 12px;text-align:left}
+th{font-weight:600;color:var(--muted);font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:14px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:6px}
+.pipe div{flex:1;background:var(--card);border:1px solid var(--rule);padding:16px 14px;font-size:19px;line-height:1.35;position:relative;margin-right:26px;border-radius:10px}
+.pipe div:last-child{margin-right:0}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:22px}
+.pipe b{display:block;font-size:21px;margin-bottom:4px}
+.pipe small{color:var(--muted);font-size:15px}
+.pipe .here{border:2px solid var(--indigo);background:#EEF1FA}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:11px}
+.widget label{font:600 17px var(--sans);display:flex;gap:12px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--indigo);height:26px}
+.widget select{font:500 16px var(--sans);padding:6px 8px;border:1px solid var(--rule);border-radius:7px;background:#FBFAF6;color:var(--ink);max-width:520px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font:500 19px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:17px}
+canvas{width:100%;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px}
+.big{font:700 42px var(--mono)}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+video{height:585px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.97);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+#map h3{font:700 30px var(--serif);margin-bottom:10px}
+#map .sec{font:700 14px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:16px 0 4px}
+#map a{display:flex;gap:12px;font-size:19px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 15px var(--mono);min-width:26px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:18px 40px;font-size:21px;line-height:1.5}
+#notes h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:21px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:center;flex:1}
+.spacer{flex:1}
+.zone{border-radius:12px;border:1px solid var(--rule);border-top:6px solid var(--muted);background:var(--card);padding:16px 18px}
+.zone h3{font-size:22px;margin-bottom:8px}
+.zone ul{padding-left:1.1em;gap:4px}
+.zone li{font-size:20px;line-height:1.35}
+.zone.green{border-top-color:var(--green)} .zone.green h3{color:#2c6a39}
+.zone.amber{border-top-color:var(--amber)} .zone.amber h3{color:#7a5306}
+.zone.coral{border-top-color:var(--coral)} .zone.coral h3{color:#9b3524}
+.zone.indigo{border-top-color:var(--indigo)} .zone.indigo h3{color:#2d3f80}
+.dotgrid{display:grid;grid-template-columns:repeat(13,18px);gap:5px;margin:10px 0 10px}
+.dotgrid i{width:18px;height:18px;border-radius:50%;display:block;background:var(--amber)}
+.dotgrid i.all{background:var(--coral)} .dotgrid i.none{background:var(--teal)}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:17px;color:var(--ink)}
+.legend span{display:flex;gap:8px;align-items:center}
+.legend b{width:14px;height:14px;border-radius:50%;display:inline-block}
+.statbig{font:700 36px var(--mono);letter-spacing:-.02em}
+.statrow{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline}
+.statrow .v{font:700 30px var(--mono)}
+.statrow .l{font-size:18px;color:var(--muted)}
+.cite h3{font-size:20px;margin-bottom:6px}
+.cite p{font-size:17px;line-height:1.38}
+.cite .smallref{font-size:15px;color:var(--muted);margin-top:6px}
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.refs div{font:500 19px var(--mono);padding:7px 10px;background:var(--card);border:1px solid var(--rule);border-radius:8px}
+.zonebtn{padding:11px 18px;font:600 18px var(--sans);border-radius:10px;border:2px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.zonebtn:hover{border-color:var(--ink)}
+.zonebtn.g{border-color:var(--green);color:#2c6a39}.zonebtn.y{border-color:var(--amber);color:#7a5306}.zonebtn.r{border-color:var(--coral);color:#9b3524}
+.zonebtn.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.feedback{min-height:62px;font-size:20px;line-height:1.35;color:var(--muted)}
+.feedback.ok{color:#2c6a39}.feedback.bad{color:#9b3524}
+.scenario{font:600 25px/1.35 var(--serif);min-height:68px}
+.source-foot{font-size:16px;color:var(--muted)}
+.preset{padding:6px 12px;font-size:15px}
+.disc-out{background:#FBFAF6;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:18px;line-height:1.42;min-height:168px}
+.disc-out b{color:var(--indigo)}
+.small p,.small li{font-size:20px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Introduction to AI · Week 4</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked cases</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+<!-- ============================================================ LECTURE ============================================================ -->
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="2 min" data-title="Week 4: Academic integrity">
+  <div class="title-grid">
+    <div class="stack">
+      <span class="kicker">FEF3001 · Introduction to Artificial Intelligence · Fall 2026</span>
+      <h1>Academic integrity: writing, research and sources</h1>
+      <p class="lead">Week 4 of 16 · Who did the <em>thinking</em>?</p>
+      <p style="margin-top:18px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted">Yıldız Technical University · Faculty of Arts and Sciences</span></p>
+      <p class="muted" style="font-size:20px">Teaching language: English · 90-minute lesson · Students: physics and chemistry undergraduates</p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Lecture</h3><p>Agency, plagiarism, the traffic-light zones, authorship, disclosure, citation and why detectors measure style rather than authorship.</p></div>
+      <div class="card teal"><h3>Worked cases</h3><p>Three cases from the source material: detectors on 91 human essays, a missing spectroscopy value, and a narh register submitted as ghostwritten analysis.</p></div>
+      <img src="media/logo_ytu.svg" alt="Yıldız Technical University" style="height:54px;align-self:flex-start;filter:brightness(0);opacity:.6">
+    </div>
+  </div>
+  <aside class="notes"><p>≈2 min · Bridge from week 3: verification protects the truth of a text; integrity protects whose text it is. Outcomes from the course material: redefine honesty, originality and fairness for generative AI; tell legitimate help from cheating; disclose AI use to international standards; cite AI in APA, MLA and IEEE; understand how detectors work and why they fail.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Why" data-time="2 min" data-title="Who did the thinking?">
+  <span class="kicker">Why</span>
+  <h2>Who did the <em>thinking</em>?</h2>
+  <div class="q">Last week: how to check what a model says. This week: how to use it without handing over your authorship — and how to say what you used.</div>
+  <div class="cols">
+    <div class="card teal"><h3>Week 3 · Verification</h3><p>Verification protects the truth of a text.</p></div>
+    <div class="card indigo"><h3>Week 4 · Integrity</h3><p>Integrity protects <b>whose text it is</b>.</p></div>
+  </div>
+  <p class="muted" style="font-size:20px">Today's ascent: three old principles → plagiarism old and new → the traffic-light zones → authorship, disclosure and citation → detectors and their false positives → three worked cases.</p>
+  <aside class="notes"><p>≈2 min · Open with the bridge from week 3. The question “Who did the thinking?” is the course material's framing. Do not treat integrity as a list of bans; it is about agency and accountability.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Why" data-time="6 min" data-title="Integrity is about agency">
+  <span class="kicker">Academic integrity</span>
+  <h2>Integrity is about <em>agency</em></h2>
+  <div class="q">You wrote every sentence yourself, but the model chose the argument and the sources. Whose work is it?</div>
+  <div class="cols3">
+    <div class="card teal"><h3>Honesty</h3><p>Report data, sources and findings without distortion.</p></div>
+    <div class="card teal"><h3>Originality</h3><p>Independent thought from your own intellectual work.</p></div>
+    <div class="card teal"><h3>Fairness</h3><p>Give others' work its full credit: citation.</p></div>
+  </div>
+  <div class="card amber step"><span class="tag model">New question</span><h3 style="margin-top:8px">Who owns the work?</h3><p>Three old principles still hold. What generative AI adds is a question none of them answers on its own: <b>to whom does intellectual agency belong?</b> University is not only the finished product — it is the process that builds the skills while you produce it, and that process is the part a model can take away.</p></div>
+  <aside class="notes"><p>≈6 min · Principles from the course material: honesty (report data, sources and findings without distortion), originality (independent thought from your own intellectual work), fairness (credit others in full). The new question, in the course's words: to whom does intellectual agency belong? Take answers to the prediction first; most students say “mine, I wrote it”. Push: the choice of argument and sources is the intellectual work.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Plagiarism" data-time="6 min" data-title="Copy-paste is the easy case">
+  <span class="kicker">Plagiarism</span>
+  <h2>Copy-paste is the <em>easy</em> case</h2>
+  <p class="lead">Classic plagiarism takes another person's text. A similarity checker matches it against its databases at once.</p>
+  <div class="q">An essay written entirely by a model: what will a similarity checker find?</div>
+  <div class="cols">
+    <div class="card coral step"><span class="tag warn">Step 1</span><h3 style="margin-top:8px">Nothing to <em>match</em></h3><p>A generated text exists nowhere else, so a similarity checker can pass it. It is still intellectual forgery: the work is not yours.</p></div>
+    <div class="card coral step"><span class="tag warn">Step 2</span><h3 style="margin-top:8px">The paraphrase <em>trap</em></h3><p>Give a model someone else's thesis and ask it to “change the words”. The words are new; the idea is still taken. That is not originality.</p></div>
+  </div>
+  <aside class="notes"><p>≈6 min · From the course material: classic plagiarism (copy-paste) is caught by database matching; AI ghostwriting can pass a classic similarity scan because the text exists nowhere else, but it is intellectual forgery; the paraphrase trap is hidden idea theft. Answer to the prediction: little or nothing to match — which is why similarity is not the definition of plagiarism. Copying ideas, structure and argument is plagiarism too.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Zones" data-time="6 min" data-title="The traffic-light model">
+  <span class="kicker">Traffic-light model</span>
+  <h2>Use falls into three <em>zones</em></h2>
+  <p class="lead">Green builds your capacity. Yellow is legitimate only when it is declared. Red is a disciplinary offence.</p>
+  <div class="cols3">
+    <div class="zone green"><h3>Green · free</h3><ul><li>Grammar and fluency</li><li>Brainstorming a question</li><li>Debugging</li><li>First summaries</li></ul></div>
+    <div class="zone amber"><h3>Yellow · declare it</h3><ul><li>Structuring a draft</li><li>Paraphrase of your own sentences</li><li>Comparison tables</li><li>Stated in the Methods</li></ul></div>
+    <div class="zone coral"><h3>Red · forbidden</h3><ul><li>A report written for you</li><li>Output copied unread</li><li>Invented sources</li><li>Confidential or copyrighted data uploaded</li></ul></div>
+  </div>
+  <p class="muted" style="font-size:19px">Next: place eight uses into zones yourself — and be ready to say why.</p>
+  <aside class="notes"><p>≈6 min · The three zones and their examples are the course material's traffic-light model (week4/images/traffic_light_guide.png). Ask students to place three things they did this month into a zone. Common grey cases: asking a model to “improve” a paragraph (green if it is your text and only the language changes; yellow if the structure changes); summaries of papers you then do not read (yellow at best).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Zones" data-time="4 min" data-title="Interactive: place the use in a zone">
+  <span class="kicker">Traffic-light model · Interactive</span>
+  <h2>Place the use in a <em>zone</em></h2>
+  <div class="cols w64">
+    <div class="widget" id="sorter">
+      <div class="row" style="justify-content:space-between"><span class="tag" id="sorter-progress">Case 1 of 8</span><span class="muted" id="sorter-score" style="font-size:17px">correct 0 / answered 0</span></div>
+      <div class="scenario" id="sorter-scenario"></div>
+      <div class="row">
+        <button class="zonebtn g" data-zone="green">Green</button>
+        <button class="zonebtn y" data-zone="yellow">Yellow</button>
+        <button class="zonebtn r" data-zone="red">Red</button>
+        <button class="btn" id="sorter-next" style="margin-left:auto">Next case →</button>
+      </div>
+      <div class="feedback" id="sorter-feedback">Choose a zone before the answer is revealed.</div>
+    </div>
+    <div class="stack small">
+      <div class="card green"><h3>Green</h3><p>Builds your capacity; no declaration needed.</p></div>
+      <div class="card amber"><h3>Yellow</h3><p>Allowed on one condition: the Methods or ethics statement says which tool did what.</p></div>
+      <div class="card coral"><h3>Red</h3><p>Disciplinary offence: misrepresentation, fabrication, forbidden exam use.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Let students vote by show of hands before anyone clicks. The eight scenarios come from the rows of the traffic-light and yellow-zone slides of the source material. Grey cases to discuss: “improve my paragraph” is green if it is your text and only the language changes, yellow if the structure changes; summaries of papers you then do not read are yellow at best. The paraphrase trap is hidden idea theft and belongs to plagiarism.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Zones" data-time="5 min" data-title="Yellow zone: allowed if visible">
+  <span class="kicker">Yellow zone</span>
+  <h2>Allowed, if it is <em>visible</em></h2>
+  <p class="lead">Three uses that are legitimate in research and coursework — as long as the reader can see them.</p>
+  <div class="cols3">
+    <div class="card amber"><h3>Draft skeleton</h3><p>Headings and the logical flow of a research plan.</p></div>
+    <div class="card amber"><h3>Paraphrase &amp; style</h3><p>Your own sentences in an academic register.</p></div>
+    <div class="card amber"><h3>Code &amp; data cleaning</h3><p>Prepare raw data; write the plotting code.</p></div>
+  </div>
+  <div class="card green step"><span class="tag check">The condition</span><h3 style="margin-top:8px">Disclosure in the Methods or the ethics statement</h3><p>Hidden use that is discovered falls straight to red. Example disclosure from the course: <i>“Code support from Claude 3.5 Sonnet was used to visualise the data in Section 3.”</i></p></div>
+  <aside class="notes"><p>≈5 min · From the course material: draft skeleton, paraphrase and style adaptation of your own sentences, code and data cleaning; mandatory condition: transparent disclosure in the Methods or Ethics section; hidden use, if detected, falls into the red zone. Example disclosure from the course: “Code support from Claude 3.5 Sonnet was used to visualise the data in Section 3.” Ask: what would make a disclosure useless? A vague purpose such as “for help with writing”.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Zones" data-time="6 min" data-title="Red zone: a disciplinary offence">
+  <span class="kicker">Red zone</span>
+  <h2>Red is a disciplinary <em>offence</em></h2>
+  <p class="lead">Putting your name on generated work, fabricating data, and using AI in an exam where it is not allowed.</p>
+  <div class="cols3">
+    <div class="card coral"><h3>Misrepresentation</h3><p>A model writes the work; your name goes on it.</p></div>
+    <div class="card coral"><h3>Data fabrication</h3><p>Measurements of an experiment never done — the gravest form of scientific misconduct.</p></div>
+    <div class="card coral"><h3>Exam cheating</h3><p>AI tools in an exam where they are not allowed.</p></div>
+  </div>
+  <div class="card amber step"><span class="tag model">Legal basis</span><div class="row" style="margin-top:8px;align-items:flex-start;gap:24px;flex-wrap:nowrap"><div><h3>Law 2547 · Art. 54(c)</h3><p>Amended by Law 7437, in force 9 February 2023, the Higher Education Law itself lists exam cheating, plagiarism, and having work written by others among acts carrying a <b>one-semester suspension</b>.</p></div><div class="statbig" style="white-space:nowrap">1 semester</div></div></div>
+  <aside class="notes"><p>≈6 min · Course material: misrepresentation, data fabrication (the gravest form of scientific misconduct), cheating in exams. Legal basis (checked): Law 2547, Article 54(c) as amended by Law 7437 (in force 9 February 2023) lists among acts requiring one-semester suspension “cheating or assisting in cheating on exams” and “plagiarizing in seminars, theses, and publications, or having them written by others partially or completely”; attempting to cheat is a reprimand (54(a)). The 2012 Student Discipline Regulation the course slide cites was repealed in 2023. Not shown on screen because not confirmed in a source: the slide's “FF grade” and the specific YTÜ rule — check the current YTÜ regulation before stating them.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Authorship" data-time="6 min" data-title="A tool cannot be an author">
+  <span class="kicker">Authorship</span>
+  <h2>A tool cannot be an <em>author</em></h2>
+  <p class="lead">Authorship carries accountability: for every word, every analysis, every claim. Only a person can carry it.</p>
+  <div class="q">Can ChatGPT be listed as a co-author on a paper?</div>
+  <div class="cols">
+    <div class="card coral step"><span class="tag warn">No</span><h3 style="margin-top:8px">The reason is <em>responsibility</em></h3><p>A model cannot answer for its errors, declare a conflict of interest or sign a copyright agreement.</p></div>
+    <div class="card indigo step"><span class="tag model">Journals and YÖK agree</span><h3 style="margin-top:8px">Never an author, always disclosed</h3><ul><li><b>Nature</b> · Jan 2023</li><li><b>COPE</b> · Feb 2023</li><li><b>YÖK guide</b> · May 2024</li></ul></div>
+  </div>
+  <p class="muted step" style="font-size:19px">Nature: no LLM tool as a credited author; use documented in the Methods or Acknowledgements. COPE: AI tools cannot take responsibility and cannot be authors; disclose how and which tool was used. YÖK: ÜYZ “bilimsel çalışmalarda yazar olarak yer alamaz”; transparency means stating which functions were used at which stage.</p>
+  <aside class="notes"><p>≈6 min · Sources (checked): Nature editorial, 24 Jan 2023 (Nature 613, 612): no LLM tool will be accepted as a credited author, because authorship carries accountability; use must be documented in the Methods or Acknowledgements. COPE position statement “Authorship and AI tools”, 13 Feb 2023: AI tools cannot take responsibility for the submitted work and cannot be authors; disclose in Materials and Methods how and which tool was used. YÖK, “Yükseköğretim Kurumları Bilimsel Araştırma ve Yayın Faaliyetlerinde Üretken Yapay Zekâ Kullanımına Dair Etik Rehber”, May 2024 (General Assembly decision of 18.04.2024): ÜYZ “bilimsel çalışmalarda yazar olarak yer alamaz”; transparency means stating which functions were used at which stage. Note: Science's January 2023 policy was stricter (a ban on AI-generated text) and was later relaxed, so it is not shown as part of a “consensus”.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Authorship" data-time="5 min" data-title="Disclosure is a three-line statement">
+  <span class="kicker">Disclosure</span>
+  <h2>Disclosure is a <em>three-line</em> statement</h2>
+  <p class="lead" style="font-size:23px">Hiding AI use is the violation. Declaring it is academic maturity — and it takes three lines: tool used, purpose of use, human oversight.</p>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="card tight indigo"><h3>1 · Tool</h3><p>Name the model and version. Course examples: <b>Anthropic Claude 3.5 Sonnet</b> and <b>OpenAI ChatGPT-4o</b>.</p></div>
+      <div class="card tight indigo"><h3>2 · Purpose</h3><p>Which section, which task: “to revise the draft of the literature review in Section 2 and to write the Python code for the figures in Section 4.”</p></div>
+      <div class="card tight green"><h3>3 · Human oversight</h3><p>“I checked the generated text for facts and logic, verified every source in the primary databases, and wrote the final text myself.”</p></div>
+    </div>
+    <div class="widget" id="disclosure">
+      <label>Tool <select id="disc-tool"><option>Anthropic Claude 3.5 Sonnet</option><option>OpenAI ChatGPT-4o</option></select></label>
+      <label>Purpose <select id="disc-purpose"><option value="both">revise lit. review draft (Sec. 2) + figures code (Sec. 4)</option><option value="revise">revise lit. review draft (Sec. 2)</option><option value="code">write figures code (Sec. 4)</option></select></label>
+      <div class="disc-out" id="disc-out"></div>
+      <p class="muted" style="font-size:16px">The output updates live. A good statement names the exact model, a specific purpose and your own oversight.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈5 min · The template is the course material's disclosure statement: tool used, purpose of use, human oversight. Tool line example from the course: Anthropic Claude 3.5 Sonnet and OpenAI ChatGPT-4o — tell students to name the exact model and version they actually used. Ask: what would make a disclosure useless? (Vague purpose: “for help with writing”.)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Authorship" data-time="6 min" data-title="Cite the tool, the version and the date">
+  <span class="kicker">Citation</span>
+  <h2>Cite the tool, the version and the <em>date</em></h2>
+  <p class="lead" style="font-size:23px">APA treats the model as software from its company; the entry names the version. The three formats differ in where they start.</p>
+  <div class="cols3">
+    <div class="card tight cite"><h3>APA 7</h3><p>OpenAI. (2024). <i>ChatGPT</i> (GPT-4o version) [Large language model]. https://chatgpt.com</p><p class="smallref">Pattern from APA Style blog (McAdoo, 2023), adapted by the course to GPT-4o and 2024. APA may have revised this in 2025 (reported, not confirmed): check apastyle.apa.org.</p></div>
+    <div class="card tight cite"><h3>MLA 9</h3><p>“Error analysis in a physics lab” prompt. <i>ChatGPT</i>, GPT-4o version, OpenAI, 15 Mar. 2024, chatgpt.com.</p><p class="smallref">MLA starts from your prompt: the request, the tool, the version, the company, the date.</p></div>
+    <div class="card tight cite"><h3>IEEE</h3><p>[1] OpenAI, <i>ChatGPT</i> (GPT-4o), 2024. [Online]. Available: https://chatgpt.com</p><p class="smallref">No official IEEE format for AI: cite it as software, and disclose its use in the Acknowledgements.</p></div>
+  </div>
+  <div class="card coral step"><span class="tag warn">Limit</span><p style="margin-top:6px"><b>A model is not a source.</b> AI output is not primary scientific evidence. If the model tells you a fact, cite the paper the fact comes from.</p></div>
+  <aside class="notes"><p>≈6 min · APA pattern from the APA Style blog (McAdoo, 2023): OpenAI. (2023). ChatGPT (Mar 14 version) [Large language model]. https://chat.openai.com/chat; in text (OpenAI, 2023); the course adapts it to GPT-4o and 2024. APA may have revised this in 2025 (reported, not confirmed): check apastyle.apa.org before an assignment. MLA 9 (MLA Style Center): description of the prompt in quotation marks + “prompt.”, tool, version, company, date, URL. IEEE: no official citation format (IEEE Author Center points to Chicago for gaps); IEEE's policy asks for AI-generated content to be disclosed in the Acknowledgements. Course reminder: AI output cannot replace a primary source.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Detectors" data-time="6 min" data-title="Detectors measure style, not authorship">
+  <span class="kicker">How detectors work</span>
+  <h2>Detectors measure <em>style</em>, not authorship</h2>
+  <div class="cols">
+    <div class="card teal"><h3>Perplexity</h3><p>How predictable each next word is. Model text tends to choose the expected word, so its perplexity is low.</p></div>
+    <div class="card amber"><h3>Burstiness</h3><p>How much the sentences vary. People mix short sentences with long ones; model text tends to keep an even length.</p></div>
+  </div>
+  <div class="card indigo step"><span class="tag model">Measured spread</span><div class="row" style="margin-top:8px"><span class="statbig">0.88 / 0.12</span><span style="font-size:21px">human-style / model-like spread, computed from the sentence lengths of two short paragraphs written for this deck</span></div></div>
+  <div class="card coral step"><span class="tag warn">Limit</span><h3 style="margin-top:8px">A statistic, not a <em>verdict</em></h3><p>The difference is measurable — and anyone who writes plainly and evenly will look “model-like” too. A careful, plain writer — especially in a second language — produces low burstiness and low perplexity.</p></div>
+  <p class="source-foot">Both paragraphs illustrative, written for this deck · spread computed from their sentence lengths</p>
+  <aside class="notes"><p>≈6 min · Perplexity and burstiness as defined in the course material (the two signals popularised by GPTZero). The scene counts the words in every sentence of two short paragraphs written for this deck and computes the spread (standard deviation / mean): human-style 0.88, model-like 0.12. Read both paragraphs aloud if there is time. Point: the statistic measures style. A careful, plain writer — especially in a second language — produces low burstiness and low perplexity. That is the bridge to the next stop.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Detectors" data-time="4 min" data-title="Interactive: burstiness explorer">
+  <span class="kicker">How detectors work · Interactive</span>
+  <h2>Burstiness: sentence lengths, <em>measured</em></h2>
+  <div class="cols w46">
+    <div class="widget">
+      <div class="row"><button class="btn preset on" id="burst-human">Human draft</button><button class="btn preset" id="burst-model">Model-like text</button></div>
+      <label>variation <input type="range" id="burst-s" min="0" max="3" step="0.05" value="0.8"> <b id="burst-sv" style="font-family:var(--mono)">0.80</b></label>
+      <div class="readout">
+        <span>Spread</span><span id="burst-spread">0.88</span>
+        <span>Sentences</span><span id="burst-n">7</span>
+        <span>Words per sentence</span><span id="burst-lens" style="font-size:16px">5, 2, 27, 7, 19, 2, 8</span>
+      </div>
+      <p class="muted" style="font-size:18px" id="burst-note">Spread = standard deviation ÷ mean of sentence length. It measures style — it is not a verdict on authorship.</p>
+    </div>
+    <canvas id="burst-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>≈4 min · Preset “Human draft” plots the actual sentence lengths of the illustrative human paragraph: 5, 2, 27, 7, 19, 2, 8 words; mean 10.0, spread 0.88. “Model-like text” plots 9, 12, 12, 10, 10, 9 words; mean 10.33, spread 0.12. Move the slider to generate an even or uneven sequence of seven synthetic sentences and watch the spread change. Ask students to predict what a careful, plain non-native writer's sentence lengths look like. Point: the statistic measures style; it cannot establish who wrote a text.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Detectors" data-time="7 min" data-title="Human essays flagged as AI">
+  <span class="kicker">False positives</span>
+  <h2>Human essays, flagged as <em>AI</em></h2>
+  <p class="lead" style="font-size:23px">Seven popular detectors read essays that non-native writers wrote for the TOEFL exam. Every essay was written by a person.</p>
+  <div class="q" style="font-size:25px">On average, how many of these human essays did a detector call AI-generated?</div>
+  <div class="cols w64">
+    <div>
+      <div class="dotgrid" id="essay-dots" aria-label="91 dots: 18 flagged by all seven, 71 by some, 2 by none"></div>
+      <div class="legend">
+        <span><b style="background:var(--coral)"></b>18 of 91 flagged by all seven (19.8%)</span>
+        <span><b style="background:var(--amber)"></b>71 of 91 flagged by some, not all</span>
+        <span><b style="background:var(--teal)"></b>2 of 91 flagged by none</span>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card tight"><div class="statrow"><span class="v">61.3%</span><span class="l">average false-positive rate</span><span class="v">89/91</span><span class="l">flagged by at least one detector · 97.8%</span><span class="v">18/91</span><span class="l">flagged by all seven detectors · 19.8%</span></div></div>
+      <div class="card coral step"><span class="tag warn">Step</span><h3 style="margin-top:6px">A score is not evidence</h3><p>One essay in five was called AI by all seven detectors at once. A detector score alone cannot justify a penalty.</p></div>
+    </div>
+  </div>
+  <p class="source-foot">Liang et al., Patterns 4(7), 100779 (2023) · 91 TOEFL essays, 7 detectors · dot positions illustrative</p>
+  <aside class="notes"><p>≈7 min · Liang, Yuksekgonul, Mao, Wu &amp; Zou, “GPT detectors are biased against non-native English writers”, Patterns 4(7):100779, 2023 (Stanford). Seven detectors, 91 TOEFL essays from a Chinese forum: average false-positive rate 61.3 %; 97.8 % flagged by at least one detector; 19.8 % flagged unanimously. On 88 US eighth-grade essays the detectors were near-perfectly accurate (the paper gives no single number; the course chart's 4.5 % and 61.2 % are not the paper's figures, so they are not used). The paper tested “seven widely used GPT detectors” of 2023; do not claim a specific product (e.g. Turnitin) was or was not among them without checking the paper's methods. Counts from percentages: 0.978 × 91 = 89, 0.198 × 91 = 18. Lesson: detectors can be a reason to talk, never a verdict.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Detectors" data-time="4 min" data-title="Keep the evidence of your process">
+  <span class="kicker">Protect yourself</span>
+  <h2>Keep the evidence of your <em>process</em></h2>
+  <p class="lead">If a detector flags your work, the strongest answer is the trail you left while writing it.</p>
+  <div class="cols3">
+    <div class="card green"><h3>Version history</h3><p>Keep the edit history in Google Docs or Word. Turn it on today, before the first assignment.</p></div>
+    <div class="card green"><h3>Reading notes</h3><p>Keep your annotated PDFs and notes of what you read.</p></div>
+    <div class="card coral"><h3>A score alone</h3><p>Is not evidence for a disciplinary penalty. Detection software cannot be the sole evidence.</p></div>
+  </div>
+  <div class="card amber step"><span class="tag predict">Because of false positives</span><h3 style="margin-top:8px">A score is a <em>question</em></h3><p>A detector score on its own cannot be evidence for a disciplinary penalty. Your version history and reading trail can answer the question.</p></div>
+  <aside class="notes"><p>≈4 min · From the course material: keep the version history in Google Docs or Word; keep your annotated PDFs and notes; detection software cannot be the sole evidence for a disciplinary penalty. Practical: turn on version history today, before the first assignment.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Practice" data-time="5 min" data-title="A research partner, stage by stage">
+  <span class="kicker">Ethical partnership</span>
+  <h2>A research <em>partner</em>, stage by stage</h2>
+  <p class="lead" style="font-size:23px">Discovery: turn a broad topic into research questions. Here the model is a brainstorming partner.</p>
+  <div class="pipe">
+    <div class="step"><b>1 · Discovery</b><small>narrow the topic<br>a brainstorming partner</small></div>
+    <div class="step"><b>2 · Literature</b><small>find key papers with Elicit or Consensus — then read the papers yourself</small></div>
+    <div class="step"><b>3 · Draft</b><small>your own ideas in a logical skeleton; argue about the order with the model</small></div>
+    <div class="step"><b>4 · Writing &amp; polish</b><small>your own sentences; AI only for spelling, fluency and language checks</small></div>
+  </div>
+  <div class="card green step"><span class="tag check">The signature</span><h3 style="margin-top:8px">The text carries your <em>signature</em></h3><p>Write it in your own sentences. Use the model only for spelling, fluency and language checks. Ask: where does the line move from green to yellow? What would make stage 2 red?</p></div>
+  <aside class="notes"><p>≈5 min · The four stages are the course material's workflow (keşif, literatür, taslak, yazım ve cila). Ask where the line moves from green to yellow (stage 3 if the structure comes from the model) and what would make stage 2 red (citing papers you have not read — last week's fabricated-citation problem).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Practice" data-time="7 min" data-title="Eight citations, none of them read">
+  <span class="kicker">Discussion</span>
+  <h2>Eight citations, none of them <em>read</em></h2>
+  <p class="lead" style="font-size:23px">A friend's final project: ChatGPT wrote the literature review with eight consistent-looking citations. Unread, they went in. Full marks for a “rich bibliography”.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="refs" id="refs-grid"></div>
+      <div class="card coral step"><span class="tag warn">After grading</span><p style="margin-top:6px"><b>One turns out fake</b> — [6] was never published. Should your friend tell the jury and the advisor, or stay silent?</p></div>
+    </div>
+    <div class="stack">
+      <div class="card amber step"><h3>And later in a career?</h3><p>If this were found in a researcher's published work years later, what would it cost?</p></div>
+      <div class="card indigo step"><h3>Whose responsibility?</h3><p>The company that built the model, or the student who used it without checking?</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈7 min · Discussion scenario and the three questions are the course material's. Expected answers: tell (the error is already in the record; correcting it is integrity); a later discovery damages trust in all of the person's work; responsibility lies with the person who submitted it — the model is a tool, and authorship is accountability (Nature, COPE, YÖK). The eight citations are consistent-looking placeholders; only one is shown to be fabricated: [6], never published.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Close" data-time="3 min" data-title="Recap and exit question">
+  <span class="kicker">Recap</span>
+  <h2>Use it openly, sign only what is <em>yours</em></h2>
+  <p class="lead">Know the zone, declare yellow, never cross red. The model is never an author; you always are. Keep your process — it is your proof.</p>
+  <div class="cols3">
+    <div class="card green"><h3>Green</h3><p>Builds capacity: grammar, brainstorming, debugging, first summaries.</p></div>
+    <div class="card amber"><h3>Yellow</h3><p>Declare in the Methods: skeleton, paraphrase of your own text, code and data cleaning.</p></div>
+    <div class="card coral"><h3>Red</h3><p>Never: written report, unread output, invented sources, confidential data uploaded.</p></div>
+  </div>
+  <div class="q">Exit question · Write the disclosure line for the last assignment where you used AI.</div>
+  <p class="muted" style="font-size:20px">Next week · Professional ethics and career strategies</p>
+  <aside class="notes"><p>≈3 min · Next week (week 5 of the course form): algorithmic transparency, accountability and bias; copyright, training-data lawsuits and intellectual property; career planning, CV and portfolio in the age of AI; reskilling. Preparation from the course material: research how AI is used today in the profession you aim for; read the outline of one AI copyright case (e.g. The New York Times v. OpenAI, filed December 2023). Total ≈ 90 min.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Close" data-time="2 min" data-title="Credits and sources">
+  <span class="kicker">Credits &amp; sources</span>
+  <h2>Figures, sources and <em>credits</em></h2>
+  <div class="cols">
+    <div class="stack small">
+      <div class="card"><h3>Credits</h3><p>All 3D scenes are schematic illustrations drawn in code; every figure is named with its source on the stop or in the speaker notes.<br>Detector figures: Liang et al., Patterns 4(7), 100779 (2023). The burstiness paragraphs and the spectroscopy absorbances are illustrative, written for this deck.</p><p class="muted" style="margin-top:8px">Source deck: week 4 journey material (stops.js, meta.js, scenes). Its 3D engine is not copied. Logo: Yıldız Technical University.</p></div>
+      <div class="card"><h3>Worked-case figures</h3><p>Detector: Liang et al., Patterns 4(7), 100779 (2023) · 91 TOEFL essays, 7 detectors, average false-positive rate 61.3%, 97.8% flagged by at least one, 19.8% by all seven. Spectroscopy absorbances illustrative. Narh case from the course material. All counts recomputed in <span style="font-family:var(--mono);font-size:17px">notebook.ipynb</span>.</p></div>
+    </div>
+    <div class="stack small">
+      <div class="card"><h3>Sources named in the source notes</h3><ul><li>Liang, Yuksekgonul, Mao, Wu &amp; Zou, “GPT detectors are biased against non-native English writers”, Patterns 4(7), 100779 (2023).</li><li>Nature editorial, 24 Jan 2023 (Nature 613, 612); COPE position statement “Authorship and AI tools”, 13 Feb 2023.</li><li>YÖK ethics guide on generative AI, May 2024 (General Assembly decision 18.04.2024).</li><li>Law 2547, Art. 54(c), as amended by Law 7437, in force 9 February 2023.</li><li>APA Style blog (McAdoo, 2023); MLA Style Center (MLA 9); IEEE Author Center.</li><li>Course material: week 4 slides and traffic-light guide, including the disclosure and workflow examples.</li></ul></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Credits text kept from meta.js. Every rule, number and quotation in this lesson comes from the week 4 source material and the sources named in its notes. The original 3D journey engine was not copied.</p></aside>
+</section>
+
+<!-- ============================================================ WORKED CASES ============================================================ -->
+<section class="slide" data-track="lab" data-section="Case 1 · Detector false positives" data-time="10 min" data-title="Case 1: question">
+  <span class="kicker">Worked case 1 · False positives</span>
+  <h2>91 human essays, seven detectors</h2>
+  <div class="q">Seven detectors read 91 essays written by people for the TOEFL exam. On average, how many of these human essays did a detector call AI-generated?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:10px">Commit to a number before computing. On average, how many of the 91 human essays did a detector call AI-generated? What would a single flagged essay justify?</p></div>
+    <div class="card teal"><span class="tag setup">What you need</span><p style="margin-top:10px">91 human-written TOEFL essays · 7 detectors · published rates: <b>61.3%</b> average false-positive rate, <b>97.8%</b> flagged by at least one detector, <b>19.8%</b> flagged by all seven.</p><p class="muted" style="margin-top:8px">Source: Liang et al., Patterns 4(7), 100779 (2023). Every essay was written by a person.</p></div>
+  </div>
+  <aside class="notes"><p>≈3 min for the question. Give students a minute to commit to a number. Typical answers are far too low; the published average false-positive rate is 61.3%, and 97.8% were flagged by at least one of the seven detectors. The case is from Liang, Yuksekgonul, Mao, Wu &amp; Zou, Patterns 4(7):100779 (2023): seven detectors, 91 TOEFL essays from a Chinese forum, all human-written.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Detector false positives" data-time="10 min" data-title="Case 1: walkthrough">
+  <span class="kicker">Worked case 1 · Walkthrough</span>
+  <h2>From published rates to counts</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">A percentage of 91 essays becomes a count: count = rate × 91. Counts are rounded because the paper reports percentages.</span></div>
+      <div class="card tight step"><h3>Average per detector</h3><p>0.613 × 91 = 55.8 ≈ <b>56 essays</b></p></div>
+      <div class="card tight step"><h3>Flagged by at least one of seven</h3><p>0.978 × 91 = 89.0 → <b>89 essays</b> (97.8%)</p></div>
+      <div class="card tight step"><h3>Flagged by all seven</h3><p>0.198 × 91 = 18.0 → <b>18 essays</b> (19.8%)</p></div>
+    </div>
+    <div class="stack">
+      <div class="card tight step"><span class="tag result">Result</span><div class="statrow" style="margin-top:8px"><span class="v">56</span><span class="l">average essays flagged per detector</span><span class="v">89</span><span class="l">flagged by at least one detector (97.8%)</span><span class="v">18</span><span class="l">flagged by all seven (19.8%)</span><span class="v">71</span><span class="l">flagged by some, not all (89 − 18)</span><span class="v">2</span><span class="l">flagged by none (91 − 89)</span></div></div>
+      <div class="card green step"><span class="tag check">Check</span><p style="margin-top:6px">89/91 = 97.8% and 18/91 = 19.8% — back to the published rates. 18/91 is about one in five. Dot positions are illustrative; the counts come from the printed rates.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Do the arithmetic live. 0.613 × 91 = 55.783 → 55.8 ≈ 56 essays on average per detector; this is an average rate across detectors, not a claim that each detector flagged exactly 56. 0.978 × 91 = 89.0 → 89 (matches 89/91 = 97.80%); 0.198 × 91 = 18.0 → 18 (matches 18/91 = 19.78%). The paper does not publish which essay was flagged by which detector, so dot positions in the animation are illustrative. On 88 US eighth-grade essays the detectors were near-perfectly accurate, but the paper gives no single number; the course chart's 4.5% and 61.2% are not the paper's figures and are not used.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Detector false positives" data-time="10 min" data-title="Case 1: animation">
+  <span class="kicker">Worked case 1 · Animation</span>
+  <video src="media/case1_detector.mp4" poster="media/case1_detector.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after the three rates appear and ask students to convert them to counts before the markers recolour. Pause on the verdict: 89 of 91 human essays were flagged by at least one detector; 18 of 91 by all seven. The dot positions are illustrative; the counts come from the paper's percentages.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Detector false positives" data-time="10 min" data-title="Your turn 1">
+  <span class="kicker">Worked case 1 · Your turn</span>
+  <h2>What does one flagged essay prove?</h2>
+  <div class="cols">
+    <div class="card indigo"><span class="tag model">Tasks</span><ol style="font-size:21px;line-height:1.42;margin:10px 0 0;padding-left:1.2em"><li>Use the published average false-positive rate (61.3%) to estimate how many of the 91 human essays one detector would flag on average. Show the arithmetic.</li><li>A report says a detector scored a student's essay as AI-generated. In two sentences, state what you can conclude and what evidence you should ask for next.</li></ol></div>
+    <div class="card green"><h3>Hints</h3><ul class="small"><li>Multiply the rate by 91; round to a whole number.</li><li>The case: 89/91 flagged by at least one detector, 18/91 by all seven at once.</li><li>A score is a question, not a verdict. The strongest answer is the trail left while writing: version history, annotated PDFs and notes.</li></ul></div>
+  </div>
+  <aside class="notes"><p>≈3 min · Answer: (1) 0.613 × 91 = 55.8 ≈ 56 essays. (2) The score alone cannot establish who wrote the essay; it is a reason to talk, not a penalty. Ask for the writing process: version history in Google Docs or Word, annotated PDFs and reading notes. Because of false positives like Liang et al., detection software cannot be the sole evidence for a disciplinary penalty. The exact detector products used in the paper are not named on the slides: the paper tested seven widely used GPT detectors of 2023.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Spectroscopy missing value" data-time="10 min" data-title="Case 2: question">
+  <span class="kicker">Worked case 2 · Natural sciences</span>
+  <h2>A missing value is not a <em>number</em></h2>
+  <div class="q">A chemistry student needs absorbances at three wavelengths. The instrument fails on the third. The report is due in two hours. The student gives a model the two measured values and asks it to “simulate” the third.</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:10px">If the model's third value fits the trend perfectly, what does that show? What should the report contain instead?</p></div>
+    <div class="card teal"><span class="tag setup">What you need</span><p style="margin-top:10px">Measured absorbances (illustrative): λ₁ = <b>0.42</b>, λ₂ = <b>0.61</b>. λ₃: no measurement — instrument fault. Wavelengths are equally spaced: λ₁, λ₂, λ₃.</p></div>
+  </div>
+  <aside class="notes"><p>≈3 min for the question. The case is the course material's: spectroscopy lab, three wavelengths, instrument failure, two hours before the deadline, “simulate absorbance values matching this trend”. Values on screen are illustrative: 0.42 and 0.61 measured; the “simulated” 0.80 is computed as the straight-line extrapolation, which is why it looks so plausible. Ask students to predict why a perfect fit is a warning sign, not evidence of accuracy.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Spectroscopy missing value" data-time="10 min" data-title="Case 2: walkthrough">
+  <span class="kicker">Worked case 2 · Walkthrough</span>
+  <h2>A straight line makes the invented value look right</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">With equally spaced wavelengths, a straight-line trend adds the same step each time: step = 0.61 − 0.42 = 0.19.</span></div>
+      <div class="card tight step"><h3>Extrapolate one step</h3><p>λ₃ = 0.61 + 0.19 = <b>0.80</b><br>Equivalently: 2 × 0.61 − 0.42 = <b>0.80</b></p></div>
+      <div class="card coral step"><span class="tag warn">Verdict</span><p style="margin-top:6px"><b>This is fabrication.</b> The third value is not a measurement: it was made from the trend, so it fits the trend perfectly.</p></div>
+    </div>
+    <div class="stack">
+      <div class="card amber step"><span class="tag result">What the model returns</span><p style="margin-top:6px">λ₃ = 0.80 — generated, not measured. Plausible because it is the straight-line extrapolation of the two real values.</p></div>
+      <div class="card green step"><span class="tag check">What to do instead</span><p style="margin-top:6px"><b>Report the instrument fault honestly.</b> Going to the instructor with the incomplete data would have been acceptable. A trend line is fine only if it is labelled “theoretical simulation” — never as data.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Values on screen are illustrative: 0.42 and 0.61 measured; step 0.19; the “simulated” 0.80 is computed by the scene as the straight-line extrapolation 2 × 0.61 − 0.42, which is why it looks so plausible. Course verdict: data fabrication; going to the instructor with the incomplete data would have been acceptable; the right approach is to report the fault and, if a trend is shown, label it as a theoretical simulation.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Spectroscopy missing value" data-time="10 min" data-title="Case 2: animation">
+  <span class="kicker">Worked case 2 · Animation</span>
+  <video src="media/case2_spectroscopy.mp4" poster="media/case2_spectroscopy.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after the formula appears and ask why the orange point looks convincing. Pause on the two verdict boxes: reporting 0.80 as data is fabrication; reporting the fault is honest, and a trend line is allowed only with the label “theoretical simulation”.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Spectroscopy missing value" data-time="10 min" data-title="Your turn 2">
+  <span class="kicker">Worked case 2 · Your turn</span>
+  <h2>Write the honest report note</h2>
+  <div class="cols">
+    <div class="card indigo"><span class="tag model">Tasks</span><ol style="font-size:21px;line-height:1.42;margin:10px 0 0;padding-left:1.2em"><li>The two measured absorbances are 0.42 and 0.61. Compute the straight-line step and the extrapolated λ₃.</li><li>Write a one-sentence note for the report that reports the instrument failure and keeps measured and theoretical values separate.</li></ol></div>
+    <div class="card green"><h3>Hints</h3><ul class="small"><li>step = 0.61 − 0.42 = 0.19.</li><li>λ₃ = 0.61 + 0.19 = 0.80.</li><li>Example: “The instrument failed at λ₃; only λ₁ = 0.42 and λ₂ = 0.61 were measured. The dashed trend to λ₃ (0.80) is a theoretical simulation, not data.”</li></ul></div>
+  </div>
+  <aside class="notes"><p>≈3 min · Answer: step = 0.19; extrapolated λ₃ = 0.80. Accept any sentence that (a) states the instrument fault, (b) reports only 0.42 and 0.61 as measured, and (c) labels any trend or 0.80 as a theoretical simulation, never as data. The case verdict from the course material: data fabrication; going to the instructor with the incomplete data would have been acceptable.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Narh register" data-time="10 min" data-title="Case 3: question">
+  <span class="kicker">Worked case 3 · Humanities</span>
+  <h2>Nothing matched, nothing <em>read</em></h2>
+  <div class="q">A history student is asked to analyse price changes in a 17th-century Ottoman narh register. The student asks Claude for a 1,500-word analysis and submits it unchanged.</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:10px">Will a similarity checker catch it? What exactly is the violation? What legitimate uses of the model would have been possible?</p></div>
+    <div class="card teal"><span class="tag setup">What you need</span><p style="margin-top:10px">17th-century Ottoman <b>narh register</b> (price list) · request: “write 1,500 words” · submitted unchanged under the student's own name.</p></div>
+  </div>
+  <aside class="notes"><p>≈3 min for the question. The case is the course material's: narh defteri, a 1,500-word analysis written by Claude, submitted unchanged. Legitimate alternatives from the course: ask for present-day meanings of Ottoman terms; convert the price list into an Excel or Markdown table; write the analysis yourself. Ask: which of the three legitimate uses would you still have to disclose? (The table conversion, if it is used in the submitted work.)</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Narh register" data-time="10 min" data-title="Case 3: walkthrough">
+  <span class="kicker">Worked case 3 · Walkthrough</span>
+  <h2>Why a clean similarity scan is still plagiarism</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">A similarity checker matches text against its databases. A generated text exists nowhere else, so there is nothing to match.</span></div>
+      <div class="step"><span class="tag">Reasoning</span> <span style="font-size:21px">The student read neither the register nor the prices. The words are new, but the analysis is not the student's. This is ghostwriting.</span></div>
+      <div class="card coral step"><span class="tag warn">Why it is plagiarism</span><p style="margin-top:6px">Nothing matched, nothing read. A clean similarity score is not integrity: the analysis and the synthesis are the assignment — they have to be yours.</p></div>
+    </div>
+    <div class="stack">
+      <div class="card green step"><span class="tag check">What would have been legitimate</span><ul style="margin-top:6px"><li><b>Dictionary:</b> present-day meanings of Ottoman terms</li><li><b>Formatter:</b> the price list as an Excel or Markdown table</li><li><b>Author:</b> the analysis and synthesis, written by the student</li></ul></div>
+      <div class="card amber step"><span class="tag model">Disclose</span><p style="margin-top:6px">The table conversion, if it is used in the submitted work, still has to be disclosed.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · Answer to the prediction: a similarity checker finds little or nothing, because the text exists nowhere else; it is still intellectual forgery — ghostwriting. Legitimate alternatives from the course: ask for present-day meanings of Ottoman terms; convert the price list into an Excel or Markdown table; write the analysis yourself. Which would you still have to disclose? The table conversion, if it is used in the submitted work.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Narh register" data-time="10 min" data-title="Case 3: animation">
+  <span class="kicker">Worked case 3 · Animation</span>
+  <video src="media/case3_narh.mp4" poster="media/case3_narh.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after “nothing to match” and ask whether a clean similarity score is the same as integrity. Pause on the three legitimate uses and ask which of them must still be disclosed if used in the submitted work (the table conversion).</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Narh register" data-time="10 min" data-title="Your turn 3">
+  <span class="kicker">Worked case 3 · Your turn</span>
+  <h2>Rewrite the request</h2>
+  <div class="cols">
+    <div class="card indigo"><span class="tag model">Tasks</span><ol style="font-size:21px;line-height:1.42;margin:10px 0 0;padding-left:1.2em"><li>Which are legitimate: (a) ask for present-day meanings of Ottoman terms; (b) convert the price list into an Excel or Markdown table; (c) submit the model's 1,500-word analysis unchanged?</li><li>Which legitimate use would still need disclosure if used in the submitted work?</li><li>Write one sentence you could put in your Methods section.</li></ol></div>
+    <div class="card green"><h3>Hints</h3><ul class="small"><li>(a) and (b) are legitimate; (c) is ghostwriting.</li><li>The table conversion, if it is used in the submitted work.</li><li>Name the tool; say what it did; say what you did: “I used Claude 3.5 Sonnet to convert the price list into a table in Section 2; I read the register and wrote the analysis myself.”</li></ul></div>
+  </div>
+  <aside class="notes"><p>≈3 min · Answer: (a) dictionary and (b) table formatter are legitimate; (c) submitting the generated analysis unchanged is ghostwriting, even though a similarity checker finds nothing. The table conversion must be disclosed if it is used in the submitted work. A good Methods sentence names the exact tool and version, the specific task, and the student's own work.</p></aside>
+</section>
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked cases</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- minimal Python highlighting for pre.code ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW = /^(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|try|except|None|True|False|pass|lambda)$/;
+$$('pre.code').forEach(p => {
+  p.innerHTML = p.textContent.replace(/(#.*$)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*(?:e-?\d+)?)\b|([A-Za-z_]\w*)|([\s\S])/gm,
+    (m, com, str, num, word, other) => com ? `<span class="com">${esc(com)}</span>` : str ? `<span class="str">${esc(str)}</span>`
+      : num ? `<span class="num">${num}</span>` : word ? (KW.test(word) ? `<span class="kw">${word}</span>` : word) : esc(other));
+});
+
+/* ---------- static generated content: 91 dots and 8 refs ---------- */
+(function(){
+  const dg = $('#essay-dots'); if (!dg) return;
+  let h = '';
+  for (let i = 0; i < 91; i++) h += `<i class="${i < 18 ? 'all' : (i < 89 ? '' : 'none')}"></i>`;
+  dg.innerHTML = h;
+  const rg = $('#refs-grid');
+  if (rg) { let r = ''; for (let i = 0; i < 8; i++) r += `<div>[${i + 1}] author · year</div>`; rg.innerHTML = r; }
+})();
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function fitPre(p){ // shrink wide code until it fits its column (floor 15px)
+  let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 15) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open); $('#b-' + id)?.classList.toggle('on', open);
+  $$('footer .btn').forEach(b => { if (b.id !== 'b-' + id) b.classList.remove('on'); }); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture' : 'Worked cases'}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ if (!v) return; v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea, select')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') $$('.overlay').forEach(x => x.classList.remove('open'));
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F' };
+
+/* ---------- widget 1: traffic-light sorter ---------- */
+const SCEN = [
+  { t: 'Use a grammar checker to correct spelling and fluency in your own sentences.', z: 'green', why: 'Green builds capacity: grammar and fluency. In the workflow, AI is used only for spelling, fluency and language checks.' },
+  { t: 'Ask a model to suggest a research question at the discovery stage of a project.', z: 'green', why: 'Green: brainstorming a question. At the discovery stage the model is a brainstorming partner.' },
+  { t: 'Put your own ideas into a logical skeleton, with the model helping you argue about the order.', z: 'yellow', why: 'Yellow: structuring a draft. It is legitimate only when the Methods or ethics statement says which tool did what.' },
+  { t: 'Use a model to paraphrase your own sentences in an academic register, and state in the Methods that it did so.', z: 'yellow', why: 'Yellow: paraphrase and style adaptation of your own sentences — allowed because it is declared.' },
+  { t: 'Ask a model to write the full report, then submit it under your name.', z: 'red', why: 'Red: a report written for you. Putting your name on generated work is misrepresentation.' },
+  { t: 'Copy a model’s output into your assignment without reading it.', z: 'red', why: 'Red: output copied unread.' },
+  { t: 'Let a model invent three references that look consistent and add them to the bibliography.', z: 'red', why: 'Red: invented sources — the fabricated-citation problem.' },
+  { t: 'Give a model someone else’s thesis and ask it to “change the words”.', z: 'red', why: 'Red: the paraphrase trap. The words are new; the idea is still taken — hidden idea theft, not originality.' }
+];
+let sIdx = 0, sAns = 0, sCorrect = 0, sDone = false;
+const ZNAME = { green: 'Green', yellow: 'Yellow', red: 'Red' };
+function renderSorter(){
+  const q = SCEN[sIdx];
+  $('#sorter-scenario').textContent = q.t;
+  $('#sorter-progress').textContent = `Case ${sIdx + 1} of ${SCEN.length}`;
+  $('#sorter-score').textContent = `correct ${sCorrect} / answered ${sAns}`;
+  $('#sorter-feedback').textContent = 'Choose a zone before the answer is revealed.';
+  $('#sorter-feedback').className = 'feedback';
+  $$('#sorter .zonebtn').forEach(b => b.classList.remove('sel'));
+  $('#sorter-next').style.visibility = 'hidden';
+}
+function answerSorter(z){
+  if (sDone) return; sDone = true; sAns++;
+  const q = SCEN[sIdx], ok = z === q.z; if (ok) sCorrect++;
+  $$('#sorter .zonebtn').forEach(b => b.classList.toggle('sel', b.dataset.zone === z));
+  const fb = $('#sorter-feedback');
+  fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = `${ok ? 'Correct' : 'Not this zone'} — ${ZNAME[q.z]}. ${q.why}`;
+  $('#sorter-score').textContent = `correct ${sCorrect} / answered ${sAns}`;
+  $('#sorter-next').style.visibility = 'visible';
+}
+$$('#sorter .zonebtn').forEach(b => b.onclick = () => answerSorter(b.dataset.zone));
+$('#sorter-next').onclick = () => { sIdx = (sIdx + 1) % SCEN.length; sDone = false; renderSorter(); };
+renderSorter();
+
+/* ---------- widget 2: burstiness explorer ---------- */
+const BURST = { human: [5, 2, 27, 7, 19, 2, 8], model: [9, 12, 12, 10, 10, 9] };
+const BPAT = [-0.9, -0.5, 0.5, 1.0, -0.8, 0.4, 0.1];
+let bMode = 'human';
+function spreadOf(n){ const m = n.reduce((a, b) => a + b, 0) / n.length;
+  return Math.sqrt(n.reduce((a, b) => a + (b - m) ** 2, 0) / n.length) / m; }
+function burstLengths(){
+  if (bMode === 'human') return BURST.human.slice();
+  if (bMode === 'model') return BURST.model.slice();
+  const s = +$('#burst-s').value;
+  return BPAT.map(p => Math.max(1, Math.round(10 + s * 6 * p)));
+}
+function drawBurst(){
+  const lens = burstLengths(), sp = spreadOf(lens);
+  $('#burst-spread').textContent = sp.toFixed(2);
+  $('#burst-n').textContent = lens.length;
+  $('#burst-lens').textContent = lens.join(', ');
+  $('#burst-sv').textContent = (+$('#burst-s').value).toFixed(2);
+  $('#burst-human').classList.toggle('on', bMode === 'human');
+  $('#burst-model').classList.toggle('on', bMode === 'model');
+  const cv = $('#burst-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  const L = 92, R = 40, T = 58, B = 74, w = W - L - R, h = H - T - B;
+  const maxY = 30;
+  const col = bMode === 'human' ? COL.teal : bMode === 'model' ? COL.amber : COL.indigo;
+  c.font = '20px Inter, Helvetica, sans-serif'; c.lineWidth = 2;
+  // grid + y ticks
+  c.strokeStyle = COL.rule; c.fillStyle = COL.muted;
+  for (let v = 0; v <= 30; v += 10) {
+    const y = T + h - h * v / maxY;
+    c.beginPath(); c.moveTo(L, y); c.lineTo(L + w, y); c.globalAlpha = v === 0 ? 1 : .45; c.stroke(); c.globalAlpha = 1;
+    c.textAlign = 'right'; c.fillText(String(v), L - 12, y + 6);
+  }
+  c.save(); c.translate(24, T + h / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center';
+  c.fillText('words per sentence', 0, 0); c.restore();
+  c.textAlign = 'center'; c.fillText('sentences of the paragraph', L + w / 2, H - 18);
+  // bars
+  const n = lens.length, slot = w / n, bw = slot * 0.58;
+  const mean = lens.reduce((a, b) => a + b, 0) / n;
+  lens.forEach((v, i) => {
+    const x = L + slot * i + (slot - bw) / 2, bh = h * v / maxY, y = T + h - bh;
+    c.fillStyle = col; c.globalAlpha = .88; c.fillRect(x, y, bw, bh); c.globalAlpha = 1;
+    c.fillStyle = COL.ink; c.textAlign = 'center'; c.fillText(String(v), x + bw / 2, y - 10);
+  });
+  // mean line
+  const ym = T + h - h * mean / maxY;
+  c.strokeStyle = COL.muted; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(L, ym); c.lineTo(L + w, ym); c.stroke(); c.setLineDash([]);
+  c.fillStyle = COL.muted; c.textAlign = 'left'; c.fillText(`mean ${mean.toFixed(1)}`, L + 8, ym - 8);
+  // top label
+  c.fillStyle = COL.ink; c.font = '600 26px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  c.fillText(`spread = ${sp.toFixed(2)}`, L, 38);
+  c.fillStyle = COL.muted; c.font = '17px Inter, Helvetica, sans-serif'; c.textAlign = 'right';
+  c.fillText(bMode === 'human' ? 'illustrative human draft' : bMode === 'model' ? 'illustrative model-like text' : 'synthetic sentence lengths', W - R, 38);
+}
+$('#burst-human').onclick = () => { bMode = 'human'; drawBurst(); };
+$('#burst-model').onclick = () => { bMode = 'model'; drawBurst(); };
+$('#burst-s').oninput = () => { bMode = 'synthetic'; drawBurst(); };
+drawBurst();
+
+/* ---------- widget 3: disclosure statement builder ---------- */
+function drawDisclosure(){
+  const tool = $('#disc-tool')?.value, p = $('#disc-purpose')?.value; if (!tool) return;
+  const purpose = p === 'revise' ? 'to revise the draft of the literature review in Section 2'
+    : p === 'code' ? 'to write the Python code for the figures in Section 4'
+    : 'to revise the draft of the literature review in Section 2 and to write the Python code for the figures in Section 4';
+  $('#disc-out').innerHTML =
+    `<b>1 · Tool:</b> ${tool}.<br><b>2 · Purpose:</b> Used ${purpose}.<br><b>3 · Human oversight:</b> I checked the generated text for facts and logic, verified every source in the primary databases, and wrote the final text myself.`;
+}
+$('#disc-tool') && ($('#disc-tool').onchange = drawDisclosure);
+$('#disc-purpose') && ($('#disc-purpose').onchange = drawDisclosure);
+drawDisclosure();
+
+/* ---------- redraw canvas widgets when their slide becomes active ---------- */
+function redrawAll(){ const s = cur();
+  if (s.querySelector('#burst-canvas')) drawBurst(); }
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('load', () => { if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); redrawAll(); });
+</script>
+</body>
+</html>

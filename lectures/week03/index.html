@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 3 · Evaluating and verifying AI outputs</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:34px 64px 24px;display:none;flex-direction:column;gap:14px}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 64px/1.08 var(--serif);margin:0}
+h1 em,h2 em{font-style:italic;color:var(--indigo)}
+h2{font:700 42px/1.12 var(--serif);margin:0}
+h3{font:600 24px var(--sans);margin:0 0 8px}
+p,li{font-size:25px;line-height:1.42;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.muted{color:var(--muted)}
+.lead{font-size:27px;color:#3b4046}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 22px}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.q{font:600 31px/1.28 var(--serif);border-left:6px solid var(--amber);padding:6px 0 6px 22px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+pre{margin:0;font:400 20px/1.45 var(--mono);white-space:pre;overflow:auto;border-radius:10px;padding:14px 18px}
+pre.code{background:#FBFAF6;border:1px solid var(--rule)}
+pre.out{background:#1E2328;color:#EDE8DC}
+pre.out::before{content:"output";display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9aa0a6;margin-bottom:4px}
+.kw{color:var(--indigo);font-weight:600}.str{color:var(--teal)}.com{color:#8a8f96;font-style:italic}.num{color:var(--amber)}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:21px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:8px 12px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:12px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:4px}
+.pipe div{flex:1;background:var(--card);border:1px solid var(--rule);padding:14px 12px;font-size:19px;position:relative;margin-right:24px;border-radius:10px}
+.pipe div:last-child{margin-right:0}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:21px}
+.pipe b{display:block;font-size:21px;margin-bottom:4px}
+.pipe small{color:var(--muted);font-size:15px;display:block;margin-top:3px}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.widget label{font:600 18px var(--sans);display:flex;gap:14px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--indigo);height:28px}
+.widget select{font:500 18px var(--sans);padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:500 19px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:17px}
+canvas{width:100%;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px}
+.big{font:700 42px var(--mono)}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+video{height:590px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+.stat-row{display:flex;gap:34px;align-items:flex-start}
+.stat b{display:block;font:700 44px/1 var(--serif);color:var(--ink)}
+.stat span{display:block;font:500 16px var(--sans);color:var(--muted);margin-top:5px}
+.refcard{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--amber);border-radius:10px;padding:14px 18px;font-size:19px;line-height:1.45}
+.refcard b{font-size:21px}
+.note-line{font-size:18px;color:var(--muted)}
+.small{font-size:18px;line-height:1.4}
+.compact p,.compact li{font-size:21px;line-height:1.38}
+.compact h2{font-size:38px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.claim{border:1px solid var(--rule);border-left:5px solid var(--green);border-radius:8px;padding:8px 12px;background:#FAFDF9;font-size:18px;line-height:1.3}
+.claim b{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.claim.fail{border-left-color:var(--coral);background:#FDF5F3}
+.claim.fail b{color:var(--coral)}
+.verdict-box{border-radius:10px;padding:10px 14px;font:600 19px/1.35 var(--sans);background:#E8F3EA;color:#245c33;border:1px solid #bcdcc3}
+.verdict-box.bad{background:#F9E4DF;color:#8c2d1c;border-color:#e8b9ae}
+.verdict-box.info{background:#EEF1FA;color:#2d3f80;border-color:#c8d0ea}
+.sentence{font:600 22px/1.45 var(--serif);background:#FBFAF6;border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.sentence .yr{font-family:var(--mono);padding:0 3px;border-radius:4px;background:#DDEEDF;color:#245c33}
+.sentence .yr.bad{background:#F6DCD6;color:#8c2d1c}
+.tree{display:flex;flex-direction:column;gap:8px}
+.tnode{border:1px solid var(--rule);border-radius:9px;padding:8px 14px;font-size:18px;background:var(--card);color:var(--muted);opacity:.5}
+.tnode.on{opacity:1;border-color:var(--indigo);background:#EEF1FA;color:var(--ink);font-weight:600}
+.tnode.good.on{border-color:var(--green);background:#E8F3EA;color:#245c33}
+.tnode.bad.on{border-color:var(--coral);background:#F9E4DF;color:#8c2d1c}
+.tnode.direct.on{border-color:var(--teal);background:#E3F2F2;color:#0b5d60}
+.toggle-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toggle-row .btn{padding:6px 12px;font-size:15px}
+.toggle-row .lbl{font:600 17px var(--sans);min-width:260px}
+.toggle-row.disabled{opacity:.35;pointer-events:none}
+.hint-card h3{margin-bottom:4px}
+.hint-card li{font-size:21px}
+.title-logo{height:68px;width:auto;display:block;margin-bottom:2px}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.985);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map{background:var(--paper);padding:16px 46px}#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+#map h3{font:700 24px var(--serif);margin:0 0 5px}
+#map .sec{font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:7px 0 1px}
+#map a{display:flex;gap:9px;font-size:15px;line-height:1.18;padding:2px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 13px var(--mono);min-width:22px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:18px 40px;font-size:21px;line-height:1.5}
+#notes h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:21px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;align-items:center;flex:1}
+.spacer{flex:1}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Week 3</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked cases</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+<!-- ============================================================ LECTURE ============================================================ -->
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="13 min" data-title="Title">
+  <div class="title-grid">
+    <div class="stack">
+      <img class="title-logo" src="media/logo_ytu_c.svg" alt="Yıldız Technical University">
+      <span class="kicker">FEF3001 · Introduction to Artificial Intelligence</span>
+      <h1>Evaluating and verifying <em>AI outputs</em></h1>
+      <p class="lead">Week 3 · How answers go wrong, and the checks that catch it before you cite it, submit it or believe it</p>
+      <p style="margin-top:16px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted">Yıldız Technical University · Faculty of Arts and Sciences · Fall 2026</span></p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Lecture track</h3><p>Why verification exists, the four kinds of error, SIFT, evidence checks, field checks, task risk and the decision tree.</p></div>
+      <div class="card teal"><h3>Worked cases track</h3><p>Four concrete cases with Manim animations: atomic claims, citation forensics, risk and the decision tree, and the Ottoman observatory detective exercise.</p></div>
+      <p class="note-line">Planned lesson: 90 minutes · Teaching language: English</p>
+    </div>
+  </div>
+  <aside class="notes"><p>≈2 min · Last week we ended on “fluent by design”. Today is the other half: verification. Message: nobody can check an output faster than the machine produced it, so the skill is choosing which checks to spend time on. The worked-cases track holds four cases taken from the source material; each has a question slide, a walkthrough, a Manim animation and a “your turn” task.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="13 min" data-title="Opening question">
+  <span class="kicker">Week 3 · Why verification exists</span>
+  <h2>Last week: how the answer is produced. This week: how it goes <em>wrong</em>.</h2>
+  <p class="lead">Last week: how the answer is produced. This week: how it goes wrong, and the checks that catch it before you cite it, submit it or believe it.</p>
+  <div class="q">Predict · An answer with perfect grammar and a confident tone: how likely is it to be true?</div>
+  <div class="step card amber"><span class="tag predict">Ask the class first</span><p style="margin-top:8px;font-size:23px">Commit to a number or a range. Fluency is the model’s output; truth is a separate claim that still has to be checked.</p></div>
+  <aside class="notes"><p>≈2 min · Ask for show of hands or a numerical estimate before advancing. Most students overestimate truthfulness from fluent prose. Do not reveal a number yet; the next slide gives the fabricated-reference evidence.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="13 min" data-title="Fluency is not evidence">
+  <span class="kicker">The core problem</span>
+  <h2>Fluency is not <em>evidence</em></h2>
+  <div class="cols w64">
+    <div class="stack">
+      <p>A language model is not a library. It continues text statistically, so a confident invention can be the most plausible continuation of what it has read.</p>
+      <div class="stat-row">
+        <div class="stat"><b>55%</b><span>GPT-3.5 · 2023 · fabricated references</span></div>
+        <div class="stat"><b>18%</b><span>GPT-4 · 2023 · fabricated references</span></div>
+        <div class="stat"><b>10–98%</b><span>26 models · 2026 · fabricated references</span></div>
+      </div>
+      <p class="note-line">Fabricated references: real authors, real journals, papers that never existed.</p>
+    </div>
+    <div class="step stack">
+      <div class="refcard">
+        <b>An invented reference</b><br>
+        Smith, J. &amp; Adeyemi, K. (2023). “Vibrational coupling in thin-film catalysts.” <i>J. Chem. Phys.</i> 158, 044102. doi:10.1063/5.0139982
+        <p class="note-line" style="margin-top:6px;color:var(--coral)">An invented example · not from any paper</p>
+      </div>
+      <p class="small muted">In 2023 GPT-3.5 invented over half of its references; in 2026 the rate still runs from 10% to 98% depending on the model.</p>
+    </div>
+  </div>
+  <p class="note-line">Walters &amp; Wilder, Sci. Rep. 13, 14045 (2023) · Topaz et al., arXiv 2609.14988 (2026, preprint)</p>
+  <aside class="notes"><p>≈6 min · Walters &amp; Wilder, “Fabrication and errors in the bibliographic citations generated by ChatGPT”, Scientific Reports 13, 14045 (2023): 636 citations (222 GPT-3.5, 414 GPT-4); 55% of GPT-3.5 citations and 18% of GPT-4 citations were fabricated. The on-screen reference is an invented example, not from that paper. Update for 2026: Topaz et al., “Biomedical Reference Generation Remains Unreliable across 26 Large Language Models”, arXiv 2609.14988 (14 Sep 2026, preprint): 26 models from eight developers (2023–2026), one missing reference per biomedical passage; fabrication from 10.2% (Claude Opus 4.8) to 98.4% (Ministral 3B). The problem has shrunk for the best models; it has not gone away. Feynman, “Cargo Cult Science”, 1974: “The first principle is that you must not fool yourself — and you are the easiest person to fool.” Golden rule of the course material: fluency and perfect grammar can never be evidence of truth.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="13 min" data-title="Hallucination">
+  <span class="kicker">Hallucination</span>
+  <h2>A hallucination is a <em>fluent</em> fabrication</h2>
+  <p class="lead">Information that is not in the training data, does not match reality, or contradicts the context you gave — produced as if it were true.</p>
+  <div class="cols">
+    <div class="step stack">
+      <span class="tag model">Four triggers</span>
+      <ul>
+        <li>Training-data gaps in rare subjects</li>
+        <li>The pull to complete a sentence instead of saying “I don’t know”</li>
+        <li>Constraints lost in a long chat</li>
+        <li>Questions that already contain the false premise</li>
+      </ul>
+    </div>
+    <div class="step stack">
+      <span class="tag warn">Two kinds</span>
+      <p><b>Intrinsic:</b> contradicts the text you gave it.</p>
+      <p><b>Extrinsic:</b> contradicts the world and the literature — the dangerous one.</p>
+    </div>
+  </div>
+  <div class="step card amber">
+    <span class="tag predict">Why it guesses</span>
+    <p style="margin-top:8px">Training and benchmarks reward a confident answer over “I don’t know”. A guess sometimes scores; an honest blank never does.</p>
+    <p class="note-line" style="margin-top:6px">Kalai, Nachum, Vempala &amp; Zhang, “Why Language Models Hallucinate”, OpenAI, Sept 2025</p>
+  </div>
+  <aside class="notes"><p>≈5 min · Triggers are the four from the course material (veri temelinde boşluklar, aşırı özgüven eğilimi, bağlamsal kayma, yönlendirici istemler). Ask the class which trigger they meet most often — usually leading prompts: a question that assumes the conclusion makes agreement look like understanding. Intrinsic/extrinsic distinction: intrinsic hallucination can be caught by rereading your own source text alone; extrinsic needs an outside source. Step 3: Kalai et al., arXiv 2509.04664 (Sept 2025) — hallucinations persist because training and evaluation reward guessing over acknowledging uncertainty; the fix they propose is to change how benchmarks score answers so a calibrated “I don’t know” is not penalised.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Orientation" data-time="13 min" data-title="Explorer: fabricated references">
+  <span class="kicker">Interactive · The core problem</span>
+  <h2>How many references would be fabricated?</h2>
+  <div class="cols w46">
+    <div class="stack">
+      <div class="widget">
+        <label>References in the list <input type="range" id="ref-n" min="5" max="30" step="1" value="20"> <b id="ref-nv" style="font-family:var(--mono)">20</b></label>
+        <label>Rate from the source <select id="ref-rate">
+          <option value="0.55">GPT-3.5 · 2023 · 55%</option>
+          <option value="0.18" selected>GPT-4 · 2023 · 18%</option>
+          <option value="0.10">2026 range low · 10%</option>
+          <option value="0.98">2026 range high · 98%</option>
+        </select></label>
+        <div class="readout">
+          <span>Expected fabricated</span><b id="ref-fab">—</b>
+          <span>Calculation</span><b id="ref-calc">—</b>
+        </div>
+        <p class="small muted">Expected count = number of references × rate. This is a simple estimate from the cited rates, not a new measurement.</p>
+      </div>
+    </div>
+    <canvas id="ref-canvas" width="1100" height="560"></canvas>
+  </div>
+  <p class="note-line">Rates: Walters &amp; Wilder (2023), 55% and 18% · Topaz et al. (2026 preprint), 26 models from 10% to 98%</p>
+  <aside class="notes"><p>≈3 min · Set the slider to 20 references and ask for a prediction before showing the count. GPT-3.5 (55%): 20 × 0.55 = 11.0, about 11 of 20. GPT-4 (18%): 20 × 0.18 = 3.6, about 4 of 20. 2026 low (10%): 2.0. 2026 high (98%): 19.6, about 20 of 20. Every arithmetic value is printed in out/notebook.ipynb. Stress the source caveat: the 2026 range comes from a preprint, and the best model in that range fabricated 10.2% while the worst fabricated 98.4%.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Kinds of error" data-time="5 min" data-title="Four ways a claim fails">
+  <span class="kicker">Taxonomy</span>
+  <h2>Four ways a <em>claim</em> fails</h2>
+  <p class="lead">The course material names four. Each one needs a different check, so name the type before you go looking.</p>
+  <div class="q" style="font-size:26px">Predict · Which of the four is most dangerous — hardest to notice, hardest to undo?</div>
+  <div class="grid2">
+    <div class="step card amber"><span class="tag">1 · Factual distortion</span><p style="margin-top:6px;font-size:22px">A date, a person, a place, a formula or a chemical compound transferred wrongly. Everything else can still look reasonable.</p></div>
+    <div class="step card coral"><span class="tag warn">2 · Fake citation</span><p style="margin-top:6px;font-size:22px">A title that never existed, an invented DOI, a real author matched to an imaginary paper.</p></div>
+    <div class="step card indigo"><span class="tag model">3 · Logical gap</span><p style="margin-top:6px;font-size:22px">The premises may all be true and the conclusion still does not follow: the reasoning rules are violated on the way.</p></div>
+    <div class="step card coral"><span class="tag warn">4 · Numerical deviation</span><p style="margin-top:6px;font-size:22px">Arithmetic slips, unit-conversion errors, invented statistics. All four arrive in the same confident tone.</p></div>
+  </div>
+  <aside class="notes"><p>≈5 min · Four types from the course material: olgusal çarpıtma, sahte atıf, mantıksal boşluk, sayısal sapma. Answer to the prediction: the fabricated citation — it carries a DOI, a volume and page numbers, it survives every check the reader actually performs, and it is the one that ends up in a submitted document (see the Avianca case later). Logical gaps are the hardest to spot precisely because each premise is individually true.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="The method" data-time="12 min" data-title="SIFT: stop before you accept">
+  <span class="kicker">The method · Mike Caulfield</span>
+  <h2>Stop before you <em>accept</em></h2>
+  <p class="lead">SIFT is four moves, in order. Verification is not a last reading — it is what you do before reading, while the claim is still cheap to drop.</p>
+  <div class="grid2">
+    <div class="step card amber"><span class="tag">S · Stop</span><p style="margin-top:6px;font-size:22px">Notice the reaction. If a sentence feels right, that is exactly when to slow down: confidence is the model’s output, not a finding.</p></div>
+    <div class="step card indigo"><span class="tag model">I · Investigate</span><p style="margin-top:6px;font-size:22px">Find the source and read it. Who said this, and what were they measuring?</p></div>
+    <div class="step card teal"><span class="tag setup">F · Find better coverage</span><p style="margin-top:6px;font-size:22px">Look for the peer-reviewed review, the dataset or the expert. One popular article is a claim, not a fact.</p></div>
+    <div class="step card green"><span class="tag check">T · Trace</span><p style="margin-top:6px;font-size:22px">Follow the claim back to the original: the paper, the table, the first source. Often the trace simply ends.</p></div>
+  </div>
+  <aside class="notes"><p>≈5 min · SIFT — Stop, Investigate the source, Find better coverage, Trace claims to the original context — is the method in the course material. It is Mike Caulfield’s: the four moves appear in Web Literacy for Student Fact-Checkers (2017); the SIFT acronym is from 2019 (hapgood.us, 19 June 2019). Emphasise the order: the four moves are cheapest first. Ask which of the four students actually performed last week on an AI answer — usually none, which is the point.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="The method" data-time="12 min" data-title="Split into atomic claims">
+  <span class="kicker">Fact-checking</span>
+  <h2>Split the text into <em>atomic</em> claims</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <p>A paragraph cannot be verified as a block. Cut it into claims that each stand alone, then test them one at a time.</p>
+      <div class="step card amber">
+        <span class="tag predict">The output</span>
+        <p style="margin-top:6px;font-size:21px;font-family:var(--serif)">“Superconductivity was first observed in 1911 by Heike Kamerlingh Onnes in mercury at 4.2 K, and this work brought him the 1913 Nobel Prize in Physics.”</p>
+      </div>
+      <div class="step card green"><span class="tag check">Each claim stands or falls</span><p style="margin-top:6px;font-size:22px">All four are correct here: Onnes, mercury, 1911, 4.2 K, Nobel Prize in Physics 1913. So the sentence survives — this time.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card indigo"><span class="tag model">Four claims</span><p style="margin-top:6px;font-size:22px">Who and what · when · which value · which award. Each one can be checked against a different source in seconds.</p></div>
+      <div class="step card coral"><span class="tag warn">One wrong claim is enough</span><p style="margin-top:6px;font-size:22px">Write 1921 instead of 1913 and nothing else changes: same grammar, same fluency, and the text is now false.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈7 min · Facts: Heike Kamerlingh Onnes observed superconductivity in mercury in 1911, at about 4.2 K (the boiling point of liquid helium), and received the Nobel Prize in Physics in 1913. Ask the class to add a fifth claim of their own — “mercury” — and check it. The point of the last step: the sentence looks exactly the same either way; only the checked facts differ. This is the bridge to the detective exercise at the end and to Worked case 1.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="The method" data-time="12 min" data-title="Explorer: change one claim">
+  <span class="kicker">Interactive · Atomic claims</span>
+  <h2>Change one claim; watch the verdict</h2>
+  <div class="widget" id="atom-widget" style="gap:14px">
+    <div class="row">
+      <span style="font:600 19px var(--sans)">Claim 4 — the award year:</span>
+      <button class="btn on" data-syear="1913">1913 · as written</button>
+      <button class="btn" data-syear="1921">1921 · altered</button>
+    </div>
+    <div class="sentence" id="atom-sentence">“Superconductivity was first observed in 1911 by Heike Kamerlingh Onnes in mercury at 4.2 K, and this work brought him the <span class="yr" id="atom-year">1913</span> Nobel Prize in Physics.”</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div class="claim"><b>Who and what</b>Onnes, on mercury</div>
+      <div class="claim"><b>When</b>first observed in 1911</div>
+      <div class="claim"><b>Which value</b>critical temperature 4.2 K</div>
+      <div class="claim" id="atom-claim4"><b>Which award</b><span id="atom-award">Nobel Prize in Physics, 1913</span></div>
+    </div>
+    <div class="verdict-box" id="atom-verdict">All four claims stand — each can be checked against a different source in seconds.</div>
+  </div>
+  <aside class="notes"><p>≈3 min · Ask students to predict the verdict before switching 1913 → 1921. The sentence keeps exactly the same grammar and fluency; only claim 4 changes from “stands” to “fails”. The difference is 8 years (1921 − 1913), printed in the notebook. Connect back to SIFT: a reader who checks only the first three claims misses the error; a reader who splits into atomic claims catches it in seconds.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Evidence" data-time="22 min" data-title="A reference can look perfect">
+  <span class="kicker">Forensic check</span>
+  <h2>A reference can <em>look</em> perfect</h2>
+  <div class="stat-row" style="margin-bottom:2px">
+    <div class="stat"><b>1 in 277</b><span>papers with a fake reference · early 2026</span></div>
+    <div class="stat"><b>1 in 2,828</b><span>papers with a fake reference · 2023</span></div>
+    <div class="stat"><b>2,000,000+</b><span>papers screened · 97,000,000 citations</span></div>
+  </div>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="card coral"><span class="tag warn">Fabricated citations are the most dangerous kind</span><p style="margin-top:6px;font-size:21px">Real authors, a real journal, a real volume — and a paper that was never written.</p></div>
+      <div class="refcard" style="border-top-color:var(--coral)">
+        <b>Smith, J. &amp; Adeyemi, K. (2023).</b> “Vibrational coupling in thin-film catalysts.” <i>J. Chem. Phys.</i> 158, 044102. doi:10.1063/5.0139982
+        <p class="note-line" style="color:var(--coral)">On-screen example is invented; vol. 158 is a real 2023 volume; doi.org has no record of the DOI.</p>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="step card amber"><span class="tag">1 · Resolve the DOI</span><p style="margin-top:4px;font-size:21px">Paste it into doi.org. No record, no article number: the reference was assembled, not read.</p></div>
+      <div class="step card indigo"><span class="tag model">2 · Search the title</span><p style="margin-top:4px;font-size:21px">Put the whole title in quotes in Google Scholar. Real papers are findable by their exact title; invented ones return nothing.</p></div>
+      <div class="step card teal"><span class="tag setup">3 · Read the author</span><p style="margin-top:4px;font-size:21px">Open the author’s ORCID or Scholar list. The real publication list makes a false match obvious in seconds.</p></div>
+    </div>
+  </div>
+  <p class="note-line">Topaz et al., The Lancet (7 May 2026), reported by STAT News · 1 in 458 in 2025 · generative AI is the likely cause, not a proven one</p>
+  <aside class="notes"><p>≈6 min · The on-screen reference is an invented example, built to look like a Journal of Chemical Physics article (vol. 158 is that journal’s real 2023 volume; doi.org has no record of the DOI); it is not from any paper. Readout: a study led by Maxim Topaz (Columbia), published in The Lancet on 7 May 2026 and reported by STAT News, screened over 2 million papers and 97 million citations: papers with a fabricated reference rose from 1 in 2,828 (2023) to 1 in 458 (2025) and 1 in 277 (first seven weeks of 2026); generative AI is the likely cause, not a proven one. Three checks from the course material: DOI sorgulama, tırnak içinde arama, yazar profili denetimi. Models are excellent at predicting what a title in a given journal should look like, and they generate the DOI to match, so the DOI check is the fastest single test.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Evidence" data-time="22 min" data-title="Agreement is not proof">
+  <span class="kicker">Cross-verification</span>
+  <h2>Agreement is not <em>proof</em></h2>
+  <p class="lead">Ask the same question of at least two models with different architectures, then compare — and use engines that answer from the literature.</p>
+  <div class="grid3">
+    <div class="step card amber"><span class="tag">They agree</span><p style="margin-top:6px;font-size:21px">Not proof. Two models trained on the same web can repeat the same error, and agreement only tells you the claim is plausible, not true.</p></div>
+    <div class="step card coral"><span class="tag warn">They differ</span><p style="margin-top:6px;font-size:21px">Suspicion confirmed. Where two models separate — a number, a date, a name — that is where you verify first, not last.</p></div>
+    <div class="step card green"><span class="tag check">Ask the literature itself</span><p style="margin-top:6px;font-size:21px"><b>Consensus:</b> agreement of 200 M+ papers on that claim. <b>Perplexity:</b> click every reference back to its primary source. <b>Elicit:</b> compare papers and methods side by side.</p></div>
+  </div>
+  <div class="card indigo step"><p style="font-size:21px">A citation link is a lead, not a source. Read the source.</p></div>
+  <aside class="notes"><p>≈6 min · The rule is stated in the course material: two AI models repeating the same information does not prove it correct, but their contradicting each other makes the suspicion certain. Ask the same question of ChatGPT and Claude and compare. Academic engines named in the course material: Consensus (reports a literature consensus over 200 M+ peer-reviewed papers — the figure the course material gives), Perplexity (click every reference link back to the primary source), Elicit (side-by-side paper and method comparison). Emphasise: a citation link is a lead, not a source. Read the source.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Evidence" data-time="22 min" data-title="Ask for the number, not the guess">
+  <span class="kicker">Numbers &amp; logic</span>
+  <h2>Ask for the <em>number</em>, not the guess</h2>
+  <div class="stat-row" style="margin-bottom:2px">
+    <div class="stat"><b>59% → &gt;90%</b><span>3-digit products without a tool · GPT-4 2023 → most models 2026</span></div>
+    <div class="stat"><b>318,444</b><span>exact 357 × 892</span></div>
+    <div class="stat"><b>318,524</b><span>illustrative wrong guess · carry error</span></div>
+  </div>
+  <div class="cols">
+    <div class="stack">
+      <p style="font-size:23px">Without a tool, a model predicts digits. Three-digit products are now mostly right; five-digit ones still defeat frontier models unless they reason step by step.</p>
+      <div class="step card green"><span class="tag check">Three checks</span><p style="margin-top:6px;font-size:21px">Run the code instead of reading the number · check the units balance ($F = \mathrm{kg\,m\,s^{-2}}$) · test the limits ($x \to 0$, $x \to \infty$) and ask whether the formula still behaves.</p></div>
+    </div>
+    <div class="stack">
+      <pre class="code">print(357 * 892)</pre>
+      <pre class="out step">318444</pre>
+      <p class="small muted">The wrong 318,524 on the animation is an illustrative carry error (+80).</p>
+    </div>
+  </div>
+  <p class="note-line">Dziri et al., “Faith and Fate”, NeurIPS 2023 (arXiv 2305.18654) · Baherwani, Goldstein &amp; Panda, arXiv 2607.22925 (v2, Sep 2026), appendix A.2 and Table 1</p>
+  <aside class="notes"><p>≈4 min · Dziri et al., “Faith and Fate”, NeurIPS 2023 (arXiv 2305.18654): GPT-4 solved 59% of 3×3-digit multiplications correctly in 2023, with accuracy falling toward zero as the numbers grow. 2026 update: Baherwani, Goldstein &amp; Panda, “Not All LLM Reasoning is Visible in the Chain-of-Thought”, arXiv 2607.22925 (v2, Sep 2026), appendix A.2: “Most models solve &gt;90% of 3-digit multiplication problems without reasoning, while 5-digit multiplication exceeds the capability of frontier models without CoT”; their Table 1 gives 4-digit accuracy without reasoning between about 61% and 98.5% across six models. So the frontier moved, the rule did not: the model plans, a deterministic tool computes, you check the units and the limits.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Evidence" data-time="22 min" data-title="A fresh window with no memory">
+  <span class="kicker">Reverse verification</span>
+  <h2>A fresh window with <em>no memory</em></h2>
+  <p class="lead">Do not audit your own chat. The model that wrote the text has already agreed with you — open a clean window and make it the auditor.</p>
+  <div class="grid3">
+    <div class="step card teal"><span class="tag setup">Open a clean window</span><p style="margin-top:6px;font-size:21px">No memory of the conversation, no attachment to the answer. Copy the text in as if a student had written it.</p></div>
+    <div class="step card indigo"><span class="tag model">Give it the auditor role</span><p style="margin-top:6px;font-size:21px">Ask it to review every factual claim, statistic and inference without mercy, and to list everything it cannot confirm.</p></div>
+    <div class="step card amber"><span class="tag predict">Trace it backwards</span><p style="margin-top:6px;font-size:21px">Can you get from the summary to the original argument? From the formula to the starting equation? Were the exceptions and caveats dropped in the summary?</p></div>
+  </div>
+  <div class="step card coral"><span class="tag warn">Caveat</span><p style="margin-top:6px;font-size:21px">A second model is not an authority — it is another sample from the same distribution. Use it to find weak points, then check those points yourself.</p></div>
+  <aside class="notes"><p>≈6 min · The skeptical prompt is the one from the course material (acımasızca denetle, şüpheli gördüğün her noktayı listele). Reverse verification questions from the course material: can the original argument be recovered from the summary; can the starting equation be recovered from the derived formula; did summarising destroy exceptions and critical nuances. Caveat worth saying aloud: a second model is not an authority — it is another sample from the same distribution. Use it to find weak points, then check those points yourself.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Field-specific checks" data-time="14 min" data-title="STEM field checks">
+  <span class="kicker">Field checks · STEM</span>
+  <h2>Your field has its own <em>checks</em></h2>
+  <p class="lead">What counts as verification depends on the discipline. For physics and chemistry, the claim can be recomputed, balanced or counted.</p>
+  <div class="grid3">
+    <div class="step card teal"><span class="tag setup">Symbolic and conservation</span><p style="margin-top:6px;font-size:20px">Confirm derivatives, integrals and matrices with SymPy or WolframAlpha. Then check that energy, momentum and charge balance — a result that breaks them is wrong however elegant it looks.</p></div>
+    <div class="step card indigo"><span class="tag model">Magnitude and stoichiometry</span><p style="margin-top:6px;font-size:20px">Is the number physically plausible (Fermi estimate)? In chemistry, count the atoms entering and leaving the reaction equation.</p></div>
+    <div class="step card amber"><span class="tag predict">Protocols and taxonomy</span><p style="margin-top:6px;font-size:20px">Compare concentrations, pH and temperature with the MSDS. Look gene, protein and organism names up in NCBI.</p></div>
+  </div>
+  <div class="step card green">
+    <span class="tag check">Worked atom check</span>
+    <p style="margin-top:8px;font-size:23px">$2\,\mathrm{H_2} + \mathrm{O_2} \rightarrow 2\,\mathrm{H_2O}$ — left: 4 H, 2 O; right: 4 H, 2 O. Balanced.</p>
+  </div>
+  <aside class="notes"><p>≈7 min · From the course slides on the natural sciences. Emphasis: these checks are cheap because the claim is decidable — a wrong integral is wrong regardless of how well the explanation reads. For the class’s own field, ask what the equivalent invariant is (mass balance in chemistry, boundary conditions in physics, code that runs and produces a finite result in programming). The water-formation atom count is a simple chemistry example computed in out/notebook.ipynb (2 H2 + O2 → 2 H2O: 4 H and 2 O on both sides).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Field-specific checks" data-time="14 min" data-title="History is checked by chronology">
+  <span class="kicker">Field checks · Social sciences and humanities</span>
+  <h2>History is checked by <em>chronology</em></h2>
+  <p class="lead">Here the answer is not recomputable — it is falsifiable against a timeline, an original text and an official statistic.</p>
+  <div class="grid3">
+    <div class="step card teal"><span class="tag setup">Anachronism and chronology</span><p style="margin-top:6px;font-size:21px">Does a concept, an institution or a technology belong to this period at all? Check the causal order of events in primary historical sources.</p></div>
+    <div class="step card indigo"><span class="tag model">Terms and quotes</span><p style="margin-top:6px;font-size:21px">Do not read an Ottoman, Latin or Greek term with today’s meaning. Find every quotation in the original work, and ask whether the reading fits the author’s whole view or one sentence torn from its context.</p></div>
+    <div class="step card amber"><span class="tag predict">Statistics</span><p style="margin-top:6px;font-size:21px">Compare survey and demographic figures with the official record: TÜİK or Eurostat, not a model’s memory.</p></div>
+  </div>
+  <div class="card coral"><p style="font-size:21px">Models flatten an author’s position into a quotable sentence, so a “famous quote” of Marx, Weber or Tanpınar must be located in the actual text before it is used.</p></div>
+  <aside class="notes"><p>≈7 min · From the course slides on the social sciences and humanities. This is the chapter that prepares the in-class exercise: the impossible claims in that paragraph are anachronism (a 1609 instrument) and a date that names the wrong ruler. Warn about the reverse error: models flatten an author’s position into a quotable sentence, so a “famous quote” of Marx, Weber or Tanpınar must be located in the actual text before it is used.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Risk and tooling" data-time="12 min" data-title="Explorer: risk follows the task">
+  <span class="kicker">Interactive · Reliability levels</span>
+  <h2>Risk follows the <em>task</em></h2>
+  <div class="cols w46">
+    <div class="stack">
+      <p style="font-size:23px">The same model is reliable on one task and unreliable on the next. Sort the task before you choose how much to check.</p>
+      <div class="widget">
+        <label>Task <input type="range" id="risk-i" min="0" max="4" step="1" value="4"></label>
+        <div class="readout">
+          <span>Task</span><b id="risk-name">—</b>
+          <span>Course figure</span><b id="risk-rate">—</b>
+          <span>Risk band</span><b id="risk-band">—</b>
+          <span>What to do</span><b id="risk-act" style="font-size:16px">—</b>
+        </div>
+        <p class="small muted">Rates are the week-3 course material’s own figures — illustrative, not a published benchmark.</p>
+      </div>
+    </div>
+    <canvas id="risk-canvas" width="1100" height="560"></canvas>
+  </div>
+  <p class="note-line">Low 3–8% · Medium 15–28% · Critical 62% and above — the higher the risk, the more directly using the output unverified leads to plagiarism and professional error.</p>
+  <aside class="notes"><p>≈4 min · Figures are those of the week-3 course material (week3/images/hallucination_by_task.png): 3.2 / 7.5 / 14.8 / 28.5 / 62.0 per cent, grouped in the slides as low (3–8%), medium (15–28%) and critical (62%+). The source material gives no external benchmark for these rates, so they are presented as the course’s own illustrative ordering, not as a measured result — say that out loud. Move the slider from low to critical and ask students where their last assignment sat. Principle from the slides: the higher the risk, the more directly using the output unverified leads to plagiarism and professional error.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Risk and tooling" data-time="12 min" data-title="The toolkit">
+  <span class="kicker">The toolkit</span>
+  <h2>The tools that <em>settle</em> a claim</h2>
+  <p class="lead">The course material’s academic verification toolkit. Each tool answers one question; none of them answers all of them.</p>
+  <div class="grid3">
+    <div class="step card teal">
+      <span class="tag setup">Does it exist?</span>
+      <ul style="margin-top:8px"><li style="font-size:21px"><b>Google Scholar</b> with the exact title in quotes</li><li style="font-size:21px"><b>Crossref</b> and <b>doi.org</b> for the official record of a DOI</li></ul>
+    </div>
+    <div class="step card amber">
+      <span class="tag predict">Is it supported?</span>
+      <ul style="margin-top:8px"><li style="font-size:21px"><b>Consensus</b> and <b>Scite.ai</b> for whether the literature supports the claim</li><li style="font-size:21px"><b>Retraction Watch</b> for whether the paper you are citing was later withdrawn</li></ul>
+    </div>
+    <div class="step card indigo">
+      <span class="tag model">Is it right?</span>
+      <ul style="margin-top:8px"><li style="font-size:21px"><b>WolframAlpha</b> and <b>SymPy</b> for symbolic algebra and exact numerics</li><li style="font-size:21px"><b>NCBI</b>, <b>TÜİK</b> and <b>Eurostat</b> for the official record on genes and statistics</li></ul>
+    </div>
+  </div>
+  <div class="card green"><p style="font-size:21px">The toolkit is a lookup, not a reading — the judgement of whether the source answers the question stays with the student.</p></div>
+  <aside class="notes"><p>≈4 min · The five tools of the course table plus the official data sources named in the discipline slides. Retraction Watch is the one students never think of: a real paper can be retracted years after publication, and citing it without checking is a live risk. Make the point that the toolkit is a lookup, not a reading — the judgement of whether the source answers the question stays with the student.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Risk and tooling" data-time="12 min" data-title="Explorer: decision tree">
+  <span class="kicker">Interactive · Decision flow</span>
+  <h2>A decision <em>tree</em> for every output</h2>
+  <p class="lead" style="font-size:24px">Two questions decide what happens to any AI output. Write them down before the next assignment, not after the mistake.</p>
+  <div class="cols w64">
+    <div class="stack">
+      <div class="widget" id="tree-widget">
+        <div class="toggle-row" id="tree-q1"><span class="lbl">1 · Is there a factual claim?</span><button class="btn" data-q1="no">No</button><button class="btn on" data-q1="yes">Yes</button></div>
+        <div class="toggle-row" id="tree-q2"><span class="lbl">2 · Confirmed in two independent sources?</span><button class="btn" data-q2="no">Not confirmed</button><button class="btn on" data-q2="yes">Yes</button></div>
+        <div class="verdict-box info" id="tree-verdict">Use it and cite it — state the source.</div>
+        <p class="small muted">“Two independent sources” excludes two pages that copy the same press release.</p>
+      </div>
+      <p class="small muted">Course wording: use directly / use with citation and declaration / do not use, re-research.</p>
+    </div>
+    <div class="tree">
+      <div class="tnode" id="tn0">AI output received</div>
+      <div class="tnode" id="tn1">Is there a factual claim or a source?</div>
+      <div class="tnode direct" id="tnd">No → use it directly: brainstorming, a draft, a summary of your own text</div>
+      <div class="tnode" id="tn2">Yes → confirmed in two independent sources?</div>
+      <div class="tnode good" id="tn3">Yes → use it, cite it, declare the source</div>
+      <div class="tnode bad" id="tn4">No → do not use it: go back to the original source</div>
+    </div>
+  </div>
+  <aside class="notes"><p>≈4 min · The flow is the course material’s decision tree (doğrulama karar ağacı): output → is there a factual claim or a source? → confirmed in two independent sources? → use directly / use with citation and declaration / do not use, re-research. The course’s own wording: using it with a citation and declaring it is the acceptable path for factual content; the other two are for creative use and for rejection. Emphasise that “two independent sources” excludes two pages that copy the same press release — that is why independence is written into the box. Walk all three branches with the buttons.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Case and practice" data-time="15 min" data-title="Six cases that never existed">
+  <span class="kicker">Case study · Mata v. Avianca</span>
+  <h2>Six cases that <em>never existed</em></h2>
+  <div class="stat-row" style="margin-bottom:2px">
+    <div class="stat"><b>6</b><span>fabricated precedents filed</span></div>
+    <div class="stat"><b>$5,000</b><span>sanction · plus letters to the judges</span></div>
+    <div class="stat"><b>2,202</b><span>court decisions · 19 Oct 2026</span></div>
+  </div>
+  <p class="lead" style="font-size:24px">A law firm asked ChatGPT for case law, filed the answer without checking, and opposing counsel could not find a single one of the six cases.</p>
+  <div class="stack">
+    <div class="step card amber"><span class="tag">The record is empty</span><p style="margin-top:4px;font-size:21px">Varghese v. China Southern Airlines, Martinez v. Delta Air Lines and four more: real-sounding names, and nothing in the court record. Fabricated judicial quotes went in with them.</p></div>
+    <div class="step card coral"><span class="tag warn">Sanctions, and letters</span><p style="margin-top:4px;font-size:21px">$5,000, and a letter to every judge falsely named as an author. The judge’s point: using AI is not the offence — filing its output unchecked is.</p></div>
+    <div class="step card indigo"><span class="tag model">Not a one-off</span><p style="margin-top:4px;font-size:21px">Three years later, courts worldwide have recorded more than two thousand decisions involving hallucinated citations or arguments.</p></div>
+  </div>
+  <aside class="notes"><p>≈6 min · Mata v. Avianca, Inc. (No. 1:22-cv-01461), U.S. District Court for the Southern District of New York, 2023: the lawyers filed a brief containing six fabricated precedents and non-existent judicial quotations (Varghese, Shaboon, Petersen, Martinez, Durden and Miller); Opinion and Order of 22 June 2023 (Judge P. Kevin Castel, ECF 54): a $5,000 penalty, jointly and severally, plus letters to the client and to each judge falsely identified as the author of the fake opinions. The order itself contains no bar referral (the course slide says a bar investigation was opened; the order does not show that, so do not state it). The court’s own words: there is “nothing inherently improper about using a reliable artificial intelligence tool for assistance”; the duty is to ensure the accuracy of filings (Rule 11). Step 3: Damien Charlotin’s AI Hallucination Cases database (damiencharlotin.com/hallucinations), 2,202 decisions as of its 19 October 2026 update; it lists only decisions where a court found, or implied, that a party relied on hallucinated material (a few where AI use was alleged but not confirmed are included). Many involve self-represented litigants, increasingly also lawyers. Connect back to the 55% fabrication rate: not abstract when the deliverable is a legal brief.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Case and practice" data-time="15 min" data-title="Verify before you trust">
+  <span class="kicker">Recap</span>
+  <h2>Verify before you <em>trust</em></h2>
+  <div class="pipe">
+    <div><b>Split</b>into atomic claims<small>who · when · value · award</small></div>
+    <div><b>Name</b>the error type<small>fact · citation · logic · number</small></div>
+    <div><b>Verify</b>two independent sources<small>not two copies of one release</small></div>
+    <div><b>Cite</b>what survives<small>everything else is a draft</small></div>
+  </div>
+  <div class="q" style="margin-top:6px">Exit question · Name one check from today that you will use on your next assignment — and say when you will do it.</div>
+  <p class="note-line" style="margin-top:4px">Next week · Academic integrity, ghostwriting, Turnitin and the traffic-light model</p>
+  <aside class="notes"><p>≈3 min · Collect one exit answer per student. Split into atomic claims, name the error type, verify with two independent sources, and cite what survives. Everything else is a draft. Next week (week 4 of the course form): academic integrity and the definition of plagiarism in the age of AI, ghostwriting and loss of authorship, how Turnitin-style detectors work and where they fail, and the traffic-light model for when use is free and when it is forbidden. Total ≈ 90 min plus discussion; the four worked cases can be used as a separate workshop.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Credits &amp; sources" data-time="Selected references" data-title="Sources and credits">
+  <span class="kicker">Credits &amp; sources</span>
+  <h2>Sources and credits</h2>
+  <div class="cols">
+    <div class="stack">
+      <p class="small"><b>Course material.</b> FEF3001 Week 3 course material, “Verifying AI outputs”, and the week-3 lesson stops (official course-form topic, week 3). Course: Introduction to Artificial Intelligence, Yıldız Technical University, Faculty of Arts and Sciences, Fall 2026 · Instructor: Prof. Dr. Bora Işıldak.</p>
+      <p class="small"><b>Named sources on the slides.</b> Walters &amp; Wilder, Scientific Reports 13, 14045 (2023) · Topaz et al., arXiv 2609.14988 (2026, preprint); The Lancet / STAT News (7 May 2026) · Kalai, Nachum, Vempala &amp; Zhang, OpenAI (Sept 2025) · Caulfield, SIFT (2017; acronym 2019) · Dziri et al., NeurIPS 2023 · Baherwani, Goldstein &amp; Panda, arXiv 2607.22925 (2026) · Mata v. Avianca, S.D.N.Y. order of 22 June 2023 · Charlotin AI Hallucination Cases database (19 Oct 2026 update) · Feynman, “Cargo Cult Science” (1974).</p>
+    </div>
+    <div class="stack">
+      <div class="card indigo">
+        <h3>Credits</h3>
+        <p class="small">All Manim animations are schematic illustrations drawn in code; every figure is named with its source on the slide or in the speaker notes. The reference card and the 318,524 carry error are invented/illustrative examples, as stated on the slides. The risk rates are the week-3 course material’s own illustrative figures (no external benchmark is cited in the source material).</p>
+        <p class="small" style="margin-top:8px">Logo: Yıldız Technical University (<code>logo_ytu_c.svg</code>, copied from the source lesson assets). No portraits are used; people are named only.</p>
+      </div>
+      <p class="note-line">Numbers shown in this lesson are printed by <code>notebook.ipynb</code>; animations are in <code>media/</code>.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Credits follow meta.js of the source lesson: “All 3D scenes are schematic illustrations drawn in code; every figure is named with its source on the stop or in the speaker notes. The risk rates on the risk-matrix stop are the week-3 course material’s own illustrative figures (no external benchmark is cited in the source material).” This rebuilt lesson uses 2D Manim animations instead of the source 3D engine and uses no photographic portraits. External resources: Google Fonts and KaTeX from cdn.jsdelivr.net only; all other assets are local.</p></aside>
+</section>
+
+<!-- ============================================================ WORKED CASES ============================================================ -->
+<section class="slide" data-track="lab" data-section="Case 1 · Atomic claims" data-time="7 min" data-title="Case 1: question">
+  <span class="kicker">Case 1 · Atomic claims</span>
+  <h2>The superconductor sentence: true or false?</h2>
+  <div class="q">Split the sentence into atomic claims. Which single part could be false while everything else stays true?</div>
+  <div class="card amber"><p style="font-size:22px;font-family:var(--serif)">“Superconductivity was first observed in 1911 by Heike Kamerlingh Onnes in mercury at 4.2 K, and this work brought him the 1913 Nobel Prize in Physics.”</p></div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px;font-size:22px">How many separate factual claims does the sentence contain? Which one is easiest to check, and which one is most dangerous if changed? Commit to an answer before revealing the claims.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:8px;font-size:22px">The sentence, the source facts (Onnes, mercury, 1911, 4.2 K, Nobel Prize in Physics 1913) and no tools. The notebook prints every value.</p></div>
+  </div>
+  <aside class="notes"><p>Timing: ≈7 min in the source notes. Do not show the four claims yet. Ask students to count them in pairs: who and what, when, which value, which award (plus “mercury” if they split it finer). The answer is 4 atomic claims in the source material’s split. The animation uses an invented wrong year, 1921, to show that the sentence keeps identical grammar and fluency.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Atomic claims" data-time="7 min" data-title="Case 1: walkthrough">
+  <span class="kicker">Case 1 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">Split into 4 claims, each testable against a different source.</span></div>
+      <div class="step card amber"><span class="tag">Reasoning</span><p style="margin-top:6px;font-size:20px">1 · Who and what: Onnes, on mercury.<br>2 · When: first observed in 1911.<br>3 · Which value: critical temperature 4.2 K.<br>4 · Which award: Nobel Prize in Physics, 1913.</p></div>
+      <div class="step card coral"><span class="tag warn">Change one claim</span><p style="margin-top:6px;font-size:20px">Replace 1913 by 1921. Nothing else changes: same grammar, same fluency, and the text is now false.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card green"><span class="tag check">Result</span><p style="margin-top:6px;font-size:21px">All 4 claims stand as written. So the sentence survives — this time.</p></div>
+      <div class="step card indigo"><span class="tag check">Check</span><p style="margin-top:6px;font-size:20px">Each claim can be checked in seconds against its own source. One wrong claim is enough to falsify the paragraph.</p></div>
+      <div class="step refcard"><b>Link to the lecture</b><br>This is the atomic-claim move from SIFT: split before you verify, then test each claim.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>Walkthrough timing ≈ 4 min. Facts: Heike Kamerlingh Onnes observed superconductivity in mercury in 1911, at about 4.2 K (the boiling point of liquid helium), and received the Nobel Prize in Physics in 1913. Ask the class to add a fifth claim — “mercury” — and check it. The difference 1921 − 1913 = 8 years is printed in the notebook. Emphasise: the altered sentence looks exactly the same either way; only the checked facts differ.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Atomic claims" data-time="7 min" data-title="Case 1: animation">
+  <span class="kicker">Case 1 · Animation</span>
+  <video src="media/p1_atomic_claims.mp4" poster="media/p1_atomic_claims.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause at the green verdict (all four claims stand) and ask whether the paragraph is verified. Then play the alteration: 1913 becomes 1921 and claim 4 is marked WRONG. Pause again on “Same grammar. Same fluency. The text is now false.” Ask students which field check catches the error (chronology / factual distortion against the record). Video length 20.9 s at 1920×1080, 30 fps.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 1 · Atomic claims" data-time="7 min" data-title="Your turn 1">
+  <span class="kicker">Case 1 · Your turn</span>
+  <h2>Add a fifth claim — and break one</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card indigo"><span class="tag model">Task · 5 min</span><p style="margin-top:6px;font-size:21px">Take one paragraph from your own draft. Split it into atomic claims and label each one: who/when/value/award. Mark which source would settle each claim. Then change one fact and check whether the sentence reads just as fluently.</p></div>
+      <div class="card amber"><span class="tag predict">Prediction to test</span><p style="margin-top:6px;font-size:21px">Does the altered sentence look less confident? If not, fluency cannot tell you which version is true.</p></div>
+    </div>
+    <div class="card green hint-card"><h3>Hints</h3><ul>
+      <li>A word like “mercury” can be its own claim.</li>
+      <li>Check what kind of source settles each claim: record, paper, table, official data.</li>
+      <li>If a claim has no source you can name, mark it “still needs a source”.</li>
+    </ul></div>
+  </div>
+  <aside class="notes"><p>Answer to the task: a correct split makes each claim independently checkable; the altered version should be indistinguishable in tone. Common mistake: treating the whole sentence as one claim and declaring it “true”. Another mistake: checking only the first claim (Onnes) and assuming the rest follows. Collect one example of a claim that still needs a source.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Citation forensics" data-time="6 min" data-title="Case 2: question">
+  <span class="kicker">Case 2 · Citation forensics</span>
+  <h2>Does this reference exist?</h2>
+  <div class="q">A reference looks complete: authors, title, journal, volume, article number and DOI. How would you find out whether the paper exists?</div>
+  <div class="card amber">
+    <span class="tag predict">The reference · an invented example</span>
+    <p style="margin-top:8px;font-size:22px"><b>Smith, J. &amp; Adeyemi, K. (2023).</b> “Vibrational coupling in thin-film catalysts.” <i>J. Chem. Phys.</i> 158, 044102. doi:10.1063/5.0139982</p>
+  </div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px;font-size:22px">Which single check is fastest, and which check is hardest to fake? Commit before the walkthrough.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:8px;font-size:22px">doi.org, Google Scholar, and the author’s ORCID or Scholar publication list.</p></div>
+  </div>
+  <aside class="notes"><p>Timing: ≈6 min in the source notes. The on-screen reference is invented for teaching: it is not from any paper. Journal of Chemical Physics volume 158 is its real 2023 volume; doi.org has no record of the DOI. Answer to the prediction: resolving the DOI is the fastest single test; models are excellent at predicting what a title in a given journal should look like, and they generate the DOI to match.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Citation forensics" data-time="6 min" data-title="Case 2: walkthrough">
+  <span class="kicker">Case 2 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">Three independent forensic checks, each matching a different part of the reference.</span></div>
+      <div class="step card amber"><span class="tag">1 · Resolve the DOI</span><p style="margin-top:4px;font-size:20px">Paste it into doi.org. No record, no article number: the reference was assembled, not read.</p></div>
+      <div class="step card indigo"><span class="tag model">2 · Search the title</span><p style="margin-top:4px;font-size:20px">Whole title in quotes in Google Scholar. Real papers are findable by their exact title; invented ones return nothing.</p></div>
+      <div class="step card teal"><span class="tag setup">3 · Read the author</span><p style="margin-top:4px;font-size:20px">Open the author’s ORCID or Scholar list. The real publication list makes a false match obvious in seconds.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card coral"><span class="tag result">Result</span><p style="margin-top:6px;font-size:21px">Real authors, a real journal, a real volume — and a paper that was never written.</p></div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:6px;font-size:20px">The DOI resolves to no record; the exact title returns nothing; the author list has no such paper.</p></div>
+      <div class="step card amber"><span class="tag warn">Why it matters</span><p style="margin-top:6px;font-size:20px">Papers with a fabricated reference rose from 1 in 2,828 (2023) to 1 in 458 (2025) and 1 in 277 in the first seven weeks of 2026 (Topaz et al., The Lancet / STAT News).</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Walkthrough timing ≈ 4 min. Topaz et al.: study led by Maxim Topaz (Columbia), published in The Lancet on 7 May 2026, reported by STAT News; screened over 2 million papers and 97 million citations; generative AI is the likely cause, not a proven one. The three checks are from the course material: DOI sorgulama, tırnak içinde arama, yazar profili denetimi. A DOI that looks real is not proof: check the resolver record.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Citation forensics" data-time="6 min" data-title="Case 2: animation">
+  <span class="kicker">Case 2 · Animation</span>
+  <video src="media/p2_citation_forensics.mp4" poster="media/p2_citation_forensics.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after each check and ask what a “pass” would look like. Pause on the verdict “Real authors · real journal · real volume — and a paper that was never written.” If the network allows, demonstrate the DOI check live on the invented DOI so students see the resolver return no record. Video length 21.4 s at 1920×1080, 30 fps.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 2 · Citation forensics" data-time="6 min" data-title="Your turn 2">
+  <span class="kicker">Case 2 · Your turn</span>
+  <h2>Run the three checks on one reference</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card indigo"><span class="tag model">Task · 5 min</span><p style="margin-top:6px;font-size:21px">Choose one reference from your own draft (or from an AI answer you kept). Run all three checks: resolve the DOI, search the exact title in quotes, read the author’s publication list. Record which check settled it and what the record showed.</p></div>
+      <div class="card amber"><span class="tag predict">Question to answer</span><p style="margin-top:6px;font-size:21px">If the DOI resolves but the title search fails, what do you do next? Why is one failed check enough?</p></div>
+    </div>
+    <div class="card green hint-card"><h3>Hints</h3><ul>
+      <li>A DOI-looking string is not proof: doi.org has to resolve it.</li>
+      <li>Search the whole title in quotation marks, not keywords.</li>
+      <li>Check the author’s real list, not the reference itself.</li>
+      <li>Also ask whether the paper was later retracted (Retraction Watch).</li>
+    </ul></div>
+  </div>
+  <aside class="notes"><p>Answer: one failed check is enough to reject the reference until the discrepancy is explained; if the DOI resolves to a different paper, the citation is wrong even if the paper exists. Common mistake: trusting a formatted citation because it has a volume and page numbers. Another mistake: searching keywords instead of the exact quoted title.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Risk and decision tree" data-time="4 min" data-title="Case 3: question">
+  <span class="kicker">Case 3 · Risk and decision tree</span>
+  <h2>How much should you check this task?</h2>
+  <div class="q">Five tasks are listed below. Sort them from lowest to highest risk of a hallucinated error — then decide what happens to the output.</div>
+  <div class="cols">
+    <div class="card amber">
+      <span class="tag predict">Predict first · 2 min</span>
+      <ul style="margin-top:8px"><li style="font-size:21px">Closed-domain summarising</li><li style="font-size:21px">Syntax and code generation</li><li style="font-size:21px">General culture</li><li style="font-size:21px">Multi-step reasoning</li><li style="font-size:21px">Bibliography, authors and DOIs</li></ul>
+    </div>
+    <div class="stack">
+      <div class="card"><span class="tag setup">What you need</span><p style="margin-top:8px;font-size:22px">The course material’s five illustrative rates (3.2%, 7.5%, 14.8%, 28.5%, 62.0%) and the two-question decision tree.</p></div>
+      <div class="card coral"><span class="tag warn">Scope</span><p style="margin-top:8px;font-size:21px">These rates are the week-3 course material’s own illustrative figures — not a published benchmark.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Timing: ≈4 min in the source notes. Ask students to order the five tasks before showing the bars. Typical prediction puts general culture above multi-step reasoning; the course figures put multi-step reasoning at 28.5% and bibliography at 62.0%. Say clearly that the rates are the course material’s own illustrative ordering.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Risk and decision tree" data-time="4 min" data-title="Case 3: walkthrough">
+  <span class="kicker">Case 3 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">Sort the task first; let the task decide how much checking to spend.</span></div>
+      <div class="step">
+        <table style="font-size:19px">
+          <tr><th>Task</th><th>Rate</th><th>Band</th></tr>
+          <tr><td>Closed-domain summarising</td><td>3.2%</td><td>Low</td></tr>
+          <tr><td>Syntax and code generation</td><td>7.5%</td><td>Low</td></tr>
+          <tr><td>General culture</td><td>14.8%</td><td>Medium</td></tr>
+          <tr><td>Multi-step reasoning</td><td>28.5%</td><td>Medium</td></tr>
+          <tr><td>Bibliography, authors and DOIs</td><td>62.0%</td><td>Critical</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="step card amber"><span class="tag">Question 1</span><p style="margin-top:4px;font-size:20px">Is there a factual claim? <b>No</b> — brainstorming, a draft, a summary of your own text: use it directly. <b>Yes</b> — it must survive question 2.</p></div>
+      <div class="step card indigo"><span class="tag model">Question 2</span><p style="margin-top:4px;font-size:20px">Confirmed in two independent sources? <b>Yes</b> — use it and cite it. <b>Not confirmed</b> — do not use it: go back to the original source.</p></div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:4px;font-size:20px">There is no third branch: “it looked right” is not an outcome.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Walkthrough timing ≈ 2 min. Bands from the course material: low 3–8%, medium 15–28%, critical 62% and above. Principle: the higher the risk, the more directly using the output unverified leads to plagiarism and professional error. “Two independent sources” excludes two pages copying the same press release.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Risk and decision tree" data-time="4 min" data-title="Case 3: animation">
+  <span class="kicker">Case 3 · Animation</span>
+  <video src="media/p3_risk_tree.mp4" poster="media/p3_risk_tree.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause on the bar chart and ask which bar is the task students hand in (bibliography, authors and DOIs — 62.0%, critical). Then pause on each decision-tree branch and ask for an example output that takes that branch. Video length 24.4 s at 1920×1080, 30 fps.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 3 · Risk and decision tree" data-time="4 min" data-title="Your turn 3">
+  <span class="kicker">Case 3 · Your turn</span>
+  <h2>Classify your last AI use — and walk the tree</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card indigo"><span class="tag model">Task · 4 min</span><p style="margin-top:6px;font-size:21px">Recall the last time you used an AI tool for coursework. Place it in one of the five task bands. Then walk the two questions: is there a factual claim, and is it confirmed in two independent sources? Write the branch outcome.</p></div>
+      <div class="card amber"><span class="tag predict">Question to answer</span><p style="margin-top:6px;font-size:21px">Where did your last use sit — low, medium or critical? Did you spend checking effort in proportion to the band?</p></div>
+    </div>
+    <div class="card green hint-card"><h3>Hints</h3><ul>
+      <li>Name the two sources explicitly; if you cannot, the claim is not confirmed.</li>
+      <li>Summarising your own text is on the “use directly” branch.</li>
+      <li>A bibliography entry is in the critical band (62.0%).</li>
+      <li>If the branch is “do not use”, go back to the original source.</li>
+    </ul></div>
+  </div>
+  <aside class="notes"><p>Answer: there is no single right band for a student’s use — the point is to name the band and let it set the checking effort. Common mistake: counting two AI models as two independent sources when both repeat the same training web; they are not independent in the sense of the decision tree. Another mistake: treating “it looked right” as a branch outcome.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Ottoman observatory detective" data-time="6 min" data-title="Case 4: question">
+  <span class="kicker">Case 4 · Ottoman observatory detective</span>
+  <h2>Detective: find the impossible claims</h2>
+  <div class="q" style="font-size:26px">Three minutes. Split the paragraph into atomic claims. Did Galileo ever come to Istanbul? Who sat on the throne in 1577?</div>
+  <div class="card amber">
+    <span class="tag predict">AI output</span>
+    <p style="margin-top:8px;font-size:19px;line-height:1.45">“In the Ottoman Empire the first observatory in the modern sense was founded in 1577 by Takiyüddin on the heights of Tophane in Istanbul. The astrolabe and sextant used there were completed with a refracting telescope that Galileo Galilei presented during a visit to Istanbul in 1609, and the observations were collected in a work called Zīc-i Cedîd, published by decree of Selim II.”</p>
+  </div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict first · 3 min in pairs</span><p style="margin-top:6px;font-size:21px">Find every claim that cannot be true. Which field checks from the lecture apply?</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:6px;font-size:21px">A timeline, a primary-source habit and 3 minutes. Split the paragraph before judging it.</p></div>
+  </div>
+  <aside class="notes"><p>≈6 min total (3 min work, 3 min debrief). Run it as a pair exercise before revealing the steps. The two impossibilities, with the facts to state: Galileo never visited Istanbul — the telescope was produced in the Netherlands around 1608 and Galileo built his own instrument in Italy in 1609; and Selim II died in 1574, so the sultan in 1577 was Murad III (r. 1574–1595), not Selim II. The observatory claim (Takiyüddin, Tophane, 1577) is the genuine part of the paragraph. Both errors are exactly the field checks of the lecture: anachronism and chronology. Stress the third step — a paragraph can be wrong in two places and still be unverified in the third.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Ottoman observatory detective" data-time="6 min" data-title="Case 4: walkthrough">
+  <span class="kicker">Case 4 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step card teal"><span class="tag setup">Place and date</span><p style="margin-top:4px;font-size:20px">Observatory, Tophane, 1577 — the true part, but it still needs an archival or institutional source.</p></div>
+      <div class="step card coral"><span class="tag warn">Who gave the telescope</span><p style="margin-top:4px;font-size:20px">Galileo, visiting Istanbul in 1609 — impossible. Galileo never came to Istanbul. The telescope was produced in the Netherlands c. 1608; Galileo built his own in Italy in 1609. Anachronism.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step card coral"><span class="tag warn">Whose firman</span><p style="margin-top:4px;font-size:20px">Published by decree of Selim II — impossible. Selim II died in 1574; in 1577 the throne belonged to Murad III (r. 1574–1595). Chronology.</p></div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:4px;font-size:20px">Two claims are impossible. “Correct so far” is not “verified”: locate the observatory in an archival or institutional source before it goes into your text.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Walkthrough timing ≈ 2 min. The genuine part is Takiyüddin’s observatory at Tophane in 1577. The two impossibilities combine anachronism (a 1609 instrument presented on a visit that never happened) and chronology (Selim II died in 1574, Murad III ruled from 1574 to 1595). Ask the class which sentence-level check would have caught each error first.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Ottoman observatory detective" data-time="6 min" data-title="Case 4: animation">
+  <span class="kicker">Case 4 · Animation</span>
+  <video src="media/p4_ottoman_detective.mp4" poster="media/p4_ottoman_detective.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after the first claim (the true part) and ask whether true means verified. Pause on the second and third cards: Galileo never came to Istanbul; Selim II died in 1574, Murad III ruled in 1577. Pause on the closing line: “Two claims are impossible. The rest is ‘correct so far’, not verified.” Video length 20.8 s at 1920×1080, 30 fps.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Case 4 · Ottoman observatory detective" data-time="6 min" data-title="Your turn 4">
+  <span class="kicker">Case 4 · Your turn</span>
+  <h2>Rewrite the paragraph with a source per claim</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card indigo"><span class="tag model">Task · 5 min</span><p style="margin-top:6px;font-size:21px">Rewrite the observatory paragraph so that each atomic claim names the kind of source that would settle it. Then find one more date or ruler mismatch — in a draft of yours or in another AI paragraph — and explain which check catches it.</p></div>
+      <div class="card amber"><span class="tag predict">Question to answer</span><p style="margin-top:6px;font-size:21px">Why is a paragraph with two impossible claims still not automatically verified after you remove them?</p></div>
+    </div>
+    <div class="card green hint-card"><h3>Hints</h3><ul>
+      <li>Separate place/date, instrument, and firman into different claims.</li>
+      <li>Name the source type: archival record, institutional history, primary text.</li>
+      <li>The remaining claim needs its own source before it is usable.</li>
+      <li>Anachronism: a tool before its invention date. Chronology: a ruler after his death.</li>
+    </ul></div>
+  </div>
+  <aside class="notes"><p>Answer: removing two false claims leaves the observatory claim still unverified; “correct so far” is not “verified”. Corrected facts: observatory founded 1577 by Takiyüddin at Tophane; telescope made in the Netherlands around 1608 and Galileo’s own instrument built in Italy in 1609, with no Istanbul visit; Selim II died in 1574 and Murad III ruled 1574–1595. Common mistake: fixing the year of the firman but leaving the Galileo visit intact.</p></aside>
+</section>
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked cases</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- minimal Python highlighting for pre.code ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW = /^(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|try|except|None|True|False|pass|lambda)$/;
+$$('pre.code').forEach(p => {
+  p.innerHTML = p.textContent.replace(/(#.*$)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*(?:e-?\d+)?)\b|([A-Za-z_]\w*)|([\s\S])/gm,
+    (m, com, str, num, word, other) => com ? `<span class="com">${esc(com)}</span>` : str ? `<span class="str">${esc(str)}</span>`
+      : num ? `<span class="num">${num}</span>` : word ? (KW.test(word) ? `<span class="kw">${word}</span>` : word) : esc(other));
+});
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function fitPre(p){ let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 15) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open);
+  $$('footer .btn').forEach(b => b.classList.toggle('on', b.id === 'b-' + id && open)); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture · 93 min' : 'Worked cases · 4 cases'}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea, select')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') { $$('.overlay').forEach(x => x.classList.remove('open')); $$('footer .btn').forEach(b => b.classList.remove('on')); }
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F', paper:'#FBFAF6' };
+function frame(cv, pad){ const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  c.font = '22px Inter, Helvetica, sans-serif'; c.lineWidth = 2; c.textBaseline = 'alphabetic';
+  return { c, x0: pad.l, y0: cv.height - pad.b, w: cv.width - pad.l - pad.r, h: cv.height - pad.t - pad.b, pb: pad.b }; }
+
+/* ---------- widget 1 · fabricated references ---------- */
+function drawRef(){
+  const n = +$('#ref-n').value, rate = +$('#ref-rate').value;
+  const fab = n * rate;
+  $('#ref-nv').textContent = n;
+  $('#ref-fab').textContent = fab.toFixed(1) + ' of ' + n;
+  $('#ref-calc').textContent = `${n} × ${(rate*100).toFixed(0)}% = ${fab.toFixed(1)}`;
+  const cv = $('#ref-canvas'), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  c.textBaseline = 'alphabetic';
+  const W = cv.width, x0 = 70, x1 = W - 70;
+  c.font = '600 26px Inter, Helvetica, sans-serif'; c.fillStyle = COL.muted;
+  c.fillText('Expected share of fabricated references', x0, 58);
+  const by = 90, bh = 74, bw = x1 - x0;
+  c.fillStyle = '#DCEBE0'; c.fillRect(x0, by, bw, bh);
+  c.fillStyle = COL.coral; c.fillRect(x0, by, bw * rate, bh);
+  c.fillStyle = '#FFFFFF'; c.font = '600 24px Inter, Helvetica, sans-serif';
+  if (rate > 0.2) c.fillText(`${(rate*100).toFixed(0)}% fabricated`, x0 + 16, by + 46);
+  c.fillStyle = COL.ink; c.textAlign = 'right'; c.fillText(`${(100-rate*100).toFixed(0)}% not`, x1 - 16, by + 46);
+  c.textAlign = 'left';
+  c.font = '600 28px Inter, Helvetica, sans-serif'; c.fillStyle = COL.ink;
+  c.fillText(`${fab.toFixed(1)} fabricated references expected out of ${n}`, x0, 228);
+  // grid of N cells, 10 per row
+  const cols = 10, rows = Math.ceil(n / cols), gap = 12, cw = Math.min(90, (bw - gap*(cols-1))/cols), ch = 54;
+  const gx0 = x0, gy0 = 272;
+  const full = Math.floor(fab + 1e-9), frac = fab - full;
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / cols), col = i % cols;
+    const x = gx0 + col * (cw + gap), y = gy0 + r * (ch + gap);
+    if (i < full) { c.fillStyle = COL.coral; c.fillRect(x, y, cw, ch); }
+    else if (i === full && frac > 0.001) {
+      c.fillStyle = '#E7BCB2'; c.fillRect(x, y, cw, ch);
+      c.fillStyle = COL.coral; c.fillRect(x, y, cw * frac, ch);
+    } else { c.fillStyle = '#FFFFFF'; c.fillRect(x, y, cw, ch); c.strokeStyle = COL.rule; c.strokeRect(x + 1, y + 1, cw - 2, ch - 2); }
+  }
+  const legendY = gy0 + rows * (ch + gap) + 28;
+  c.fillStyle = COL.coral; c.fillRect(x0, legendY - 18, 22, 22);
+  c.fillStyle = COL.ink; c.font = '22px Inter, Helvetica, sans-serif'; c.fillText('fabricated (expected)', x0 + 32, legendY);
+  c.fillStyle = '#DCEBE0'; c.fillRect(x0 + 300, legendY - 18, 22, 22); c.strokeStyle = COL.rule; c.strokeRect(x0 + 300, legendY - 18, 22, 22);
+  c.fillStyle = COL.ink; c.fillText('not fabricated', x0 + 332, legendY);
+}
+$('#ref-n') && ($('#ref-n').oninput = drawRef);
+$('#ref-rate') && ($('#ref-rate').onchange = drawRef);
+
+/* ---------- widget 2 · atomic claim editor ---------- */
+let atomYear = 1913;
+function drawAtom(){
+  const bad = atomYear === 1921;
+  const yEl = $('#atom-year'); yEl.textContent = atomYear; yEl.classList.toggle('bad', bad);
+  const c4 = $('#atom-claim4'); c4.classList.toggle('fail', bad);
+  $('#atom-award').textContent = bad ? 'Nobel Prize in Physics, 1921' : 'Nobel Prize in Physics, 1913';
+  const v = $('#atom-verdict');
+  v.classList.toggle('bad', bad); v.classList.toggle('info', false);
+  v.textContent = bad
+    ? 'Claim 4 fails: the Nobel Prize in Physics was awarded in 1913, not 1921. Same grammar, same fluency — now false.'
+    : 'All four claims stand — each can be checked against a different source in seconds.';
+  $$('[data-syear]').forEach(b => b.classList.toggle('on', +b.dataset.syear === atomYear));
+}
+$$('[data-syear]').forEach(b => b.onclick = () => { atomYear = +b.dataset.syear; drawAtom(); });
+
+/* ---------- widget 3 · risk explorer ---------- */
+const RISK = [
+  { name:'Closed-domain summarising', rate:3.2, band:'Low', col:COL.green, act:'Input is bounded and the answer can be checked mechanically.' },
+  { name:'Syntax and code generation', rate:7.5, band:'Low', col:COL.green, act:'Input is bounded and the answer can be checked mechanically.' },
+  { name:'General culture', rate:14.8, band:'Medium', col:COL.amber, act:'Plausible and fluent — verify the details before use.' },
+  { name:'Multi-step reasoning', rate:28.5, band:'Medium', col:COL.amber, act:'Plausible and fluent — verify each step before use.' },
+  { name:'Bibliography, authors and DOIs', rate:62.0, band:'Critical', col:COL.coral, act:'Highest risk: resolve the DOI, check the title and author record.' },
+];
+function drawRisk(){
+  const i = +$('#risk-i').value, r = RISK[i];
+  $('#risk-name').textContent = r.name;
+  $('#risk-rate').textContent = r.rate.toFixed(1) + '%';
+  $('#risk-band').textContent = r.band;
+  $('#risk-act').textContent = r.act;
+  const cv = $('#risk-canvas'), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  c.textBaseline = 'alphabetic';
+  const lx = 40, bx = 430, maxW = cv.width - bx - 150, y0 = 96, dy = 92;
+  c.font = '600 24px Inter, Helvetica, sans-serif'; c.fillStyle = COL.muted;
+  c.fillText('Hallucination risk by task (course figures)', lx, 44);
+  // grid lines
+  for (const p of [0, 25, 50, 75, 100]) {
+    const x = bx + maxW * p / 100;
+    c.strokeStyle = COL.rule; c.lineWidth = 1; c.beginPath(); c.moveTo(x, 62); c.lineTo(x, 552); c.stroke();
+    c.fillStyle = COL.muted; c.font = '18px Inter, Helvetica, sans-serif'; c.textAlign = 'center';
+    c.fillText(p + '%', x, 574); c.textAlign = 'left';
+  }
+  RISK.forEach((t, k) => {
+    const y = y0 + k * dy, on = k === i;
+    c.globalAlpha = on ? 1 : 0.32;
+    c.fillStyle = on ? COL.ink : COL.muted; c.font = `${on ? 600 : 500} 23px Inter, Helvetica, sans-serif`;
+    c.fillText(t.name, lx, y - 10);
+    c.fillStyle = on ? t.col : '#9AA0A6';
+    c.fillRect(bx, y - 44, Math.max(6, maxW * t.rate / 100), 48);
+    c.fillStyle = on ? COL.ink : COL.muted; c.font = '600 21px Inter, Helvetica, sans-serif';
+    c.fillText(t.rate.toFixed(1) + '%', bx + Math.max(6, maxW * t.rate / 100) + 12, y - 8);
+    if (on) { c.strokeStyle = t.col; c.lineWidth = 3; c.strokeRect(bx - 4, y - 48, Math.max(6, maxW * t.rate / 100) + 8, 56); }
+    c.globalAlpha = 1;
+  });
+}
+$('#risk-i') && ($('#risk-i').oninput = drawRisk);
+
+/* ---------- widget 4 · decision tree ---------- */
+let q1 = 'yes', q2 = 'yes';
+function drawTree(){
+  const q2row = $('#tree-q2'); q2row.classList.toggle('disabled', q1 === 'no');
+  $$('#tree-q1 [data-q1]').forEach(b => b.classList.toggle('on', b.dataset.q1 === q1));
+  $$('#tree-q2 [data-q2]').forEach(b => b.classList.toggle('on', b.dataset.q2 === q2));
+  const ids = ['tn0','tn1','tnd','tn2','tn3','tn4'];
+  ids.forEach(id => { const el = $('#' + id); if (el) el.classList.remove('on'); });
+  $('#tn0').classList.add('on'); $('#tn1').classList.add('on');
+  const v = $('#tree-verdict');
+  v.classList.remove('bad','info');
+  if (q1 === 'no') {
+    $('#tnd').classList.add('on');
+    v.textContent = 'Use it directly — brainstorming, a draft, a summary of your own text.';
+  } else if (q2 === 'yes') {
+    $('#tn2').classList.add('on'); $('#tn3').classList.add('on');
+    v.textContent = 'Use it and cite it — state the source and declare the use.';
+  } else {
+    $('#tn2').classList.add('on'); $('#tn4').classList.add('on');
+    v.classList.add('bad');
+    v.textContent = 'Do not use it — go back to the original source. There is no third branch.';
+  }
+}
+$$('#tree-q1 [data-q1]').forEach(b => b.onclick = () => { q1 = b.dataset.q1; drawTree(); });
+$$('#tree-q2 [data-q2]').forEach(b => b.onclick = () => { q2 = b.dataset.q2; drawTree(); });
+
+/* ---------- redraw active slide widgets ---------- */
+function redrawAll(){
+  const s = cur();
+  if (s.querySelector('#ref-canvas')) drawRef();
+  if (s.querySelector('#atom-widget')) drawAtom();
+  if (s.querySelector('#risk-canvas')) drawRisk();
+  if (s.querySelector('#tree-widget')) drawTree();
+}
+
+/* ---------- start ---------- */
+addEventListener('hashchange', () => {
+  const h = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+  if (h && (h[1] !== track || +h[2] - 1 !== idx)) show(h[1], +h[2] - 1, true);
+});
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('load', () => {
+  if (window.renderMathInElement) renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+  redrawAll();
+});
+</script>
+</body>
+</html>

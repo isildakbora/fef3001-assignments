@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 8 · The artificial neuron and the MLP</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("lesson-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<style>
+/* ==== Slick core: light + dark themes from one set of tokens. Colours carry meaning; change values, not meanings:
+     concept (definitions, navigation) · ask (questions, predictions) · ok (results, checks) · trap (misconceptions, traps)
+   Theme: <html data-theme="light|dark">; footer button and key D toggle it; the choice is remembered.          ==== */
+:root{
+  --bg:#ffffff; --frame:#e9ebe8; --surface:#f4f5f3; --surface-2:#e9ebe7; --text:#111316; --muted:#5b6168; --line:#e2e4e0;
+  --concept:#1b5ea6; --concept-soft:#e7eff9; --ask:#f2b200; --ask-soft:#fff3cc; --ask-text:#875b00; --on-ask:#191300;
+  --ok:#0d8763; --ok-soft:#e0f3eb; --trap:#d23f2a; --trap-soft:#fce5e1; --chart-bg:#ffffff;
+  --ax-x:#c4553f; --ax-y:#2e8a57; --ax-z:#2f6db8;   /* unit vectors î ĵ k̂ (x, y, z): one hue each */
+  --head:"Instrument Sans",Arial,sans-serif; --sans:"Instrument Sans",Arial,sans-serif; --mono:"IBM Plex Mono",Menlo,monospace;
+  --radius:14px; --radius-sm:9px;
+  /* aliases used by slide markup and older decks */
+  --paper:var(--bg); --card:var(--surface); --ink:var(--text); --rule:var(--line); --shade:var(--surface-2);
+  --blue:var(--concept); --amber:var(--ask); --green:var(--ok); --coral:var(--trap); --amber-ink:var(--ask-text);
+  --blue-soft:var(--concept-soft); --amber-soft:var(--ask-soft); --green-soft:var(--ok-soft); --coral-soft:var(--trap-soft);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0c0e11; --frame:#050607; --surface:#15181d; --surface-2:#1d2127; --text:#f1f2ef; --muted:#9ba2aa; --line:#272c33;
+  --concept:#72b2f4; --concept-soft:#142538; --ask:#f6c231; --ask-soft:#2c2410; --ask-text:#f6c231; --on-ask:#191300;
+  --ok:#3fd19b; --ok-soft:#0f2a20; --trap:#ff6f58; --trap-soft:#331813; --chart-bg:#101317;
+  --ax-x:#ff9a85; --ax-y:#6fd6a0; --ax-z:#8bbcff;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--frame);color:var(--text);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;display:grid;grid-template-rows:60px 1fr 60px;background:var(--bg)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 32px;font-size:16px}
+.logo{height:44px;width:auto;display:block}
+:root[data-theme="dark"] .logo,:root[data-theme="dark"] .title-logo{filter:brightness(0) invert(1)}
+.brand{font:600 14px var(--sans);color:var(--muted);letter-spacing:.01em}
+.tracks{display:flex;margin-left:8px;background:var(--surface-2);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 16px;border-radius:999px;font:600 14px var(--sans);color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.tracks button.on{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.ctx{margin-left:auto;color:var(--muted);font-size:15px}
+.ctx b{color:var(--text);font-weight:600}
+.btn{border:0;background:none;border-radius:var(--radius-sm);padding:7px 12px;font:600 14px var(--sans);color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--surface-2);color:var(--text)}
+.btn.on{background:var(--text);color:var(--bg)}
+.counter{font:500 15px var(--mono);min-width:80px;text-align:center;color:var(--muted)}
+.progress{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--text);width:0;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:40px 84px 28px;display:none;flex-direction:column;gap:20px}
+section.slide.active{display:flex;animation:slide-in .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slide-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.slide.active{animation:none}.step{transition:none}}
+.kicker{font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--concept)}
+h1{font:700 74px/1.0 var(--head);letter-spacing:-.035em;margin:0}
+h2{font:700 48px/1.06 var(--head);letter-spacing:-.028em;margin:0}
+h3{font:650 22px var(--head);letter-spacing:-.01em;margin:0 0 8px}
+p,li{font-size:25px;line-height:1.45;margin:0}
+ul,ol{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+li::marker{color:var(--concept)}
+a{color:var(--concept);text-underline-offset:3px}
+.muted{color:var(--muted)} .small{font-size:20px} .lead{font-size:28px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr} .cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--surface);border-radius:var(--radius);padding:22px 26px}
+.card.blue{background:var(--concept-soft)} .card.amber{background:var(--ask-soft)} .card.green{background:var(--ok-soft)} .card.coral{background:var(--trap-soft)}
+.card p,.card li{font-size:22px}
+.q{font:600 40px/1.18 var(--head);letter-spacing:-.02em;background:var(--ask-soft);border-radius:var(--radius);padding:24px 30px;box-shadow:inset 6px 0 0 var(--ask)}
+.tag{display:inline-block;font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.tag.predict{background:var(--ask);color:var(--on-ask)} .tag.model{background:var(--concept-soft);color:var(--concept)}
+.tag.check{background:var(--ok-soft);color:var(--ok)} .tag.warn{background:var(--trap-soft);color:var(--trap)}
+.tag.result{background:var(--text);color:var(--bg)} .tag.setup{background:var(--surface-2);color:var(--muted)}
+pre{margin:0;font:400 20px/1.45 var(--mono);white-space:pre;overflow:auto;padding:14px 18px;background:var(--surface);border-radius:var(--radius-sm)}
+.res{background:var(--ok-soft);border-radius:var(--radius-sm);padding:12px 20px;box-shadow:inset 4px 0 0 var(--ok)}
+.res p{font-size:24px;margin:3px 0}
+.res.bad{background:var(--trap-soft);box-shadow:inset 4px 0 0 var(--trap)}
+.res .mini{font-size:22px;width:auto}.res .mini th{text-transform:none;letter-spacing:0;font-size:20px;color:var(--text)}.res .mini td,.res .mini th{padding:5px 14px}
+.step>.tag{margin-right:6px}
+.stack>.step>.eq{display:block;margin-top:6px;font-size:28px}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s cubic-bezier(.2,.7,.2,1),transform .35s cubic-bezier(.2,.7,.2,1)}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:21px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left}
+th{font:700 12px var(--sans);color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+aside.notes{display:none}
+[data-edit]{outline:none;cursor:text;border-radius:6px;transition:background .2s}
+[data-edit]:hover,[data-edit]:focus{background:var(--ask-soft)}
+[data-edit]:hover::after{content:"  ✎";color:var(--muted);font-weight:400}
+[data-edit]:focus{box-shadow:inset 0 -2px 0 var(--ask)}
+.stack{display:flex;flex-direction:column;gap:14px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.weeks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.weeks div{background:var(--surface);border-radius:12px;padding:13px 15px;font-size:19px;line-height:1.3;min-height:118px}
+.weeks div b{font:700 12px var(--sans);color:var(--muted);display:block;letter-spacing:.08em}
+.weeks div i{font-style:normal;color:var(--concept);font-weight:600;font-size:15px;display:block;margin-top:3px}
+.weeks .now{background:var(--ask-soft);box-shadow:inset 0 3px 0 var(--ask)}
+.weeks .exam{background:var(--trap-soft)}
+.widget{background:var(--surface);border-radius:var(--radius);padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.widget label{font:600 17px var(--sans);display:flex;gap:14px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--concept);height:28px}
+.widget label b{font:500 19px var(--mono);min-width:70px;text-align:right}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:500 20px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:18px}
+canvas{width:100%;background:var(--chart-bg);border-radius:var(--radius);box-shadow:0 0 0 1px var(--line)}
+.verdict{font:700 19px var(--sans);padding:9px 14px;border-radius:var(--radius-sm)}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.bad{background:var(--trap-soft);color:var(--trap)}
+/* ---------- step scenes (worked-problem animations): figure left, derivation panel right, stage rail below ---------- */
+section.slide[data-scene]{padding:24px 60px 22px;gap:14px}
+section.slide[data-scene] h2{font-size:40px}
+.scene{display:grid;grid-template-columns:900px 1fr;gap:34px;min-height:0}
+svg.fig{width:900px;height:600px;background:var(--chart-bg);border-radius:var(--radius);box-shadow:0 0 0 1px var(--line);display:block}
+/* math in Times New Roman (instructor's choice): letters, digits and Greek from Times; KaTeX keeps its own symbols, bars and delimiters */
+@font-face{font-family:"MathTimes";src:local("Times New Roman"),local("TimesNewRomanPSMT");unicode-range:U+0030-0039,U+0041-005A,U+0061-007A,U+0131,U+0237,U+0391-03C9}
+@font-face{font-family:"MathTimes";font-style:italic;src:local("Times New Roman Italic"),local("TimesNewRomanPS-ItalicMT");unicode-range:U+0030-0039,U+0041-005A,U+0061-007A,U+0131,U+0237,U+0391-03C9}
+.katex .mord,.katex .mop,.katex .mathrm,.katex .textrm{font-family:"MathTimes",KaTeX_Main} .katex .mathnormal,.katex .mathit{font-family:"MathTimes",KaTeX_Math;font-style:italic}
+.k-vec{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.katex{white-space:nowrap}   /* an inline formula never splits over two lines; too long → display math */
+.fig3{position:relative;width:900px;height:600px;background:var(--chart-bg);border-radius:var(--radius);box-shadow:0 0 0 1px var(--line);overflow:hidden;cursor:grab;touch-action:none}
+.fig3:active{cursor:grabbing} .fig3 canvas{display:block}
+.fig3 .lab3 > span,.fig3 .hud3{display:inline-block;white-space:nowrap;font:600 22px var(--sans);text-shadow:0 0 3px var(--chart-bg),0 0 3px var(--chart-bg),0 0 6px var(--chart-bg),0 0 6px var(--chart-bg)}
+.fig3 .it{font-family:"Times New Roman",Times,serif;font-style:italic;font-weight:400;font-size:26px} .fig3 .hud3{position:absolute;pointer-events:none}
+.fig3 .box3{background:var(--surface);border-radius:8px;padding:10px 16px;text-shadow:none}
+.panel{display:flex;flex-direction:column;gap:12px;min-height:0;max-height:600px;overflow:hidden}
+.panel .ask{font:600 25px/1.25 var(--head);letter-spacing:-.01em;background:var(--ask-soft);box-shadow:inset 5px 0 0 var(--ask);border-radius:var(--radius);padding:16px 20px}
+.panel .ask:empty{display:none}
+.panel .ask::before{content:"Predict";display:block;font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ask-text);margin-bottom:6px}
+.deriv{display:flex;flex-direction:column;gap:10px}
+.deriv .ln{font-size:23px;line-height:1.4;padding:2px 0}
+.deriv .ln.note{font-size:19px;color:var(--muted)}
+.deriv .ln.box{background:var(--ok-soft);border-radius:var(--radius-sm);padding:12px 18px;box-shadow:inset 4px 0 0 var(--ok);font-weight:600}
+.deriv .ln.ok{background:var(--ok-soft);border-radius:var(--radius-sm);padding:9px 16px;font-size:20px}
+.deriv .ln.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+.deriv .ln.trap{background:var(--trap-soft);border-radius:var(--radius-sm);padding:9px 16px;font-size:20px}
+.deriv .ln.trap::before{content:"✗ ";color:var(--trap);font-weight:700}
+.deriv .ln.enter{animation:ln-in .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ln-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rail{display:flex;gap:8px;align-items:center}
+.rail span{font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:7px 14px;border-radius:999px;background:var(--surface-2);color:var(--muted);transition:background .3s,color .3s}
+.rail span.done{color:var(--text)}
+.rail span.on{background:var(--ask);color:var(--on-ask)}
+.rail .hint{margin-left:auto;background:none;letter-spacing:0;text-transform:none;font:500 15px var(--mono);color:var(--muted)}
+/* SVG vocabulary: colour through currentColor and meaning classes; data-mark (set by steps) overrides the meaning */
+svg.fig text{font-family:var(--sans);font-size:22px;fill:currentColor;stroke:var(--chart-bg);stroke-width:6px;stroke-linejoin:round;paint-order:stroke}   /* halo: a line passing behind a label cannot cut it */
+svg.fig g:has(> .k-panel) text{stroke:var(--surface)}
+svg.fig .mono{font-family:var(--mono);font-size:20px}
+svg.fig .it{font-family:"Times New Roman",Times,serif;font-style:italic;font-weight:400;font-size:26px}   /* math labels */
+svg.fig .small{font-size:18px}
+svg.fig .big{font-size:40px;font-weight:700}
+.c-text{color:var(--text)} .c-muted{color:var(--muted)} .c-concept{color:var(--concept)} .c-xi{color:var(--ax-x)} .c-yj{color:var(--ax-y)} .c-zk{color:var(--ax-z)}
+.c-ask{color:var(--ask)} .c-ok{color:var(--ok)} .c-trap{color:var(--trap)}
+.k-grid{stroke:var(--line);stroke-width:1}
+.k-axis{stroke:var(--muted);stroke-width:1.6}
+.k-tick{fill:var(--muted) !important;font-size:17px !important}
+.k-stroke{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.k-thin{fill:none;stroke:currentColor;stroke-width:2}
+.k-dash{fill:none;stroke:currentColor;stroke-width:3;stroke-dasharray:10 9}
+.k-fill{fill:currentColor;stroke:none}
+.k-panel{fill:var(--surface);stroke:none}
+.k-soft{fill:var(--concept-soft);stroke:var(--concept);stroke-width:2}
+.k-area{fill:currentColor;fill-opacity:.22;stroke:none}
+.k-hide{fill:none;stroke:none}
+.k-zone{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5;stroke-dasharray:6 6}
+[data-mark="concept"]{color:var(--concept)} [data-mark="ask"]{color:var(--ask)}
+[data-mark="ok"]{color:var(--ok)} [data-mark="trap"]{color:var(--trap)}
+[data-mark="faded"]{color:var(--muted);stroke-opacity:.35;fill-opacity:.35}
+#stage>.overlay{position:absolute;inset:60px 0 60px;background:var(--bg);display:none;z-index:5;overflow:auto;padding:30px 60px}
+#stage>.overlay.open{display:block;animation:slide-in .3s cubic-bezier(.2,.7,.2,1) both}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+#map h3{font:700 30px var(--head);letter-spacing:-.02em;margin-bottom:10px}
+#map .sec{font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--concept);margin:16px 0 4px}
+#map a{display:flex;gap:12px;font-size:19px;padding:6px 10px;border-radius:8px;color:var(--text);text-decoration:none;cursor:pointer}
+#map a:hover{background:var(--surface)} #map a.cur{background:var(--ask-soft);font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 15px var(--mono);min-width:26px}
+#notes{top:auto;height:36%;background:var(--surface);border-top:1px solid var(--line);padding:18px 40px;font-size:21px;line-height:1.5}
+#notes h4{margin:0 0 6px;font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--concept)}
+#notes p,#notes li{font-size:21px}
+#help{inset:auto 0 60px auto;width:440px;height:auto;background:var(--surface);border-radius:14px 0 0 0;font-size:18px}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;flex:1}
+.title-logo{height:128px;width:auto;margin-bottom:22px}
+.spacer{flex:1} .eq{font-size:26px;padding:4px 0}
+.key{font:500 20px var(--mono);color:var(--concept)} .src{font-size:16px;color:var(--muted)}
+/* ---------- laser pointer (key L or the Laser button; colour dots red/green/blue) ---------- */
+:root{--laser:#ff2d2d}
+#laser{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;z-index:1000;display:none;
+  background:radial-gradient(circle,#fff 0 22%,var(--laser) 55%);
+  box-shadow:0 0 4px 1px var(--laser),0 0 10px 2px color-mix(in srgb,var(--laser) 40%,transparent)}
+body.laser-on,body.laser-on *{cursor:none!important}
+body.laser-on #laser{display:block}
+.laser-dots{display:flex;gap:7px;align-items:center;margin-right:6px}
+.laser-dots button{width:14px;height:14px;border-radius:50%;border:0;padding:0;cursor:pointer;opacity:.4;transition:opacity .2s,box-shadow .2s}
+.laser-dots button:hover{opacity:.8}
+.laser-dots button.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--muted)}
+@media (max-width:700px){ .brand{display:none} }
+/* D · Keynote: the core as is (soft tinted panels, large tight Instrument Sans). */
+:root{--ask-line:#c98f00} :root[data-theme="dark"]{--ask-line:#f6c231}
+
+/* Week 8 additions: video frames and the static network diagram */
+.vidbox video{display:block;width:100%;aspect-ratio:16/9;background:var(--chart-bg);border-radius:var(--radius);box-shadow:0 0 0 1px var(--line)}
+.plan td:last-child{white-space:nowrap}
+svg.net{width:100%;height:auto} svg.net .nfill{fill:var(--concept-soft);stroke:currentColor;stroke-width:3}
+svg.net .it{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:32px;fill:var(--text);text-anchor:middle}
+svg.net .nlab text{font:500 20px var(--sans);fill:var(--muted);text-anchor:middle}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <img class="logo" src="assets/logo.svg" alt="Institution logo" onerror="this.remove()">
+  <span class="brand">FEF3001 Introduction to Artificial Intelligence · Week 8</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked problems</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+
+<!-- ============================== LECTURE ============================== -->
+
+<!-- L01 · title -->
+<section class="slide" data-track="lecture" data-section="Opening" data-time="3 min" data-title="Title and plan">
+  <div class="title-grid">
+    <div class="stack">
+      <img class="title-logo" src="assets/logo.svg" alt="Yıldız Technical University logo" style="align-self:flex-start" onerror="this.remove()">
+      <span class="kicker">FEF3001 · Introduction to Artificial Intelligence · Week 8</span>
+      <h1>From one neuron to a network that bends</h1>
+      <p class="lead">Last week's neuron and gradient descent · the multilayer perceptron · backpropagation</p>
+      <p style="margin-top:18px"><b data-edit="instructor" contenteditable="plaintext-only" spellcheck="false" title="Click to edit">Prof. Dr. Bora Işıldak</b><br><span class="muted">Yıldız Technical University</span></p>
+    </div>
+    <div class="stack">
+      <table class="plan">
+        <tr><th>Part</th><th>Question</th><th>Time</th></tr>
+        <tr><td class="key">Last week</td><td>Recap in two slides: the neuron and gradient descent</td><td>8 min</td></tr>
+        <tr><td class="key">Bridge</td><td>Why a straight line cannot see the target band</td><td>8 min</td></tr>
+        <tr><td class="key"></td><td class="muted">Break</td><td class="muted">20 min</td></tr>
+        <tr><td class="key">Act 3</td><td>How do hidden units bend a curve? Backpropagation</td><td>54 min</td></tr>
+        <tr><td class="key">Act 4</td><td>How many units? Choose on validation, report on test</td><td>42 min</td></tr>
+        <tr><td class="key">Worked problems</td><td>Four problems: neuron, parameters, backprop, reporting</td><td>40 min</td></tr>
+      </table>
+      <p class="small">Notebook: <a href="notebook.ipynb">notebook.ipynb</a> (FEF3001_W8_MLP) · run all cells for today's data and models, step by step.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Welcome back. Last week (Week 7) we built the single sigmoid neuron and gradient descent with the learning rate. Today opens with a two-slide recap of last week, then the curved target band shows why we need hidden units. Plan: recap (8 min), bridge (8 min), Act 3 (54 min), break (20 min), Act 4 (42 min), recap (5 min).</p><p>Show the notebook link once; students run it in the second half or at home. The worked-problems track (key T) has one problem per act: a neuron decides, counting the network's parameters, backpropagation by hand, and choosing and reporting. Run each right after its act, or all four at the end. 3 min.</p></aside>
+</section>
+
+<!-- L02 · last week recap A: the neuron -->
+<section class="slide" data-track="lecture" data-section="Last week, in two slides" data-time="8 min" data-title="Last week: one straight line">
+  <span class="kicker">Last week · Week 7 recap</span>
+  <h2>One sigmoid neuron is a weighted sum and one straight boundary</h2>
+  <div class="cols">
+    <div class="stack">
+      <p class="eq">$$z = \mathbf{w}\cdot\mathbf{x} + b,\qquad a = \sigma(z) = \frac{1}{1+e^{-z}}$$</p>
+      <p>The decision is “hit” when $a \gt 0.5$, which is exactly $z \gt 0$. So the boundary is the straight line $z = 0$ in the input plane.</p>
+      <p class="small muted">This is logistic regression: one neuron, the same model we trained on the incline last week.</p>
+    </div>
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Predict · last week</span><p style="margin-top:8px">On the 1000 target shots, one neuron scored 76.1 %. Why is that not an achievement?</p></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px">Only 239 shots hit. Always answering “miss” scores $761/1000 = 0.761$ — the same 76.1 %.</p><p style="margin-top:6px">The neuron predicts <b>0 hits</b>.</p></div>
+    </div>
+  </div>
+  <p class="lead step">Last week's lesson: accuracy needs a baseline, and one straight line cannot bend around the band.</p>
+  <aside class="notes"><p>Last week (Week 7) we derived one neuron = logistic regression: the weighted sum z = w·x + b and a sigmoid a = σ(z). The decision a > 0.5 is z > 0, so the boundary is the straight line z = 0. Its shape never bends, however steep the sigmoid is.</p><p>Ask the prediction before revealing: why is 76.1 % no achievement? 239 hits out of 1000, so always saying “miss” is right 761/1000 = 0.761 and the neuron predicts no hits at all. We are pointing back to last week only; the new object today is the multilayer network. 4 min.</p></aside>
+</section>
+
+<!-- L03 · last week recap B: gradient descent -->
+<section class="slide" data-track="lecture" data-section="Last week, in two slides" data-time="8 min" data-title="Last week: step downhill">
+  <span class="kicker">Last week · Week 7 recap</span>
+  <h2>Gradient descent steps against the gradient, with η below the stability limit</h2>
+  <div class="cols">
+    <div class="stack">
+      <p class="eq">$$\mathbf{w} \leftarrow \mathbf{w} - \eta\,\frac{\partial L}{\partial \mathbf{w}}$$</p>
+      <p>The loss $L$ is a bowl; the gradient points uphill, so step downhill. The learning rate $\eta$ must stay below the stability limit for the steepest curvature $\lambda_{\max}$:</p>
+      <p class="eq">$$\eta \lt \frac{2}{\lambda_{\max}}$$</p>
+      <p class="small muted">Last week's spring bowl: $\lambda_{\max} = 2.535$, so the limit is $2/2.535 = 0.789$.</p>
+    </div>
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Predict · last week</span><p style="margin-top:8px">What happens on the spring loss when $\eta = 0.9$, above the limit $0.789$?</p></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px">It diverges: the loss reaches $1.582\times10^{26}\ \text{mm}^2$ after 100 steps. At $\eta = 0.5$ it is $8.827\ \text{mm}^2$; at $\eta = 0.02$ it is $4192\ \text{mm}^2$ (slow).</p></div>
+    </div>
+  </div>
+  <p class="lead step">This week uses the same update rule, now for every weight of a network.</p>
+  <aside class="notes"><p>Last week (Week 7) we trained models by gradient descent: w ← w − η ∂L/∂w. On the spring bowl the loss has curvatures 0.109 and 2.535; each step multiplies the error along the steepest direction by 1 − η·2.535, so convergence needs |1 − ηλmax| &lt; 1, that is η &lt; 2/2.535 = 0.789.</p><p>Ask: what happens at η = 0.9? It overshoots further each step and diverges: 1.582×10²⁶ mm² after 100 steps, versus 8.827 mm² at 0.5 and a slow 4192 mm² at 0.02. We will not repeat the learning-rate lab; today's question is how the gradient reaches every weight of a multilayer network. 4 min.</p></aside>
+</section>
+
+<!-- L06 · bridge: the band -->
+<section class="slide" data-track="lecture" data-section="Bridge · The curved band" data-time="8 min" data-title="The hits form a curved band">
+  <span class="kicker">Bridge · Why one straight line fails</span>
+  <h2>The hits form a curved band with misses on both sides</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <p>For a fixed range $R$, the speed needed at angle $\theta$ is</p>
+      <p class="eq">$$v = \sqrt{\frac{gR}{\sin 2\theta}}$$</p>
+      <p>a U-shaped curve, lowest at $\theta = 45°$. Hits lie between the curve for $R = 20$ m and the curve for $R = 30$ m.</p>
+      <div class="card amber"><span class="tag predict">Predict</span><p style="margin-top:8px">Where are the misses: above the band, below it, or both?</p></div>
+    </div>
+    <div class="stack">
+      <div class="card green step"><span class="tag check">At 45°</span><p style="margin-top:8px">$v = \sqrt{9.81 \times 20} = 14.0$ m/s and $\sqrt{9.81 \times 30} = 17.2$ m/s. Slower shots fall short, faster shots fly over.</p></div>
+      <div class="card coral step"><span class="tag warn">So</span><p style="margin-top:8px">Misses on <b>both</b> sides of a curved band. One straight line separates one side at best.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Sketch the two U-curves on the board. Ask where the misses are. Expected answer "below the band" (too slow). Answer: both; too fast also misses.</p><p>Transition: try it yourself on the next slide. 3 min.</p></aside>
+</section>
+
+<!-- L07 · bridge: widget one line vs the band -->
+<section class="slide" data-track="lecture" data-section="Bridge · The curved band" data-time="8 min" data-title="Explorer: one line vs the band">
+  <span class="kicker">Bridge · Interactive · One neuron on the target</span>
+  <h2>Try to beat “always miss” with one straight line</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <p class="small">$z = w_\theta\,s_\theta + w_v\,s_v + b$ on standardised inputs; “hit” where $z \gt 0$ (shaded). The 1000 shots; red = hit.</p>
+      <label>w<sub>θ</sub> <input type="range" id="nt-wt" min="-3" max="3" step="0.01" value="0.01"> <b id="nt-wtv"></b></label>
+      <label>w<sub>v</sub> <input type="range" id="nt-wv" min="-3" max="3" step="0.01" value="0.25"> <b id="nt-wvv"></b></label>
+      <label>b <input type="range" id="nt-b" min="-3" max="3" step="0.01" value="-1.17"> <b id="nt-bv"></b></label>
+      <div class="readout">
+        <span>accuracy</span><span id="nt-acc"></span>
+        <span>hits caught (of 239)</span><span id="nt-tp"></span>
+        <span>shots called “hit”</span><span id="nt-ph"></span>
+        <span>always “miss”</span><span>0.761</span></div>
+      <div id="nt-verdict" class="verdict bad"></div>
+    </div>
+    <canvas id="nt-canvas" width="1000" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>The start values are the trained logistic regression: accuracy 0.761, zero shots called "hit". Ask: what score do you expect with a well-placed line? Expected 85–90 %.</p><p>Let two students try. Catching hits always costs misses on the other side of the band. The best straight line of any direction and offset scores 0.769 (searched by brute force), so the verdict never turns green. Transition: we need units that bend; Act 3 starts with a curve that one straight line cannot follow either. 7 min.</p></aside>
+</section>
+
+<!-- L13 · break -->
+<section class="slide" data-track="lecture" data-section="Recap and break" data-time="20 min" data-title="Break">
+  <span class="kicker">Break · 20 min</span>
+  <h2>So far: last week's straight line cannot see the curved band</h2>
+  <div class="cols3">
+    <div class="card blue"><p><b>Last week.</b> One sigmoid neuron is $z=\mathbf{w}\cdot\mathbf{x}+b$ and a straight boundary $z=0$; on the target band it scores $0.761$, the same as always “miss”.</p></div>
+    <div class="card blue"><p><b>Last week.</b> Gradient descent is $\mathbf{w}\leftarrow\mathbf{w}-\eta\,\partial L/\partial\mathbf{w}$, stable only for $\eta\lt 2/\lambda_{\max}=0.789$ on the spring bowl.</p></div>
+    <div class="card blue"><p><b>Bridge.</b> Hits lie in a curved band with misses on both sides; the best straight line of any direction scores $0.769$.</p></div>
+  </div>
+  <p class="lead">After the break: many neurons, one hidden layer, and how the gradient reaches every weight.</p>
+  <aside class="notes"><p>Before the break ask: what is new since last week? (Two things: the target band has a curved boundary, and we will bend it with hidden units.) Which number is the stability limit? (0.789.) Restart with the pendulum.</p></aside>
+</section>
+
+<!-- L14 · question: pendulum -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="How many steps for the pendulum?">
+  <span class="kicker">Act 3 · The multilayer perceptron</span>
+  <div class="q">A pendulum swinging with amplitude $\theta_0$ is slower than $T_0 = 2\pi\sqrt{L/g}$. How many smooth tanh steps does a network need to draw $T/T_0$ from 0° to 170°?</div>
+  <div class="cols">
+    <div class="stack">
+      <p class="eq">$$\frac{T}{T_0} = \frac{2}{\pi}\,K\!\left(\sin^2\frac{\theta_0}{2}\right)$$</p>
+      <table class="mini"><tr><th>$\theta_0$</th><th>10°</th><th>90°</th><th>170°</th></tr><tr><td>$T/T_0$</td><td>1.0019</td><td>1.1803</td><td>2.4394</td></tr></table>
+      <p class="small muted">Small swings: $T/T_0 \approx 1 + \theta_0^2/16 = 1.0019$ at 10° ($\theta_0$ in rad).</p>
+    </div>
+    <div class="stack">
+      <div class="card"><span class="tag predict">Predict · 1 min</span><p style="margin-top:10px">1? 3? 10? 100? Data: 80 noisy measurements, noise rms 0.0091.</p></div>
+      <div class="res step"><table class="mini"><tr><th>hidden units</th><th>1</th><th>3</th><th>10</th></tr><tr><td>training RMSE</td><td>0.0282</td><td>0.0150</td><td>0.0114</td></tr></table></div>
+    </div>
+  </div>
+  <aside class="notes"><p>K is the complete elliptic integral of the first kind; nobody needs to compute it by hand. The familiar T₀ = 2π√(L/g) is the first term: at 10° the exact ratio 1.0019 equals 1 + θ₀²/16 to four digits.</p><p>Ask for a number of steps. Expected answers: "a formula, not steps" or "100". Reveal: ten units are within 25 % of the noise level. Transition: what is a hidden unit? 5 min.</p></aside>
+</section>
+
+<!-- L15 · concept: hidden layer -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="A hidden layer of steps">
+  <span class="kicker">Act 3 · The multilayer perceptron</span>
+  <h2>A hidden layer is a set of steps that the output adds up</h2>
+  <div class="cols w46">
+    <div class="stack">
+      <p class="eq">$$h_j = \tanh\!\left(W_{1j}\,x + b_{1j}\right)$$</p>
+      <p class="eq">$$\hat y = \sum_j W_{2j}\,h_j + b_2$$</p>
+      <p class="small">Each hidden unit is a tanh step: $b_{1j}$ places it, $W_{1j}$ makes it sharp or gentle, $W_{2j}$ sets its height and sign.</p>
+      <div class="card amber"><span class="tag predict">Predict</span><p style="margin-top:8px">A unit has $W_1 = 4$, $b_1 = -2$. Where is its step?</p></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px">Where $4x - 2 = 0$: at $x = 0.5$ (the centre $-b_1/W_1$).</p></div>
+    </div>
+    <svg class="net" viewBox="0 0 640 440" role="img" aria-label="Network diagram: one input, four hidden units, one output">
+      <g class="c-muted" stroke="currentColor" stroke-width="2">
+        <line x1="110" y1="220" x2="320" y2="70"/><line x1="110" y1="220" x2="320" y2="170"/><line x1="110" y1="220" x2="320" y2="270"/><line x1="110" y1="220" x2="320" y2="370"/>
+        <line x1="320" y1="70" x2="530" y2="220"/><line x1="320" y1="170" x2="530" y2="220"/><line x1="320" y1="270" x2="530" y2="220"/><line x1="320" y1="370" x2="530" y2="220"/>
+      </g>
+      <g class="c-concept"><circle cx="110" cy="220" r="34" class="nfill"/><circle cx="320" cy="70" r="30" class="nfill"/><circle cx="320" cy="170" r="30" class="nfill"/><circle cx="320" cy="270" r="30" class="nfill"/><circle cx="320" cy="370" r="30" class="nfill"/><circle cx="530" cy="220" r="34" class="nfill"/></g>
+      <g><text class="it" x="110" y="230">x</text><text class="it" x="530" y="230">ŷ</text><text class="it" x="320" y="80">h₁</text><text class="it" x="320" y="180">h₂</text><text class="it" x="320" y="280">h₃</text><text class="it" x="320" y="380">h₄</text></g>
+      <g class="nlab"><text x="110" y="420">input</text><text x="320" y="430">hidden (tanh)</text><text x="530" y="420">output</text><text x="215" y="110">W₁, b₁</text><text x="425" y="110">W₂, b₂</text></g>
+    </svg>
+  </div>
+  <aside class="notes"><p>Ask the prediction; expected slip: x = 2 (reading b as the position). The diagram shows four units; the pendulum network has ten. Each line carries a weight; each hidden circle adds its bias and applies tanh.</p><p>Transition: watch the steps add up. 5 min.</p></aside>
+</section>
+
+<!-- Act 3 · predict: count the parameters -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="Predict: count the parameters">
+  <span class="kicker">Act 3 · Predict</span>
+  <div class="q">A network has 1 input, 10 tanh hidden units and 1 output. How many weights and biases does it have in total?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Vote · 1 min</span><p style="margin-top:10px">10? 31? 100? Count the arrows and the biases before answering.</p></div>
+      <div class="card blue"><span class="tag setup">What you need</span><p style="margin-top:10px">$h_j = \tanh(W_{1j}x + b_{1j})$ for $j=1,\dots,10$, and $\hat y = \sum_{j=1}^{10} W_{2j}h_j + b_2$.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Answer</span><div class="res" style="margin-top:8px"><p>$W_1$: $10$ · $b_1$: $10$ · $W_2$: $10$ · $b_2$: $1$</p><p>Total: $10+10+10+1 = 31 = 3H+1$ for $H=10$.</p></div></div>
+      <p class="small muted step">The gradient check below nudges all 31 parameters. Problem 2 practises the count for other $H$.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Vote first: common wrong answers are 10 (counting only the hidden units) and 100 (guessing a square). Every hidden unit has one input weight, one bias and one output weight: three numbers per unit, plus the output bias. Ask: where is each of the four groups in the formula on the left? Reveal 31 = 3H+1. The gradient check later says “all 31 parameters” for the same 10-unit network; Problem 2 counts them for H = 3 and H = 100. 5 min.</p></aside>
+</section>
+
+<!-- L16 · video sum_of_steps -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="Video: steps add up">
+  <span class="kicker">Act 3 · Animation</span>
+  <h2>Add the steps one by one and the sum bends into the curve</h2>
+  <div class="cols w64">
+    <div class="vidbox"><video src="media/sum_of_steps.mp4" poster="media/sum_of_steps.jpg" playsinline preload="metadata" controls></video></div>
+    <div class="stack">
+      <p>Hidden units of a small trained network, each a shifted and scaled tanh step. Added one at a time, their sum (plus $b_2$) approaches $T/T_0$.</p>
+      <div class="card amber"><span class="tag predict">Pause after two units</span><p style="margin-top:8px">Which part of the curve must the next unit fix?</p></div>
+      <p class="small muted">Play/pause: click the video · <span class="key">R</span> replays from the start.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>The video's network has six units, trained on the exact curve (no noise), so its largest error is 0.0035 from 0° to 170°; the ten-unit table on the next slide is a fit to noisy measurements. Pause after two units; expected answer: the steep rise near 170°, where the pendulum almost balances upside down. No unit "knows" about pendulums; each is just a step. Transition: how good is the fit with 1, 3, 10 units? 5 min.</p></aside>
+</section>
+
+<!-- L17 · concept: fit quality -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="Fit to the noise level">
+  <span class="kicker">Act 3 · The multilayer perceptron</span>
+  <h2>Ten units fit the curve down to the noise level, and no further</h2>
+  <div class="cols">
+    <div class="stack">
+      <table>
+        <tr><th>hidden units</th><th>training RMSE</th></tr>
+        <tr><td class="key">1</td><td>0.0282: one step, misses the steep end</td></tr>
+        <tr><td class="key">3</td><td>0.0150</td></tr>
+        <tr><td class="key">10</td><td>0.0114</td></tr>
+        <tr><td class="muted">noise rms</td><td class="muted">0.0091</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div class="res"><p>10-unit network at 90°: $1.1856$; exact $1.1803$</p></div>
+      <div class="card green"><span class="tag check">Check</span><p style="margin-top:8px">Error at 90°: $0.0053$, below $3\times$ training RMSE $= 0.0343$.</p></div>
+      <div class="card amber step"><span class="tag predict">Question</span><p style="margin-top:8px">Would 100 units reach RMSE 0? Would that be better?</p></div>
+      <div class="card green step"><span class="tag check">Answer</span><p style="margin-top:8px">No: a training RMSE below the noise rms 0.0091 fits the noise. Ten units already reach 0.0114, near the noise level.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>An RMSE below the noise level would mean fitting the noise, not the pendulum. Keep this in mind for Act 4. Transition: training needs the gradient of the loss with respect to every weight. How? 4 min.</p></aside>
+</section>
+
+<!-- L18 · scene: chain rule -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="Scene: backprop = chain rule" data-scene="s-chain">
+  <span class="kicker">Act 3 · Step by step</span>
+  <h2>Backpropagation is the chain rule, passed backwards</h2>
+  <div class="scene"><svg class="fig" viewBox="0 0 900 600"></svg><div class="panel"><div class="ask"></div><div class="deriv"></div></div></div>
+  <div class="rail"></div>
+  <aside class="notes"><p>One hidden unit, one example, so every symbol is a number. Before each backward factor ask what it is. For ∂h/∂z the expected wrong answers are "tanh again" or "1": it is 1 − tanh² z = 1 − h².</p><p>The point of "backwards": δ₂ is computed once and reused for w₂, b₂ and for δ₁; in a big network every layer reuses the δ of the layer after it. Transition: a video with three hidden units. 7 min.</p></aside>
+</section>
+
+<!-- Act 3 · predict: which hidden unit learns slowest -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="Predict: the smallest gradient">
+  <span class="kicker">Act 3 · Predict</span>
+  <div class="q">The next video uses a 3-unit network at one example: $h = (0.125,\ -0.512,\ 0.453)$, $w_2 = (0.75,\ 0.55,\ -0.41)$, $x = 0.20$. Which hidden unit has the smallest $|\partial L/\partial w_{1j}|$?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Vote · 1 min</span><p style="margin-top:10px">Unit 2, because $h_2 = -0.512$ looks most saturated? Or unit 3, because its outgoing weight $w_{23} = -0.41$ is smallest?</p></div>
+      <div class="card blue"><span class="tag setup">What you need</span><p style="margin-top:10px">$\delta_j = \dfrac{\partial L}{\partial \hat y}\,w_{2j}\,(1 - h_j^2)$, and $\dfrac{\partial L}{\partial w_{1j}} = \delta_j\,x$.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step"><table>
+        <tr><th>unit $j$</th><th>1</th><th>2</th><th>3</th></tr>
+        <tr><td>$1-h_j^2$</td><td>0.984</td><td>0.737</td><td>0.795</td></tr>
+        <tr><td>$\delta_j$</td><td>$-2.388$</td><td>$-1.312$</td><td>$1.054$</td></tr>
+        <tr><td>$\partial L/\partial w_{1j}$</td><td>$-0.478$</td><td>$-0.262$</td><td>$0.211$</td></tr>
+      </table></div>
+      <div class="step"><span class="tag check">Answer</span><div class="res" style="margin-top:8px"><p>Unit 3 has the smallest gradient in size, $0.211$. No unit is saturated here; the outgoing weight decides.</p></div></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Vote first; expect many to pick unit 2 because |h₂| = 0.512 is the largest hidden value. Work out the three factors: 1 − h² = 0.984, 0.737, 0.795 (none saturated), w₂ = 0.75, 0.55, −0.41, and ∂L/∂ŷ = −3.235, so δ = −2.388, −1.312, 1.054 and ∂L/∂w₁ⱼ = δⱼ x = −0.478, −0.262, 0.211. Unit 3 is smallest. The video ends with the finite-difference check for w₁₁: −0.477560. 5 min.</p></aside>
+</section>
+
+<!-- L19 · video backprop -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="Video: forward and backward">
+  <span class="kicker">Act 3 · Animation</span>
+  <h2>Forward, loss, backward on a network with three hidden units</h2>
+  <div class="cols w64">
+    <div class="vidbox"><video src="media/backprop.mp4" poster="media/backprop.jpg" playsinline preload="metadata" controls></video></div>
+    <div class="stack">
+      <p>Values flow left to right; gradients flow right to left, with the chain-rule factor on each edge. At the end: finite difference and backpropagation agree.</p>
+      <div class="card amber"><span class="tag predict">Watch for</span><p style="margin-top:8px">Does the video confirm your prediction: which hidden unit has the smallest $|\partial L/\partial w_{1j}|$?</p></div>
+      <p class="small muted">Play/pause: click the video · <span class="key">R</span> replays from the start.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Play through once. Ask which unit gets the smallest gradient. Expected wrong answer: the most saturated one (h₂ = −0.512). Here no unit is saturated (1 − h² = 0.984, 0.737, 0.795), so the outgoing weight decides: δⱼ = (∂L/∂ŷ)·w₂ⱼ·(1 − hⱼ²) gives −2.388, −1.312, 1.054, and unit 3 (|w₂₃| = 0.41) is smallest; ∂L/∂w₁ⱼ = δⱼ x = −0.478, −0.262, 0.211. A unit with h near ±1 would learn slowly; this example shows it is not the only cause. The video ends with the finite difference −0.477560 matching backprop. Transition: how do we know the backprop code is right? 3 min.</p></aside>
+</section>
+
+<!-- L20 · gradient check -->
+<section class="slide" data-track="lecture" data-section="Act 3 · The MLP and backpropagation" data-time="54 min" data-title="Gradient check">
+  <span class="kicker">Act 3 · Backpropagation</span>
+  <h2>A physicist checks the derivative</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>Nudge one weight by $\pm h$ and measure the loss:</p>
+      <p class="eq">$$\frac{\partial L}{\partial w} \approx \frac{L(w+h) - L(w-h)}{2h},\qquad \text{error} \propto h^2$$</p>
+      <p>10-unit network, all 31 parameters, $h = 10^{-6}$:</p>
+      <div class="res"><p>largest relative difference $= 3.4\times10^{-8}$</p></div>
+    </div>
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Predict</span><p style="margin-top:8px">If the backprop code forgot the factor $1 - h^2$, how large would the difference be?</p></div>
+      <div class="card coral step"><span class="tag warn">Trap caught</span><p style="margin-top:8px">In Problem 3 the missing factor gives a relative difference of $0.12$, not $10^{-8}$. The check cannot miss it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Relative difference = |g_bp − g_fd| / (|g_bp| + |g_fd|). Ask: why the central difference rather than [L(w+h) − L(w)]/h? Its error is of order h², not h. Transition: Act 4, back to the target band. 3 min.</p></aside>
+</section>
+
+<!-- L21 · question: 2 or 100 -->
+<section class="slide" data-track="lecture" data-section="Act 4 · An MLP done properly" data-time="42 min" data-title="Two units or a hundred?">
+  <span class="kicker">Act 4 · An MLP done properly</span>
+  <div class="q">Back to the target band. Will a network with 2 hidden units find it? With 100?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict · 1 min</span><p style="margin-top:10px">Two units could make two edges. Enough? Shots split 600 training / 200 validation / 200 test.</p></div>
+    <div class="step"><table>
+      <tr><th>model</th><th>validation accuracy</th></tr>
+      <tr><td>one neuron</td><td>0.775</td></tr>
+      <tr><td>2 hidden units</td><td>0.775</td></tr>
+      <tr><td>5 hidden units</td><td>0.750</td></tr>
+      <tr><td>20 hidden units</td><td>0.960</td></tr>
+      <tr><td>100 hidden units</td><td>0.980</td></tr>
+      <tr><td class="muted">always “miss”</td><td class="muted">0.775</td></tr>
+    </table></div>
+  </div>
+  <aside class="notes"><p>Collect guesses; expected: "2 units are enough, two lines bracket the band". In principle two units can make a band, but training did not find it: 0.775 equals always-miss on these 200 validation shots. A training failure, not a capacity limit. Transition: watch a network learn it in the browser. 4 min.</p></aside>
+</section>
+
+<!-- L22 · widget: train MLP -->
+<section class="slide" data-track="lecture" data-section="Act 4 · An MLP done properly" data-time="42 min" data-title="Explorer: train an MLP">
+  <span class="kicker">Act 4 · Interactive · Train a network</span>
+  <h2>Watch a small network learn the band</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <p class="small">One hidden tanh layer, sigmoid output, trained in this page on the 600 training shots (standardised θ, v). Shaded: predicted “hit”.</p>
+      <label>hidden units <input type="range" id="ml-H" min="1" max="20" step="1" value="10"> <b id="ml-Hv"></b></label>
+      <div class="row"><button class="btn on" id="ml-train">Train</button><button class="btn" id="ml-reset">New start</button></div>
+      <div class="readout">
+        <span>training passes</span><span id="ml-ep"></span>
+        <span>training accuracy</span><span id="ml-tr"></span>
+        <span>validation accuracy</span><span id="ml-va"></span>
+        <span>always “miss” (validation)</span><span>0.775</span></div>
+      <div id="ml-verdict" class="verdict bad"></div>
+      <p class="small muted">Illustrative: results vary with the random start. Reference numbers: the executed notebook.</p>
+    </div>
+    <canvas id="ml-canvas" width="1000" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>Ask: how many units do you need? Try 1 first (one tanh unit with a sigmoid output still draws one smooth boundary), then 3, then 10. In tests of this page (3000 passes, three random starts each) validation was 0.775–0.780 with 1 unit, 0.78–0.82 with 2, about 0.88 with 3, about 0.91 with 5, 0.965–0.985 with 10. "New start" draws new random initial weights: the same size can succeed or get stuck, which is what happened to the 2- and 5-unit networks in the table.</p><p>Training: full-batch gradient descent with the Adam rule on cross-entropy; validation accuracy is measured on the 200 validation shots, never trained on. Transition: so how do we choose, and what do we report? 7 min.</p></aside>
+</section>
+
+<!-- L23 · concept: validation/test -->
+<section class="slide" data-track="lecture" data-section="Act 4 · An MLP done properly" data-time="42 min" data-title="Validation chooses, test reports">
+  <span class="kicker">Act 4 · An MLP done properly</span>
+  <h2>Validation chooses; the test set is opened once</h2>
+  <div class="cols w64">
+    <table>
+      <tr><th>model</th><th>training</th><th>validation</th></tr>
+      <tr><td>one neuron (logistic regression)</td><td>0.772</td><td>0.775</td></tr>
+      <tr><td>MLP, 2 hidden units</td><td>0.772</td><td>0.775</td></tr>
+      <tr><td>MLP, 5 hidden units</td><td>0.758</td><td>0.750</td></tr>
+      <tr><td>MLP, 20 hidden units</td><td>0.952</td><td>0.960</td></tr>
+      <tr><td><b>MLP, 100 hidden units</b></td><td>0.982</td><td><b>0.980</b></td></tr>
+    </table>
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Predict</span><p style="margin-top:8px">Which number goes in the report?</p></div>
+      <div class="res step"><p>Chosen: 100 units. Test, once: $0.955$ on 200 shots</p><p>$\text{SE} = \sqrt{0.955 \times 0.045 / 200} = 0.015$</p></div>
+      <div class="card coral step"><span class="tag warn">Not 0.980</span><p style="margin-top:8px">The validation set chose the winner, so its score is optimistic (here by 0.025).</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Expected wrong answer: 0.980. The test set was not used for anything until now; that is what makes 0.955 honest. SE is the standard error of a proportion measured on 200 shots. Transition: what if we have very few shots? 4 min.</p></aside>
+</section>
+
+<!-- Act 4 · predict: is 0.025 a real drop? -->
+<section class="slide" data-track="lecture" data-section="Act 4 · An MLP done properly" data-time="42 min" data-title="Predict: is 0.025 a real drop?">
+  <span class="kicker">Act 4 · Predict</span>
+  <div class="q">Validation chose the 100-unit MLP at 0.980. On the 200 test shots it scores 0.955, with standard error 0.015. Is the 0.025 gap evidence that the model got worse?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Vote · 1 min</span><p style="margin-top:10px">Normal selection optimism, or a warning sign? Estimate the gap in standard errors.</p></div>
+      <div class="card blue"><span class="tag setup">What you need</span><p style="margin-top:10px">$\text{SE} = \sqrt{p(1-p)/n}$; compare $0.980 - 0.955 = 0.025$ with $\text{SE} = 0.015$.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag check">Answer</span><div class="res" style="margin-top:8px"><p>$0.025 / 0.015 \approx 1.7$ SE: ordinary variation, no alarm.</p><p>The validation set chose the winner, so its score is optimistic. The honest report is still $0.955 \pm 0.015$.</p></div></div>
+      <p class="small muted step">Always “miss” on the same test shots scores $0.715$: the MLP is $16$ SE above it.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Ask for a quick vote. Expected split: “lower test means overfitting” versus “just noise”. The gap is 0.025, and the standard error on 200 test shots is 0.015, so the difference is about 1.7 SE — normal selection optimism because the validation set chose the 100-unit winner. The baseline always-miss on the same test shots is 0.715, so 0.955 is 16 SE above the baseline. Report 0.955 ± 0.015, not 0.980. 4 min.</p></aside>
+</section>
+
+<!-- Act 4 · predict: the penalty on 60 shots -->
+<section class="slide" data-track="lecture" data-section="Act 4 · An MLP done properly" data-time="42 min" data-title="Predict: the penalty on 60 shots">
+  <span class="kicker">Act 4 · Predict</span>
+  <div class="q">With only 60 training shots (14 hits), a two-hidden-layer 100 + 100 unit network is trained with L2 penalty $\alpha$. Which $\alpha$ will validation choose, and what goes wrong at the ends?</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card amber"><span class="tag predict">Vote · 1 min</span><p style="margin-top:10px">$\alpha = 10^{-4}$, $0.01$, $0.1$ or $1$? Does the smallest penalty overfit, or the largest underfit?</p></div>
+      <div class="card blue"><span class="tag setup">What you need</span><p style="margin-top:10px">Loss $+\ \alpha \sum w^2$. Training accuracy is $1.000$ for $\alpha = 10^{-4}, 0.01, 0.1$; for $\alpha = 1$ it drops to $0.917$.</p></div>
+    </div>
+    <div class="stack">
+      <div class="step"><table>
+        <tr><th>$\alpha$</th><th>training</th><th>validation</th><th>gap</th></tr>
+        <tr><td>$10^{-4}$</td><td>1.000</td><td>0.895</td><td>0.105</td></tr>
+        <tr><td>0.01</td><td>1.000</td><td>0.965</td><td>0.035</td></tr>
+        <tr><td>0.1</td><td>1.000</td><td>0.910</td><td>0.090</td></tr>
+        <tr><td>1</td><td>0.917</td><td>0.865</td><td>0.052</td></tr>
+      </table></div>
+      <div class="step"><span class="tag check">Answer</span><div class="res" style="margin-top:8px"><p>Validation chooses $\alpha = 0.01$: 0.965, gap 0.035.</p><p>$\alpha = 10^{-4}$ overfits (training perfect, validation 0.895); $\alpha = 1$ is too stiff, underfitting (both fall).</p></div></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Predict before revealing the table. The smallest penalty lets the network memorise the 60 shots: training 1.000, validation 0.895, gap 0.105. The largest penalty shrinks weights so much that even training drops to 0.917 and validation to 0.865: underfitting. The middle value α = 0.01 wins with validation 0.965 and gap 0.035. The next scene shows the bars and gaps. With 60 shots these numbers change with the random seed. 5 min.</p></aside>
+</section>
+
+<!-- L24 · scene: overfitting -->
+<section class="slide" data-track="lecture" data-section="Act 4 · An MLP done properly" data-time="42 min" data-title="Scene: 60 shots and a penalty" data-scene="s-over">
+  <span class="kicker">Act 4 · Step by step</span>
+  <h2>With 60 shots a big network memorises; a weight penalty helps</h2>
+  <div class="scene"><svg class="fig" viewBox="0 0 900 600"></svg><div class="panel"><div class="ask"></div><div class="deriv"></div></div></div>
+  <div class="rail"></div>
+  <aside class="notes"><p>Network: two hidden layers of 100 units (a preview of next week), trained on the first 60 training shots (14 hits); validation is the same 200 shots. Ask before the validation bars: what will validation do when training is perfect? Expected "also high".</p><p>The numbers are from the executed notebook on this machine; with 60 shots they change noticeably with the random seed (and the library version). The cure that always helps is more data. 5 min.</p></aside>
+</section>
+
+<!-- L25 · recap -->
+<section class="slide" data-track="lecture" data-section="Recap" data-time="5 min" data-title="Recap">
+  <span class="kicker">Recap</span>
+  <h2>Five things to keep from today</h2>
+  <table>
+    <tr><th>Idea</th><th>The number that showed it</th></tr>
+    <tr><td>A hidden layer adds up tanh steps</td><td>10 units: RMSE 0.0114, noise 0.0091</td></tr>
+    <tr><td>A one-hidden-layer network with $H$ units has $3H+1$ parameters</td><td>$H=10$: 31 parameters</td></tr>
+    <tr><td>Backpropagation is the chain rule; check it with finite differences</td><td>$3.4\times10^{-8}$</td></tr>
+    <tr><td>Validation chooses, test reports once</td><td>$0.955 \pm 0.015$</td></tr>
+    <tr><td>Few shots and a big network overfit; a penalty helps</td><td>$\alpha=0.01$: validation 0.965, gap 0.035</td></tr>
+  </table>
+  <aside class="notes"><p>Exit question: how many parameters has the 10-unit network, and why? ($3H+1=31$: ten input weights, ten hidden biases, ten output weights, one output bias.) Also ask why last week's learning-rate rule still matters: it is the same update now applied to all 31 weights. 3 min.</p></aside>
+</section>
+
+<!-- L26 · next week -->
+<section class="slide" data-track="lecture" data-section="Recap" data-time="5 min" data-title="Next">
+  <span class="kicker">Next</span>
+  <h2>Next: deep neural networks and convolutional neural networks</h2>
+  <div class="weeks">
+    <div><b>BEFORE</b>Supervised and unsupervised learning</div>
+    <div class="now"><b>WEEK 8 · TODAY</b>The artificial neuron and the MLP</div>
+    <div><b>NEXT</b>Deep neural networks and CNNs</div>
+    <div><b>THEN</b>LSTM and graph neural networks</div>
+    <div><b>THEN</b>Transformers and large language models</div>
+  </div>
+  <p class="lead">Many hidden layers instead of one, and networks that share their weights across an image.</p>
+  <aside class="notes"><p>Remind students to run the notebook file to the end and to try the four "Your turn" cells; the revised Problem 2 counts parameters with the formula from Act 3. 2 min.</p></aside>
+</section>
+
+<!-- ============================== WORKED PROBLEMS ============================== -->
+
+<!-- P1 -->
+<section class="slide" data-track="lab" data-section="Problem 1 · A neuron decides" data-time="9 min" data-title="Problem 1: question">
+  <span class="kicker">Problem 1 · The artificial neuron</span>
+  <h2>Does the block slide? Ask the neuron</h2>
+  <div class="q">The trained incline neuron has $\mathbf{w} = (14.51,\ -12.53)$, $b = -1.32$ on standardised inputs. A block rests on a 25° slope with $\mu = 0.50$. Slides or stays?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict · 1 min</span><p style="margin-top:10px">25° looks steep. Slides or stays? Then compute.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px">Standardise: $s = (\text{value} - \text{mean})/\text{std}$; $\theta$: mean 24.9°, std 12.8°; $\mu$: mean 0.50, std 0.23. Then $z = \mathbf{w}\cdot\mathbf{s} + b$, $a = \sigma(z)$; “slides” if $a \gt 0.5$.</p></div>
+  </div>
+  <aside class="notes"><p>Predict 1 min, attempt 4 min. Walk around and look for students who put 25 and 0.50 directly into z; do not correct yet, the scene's trap step will. A calculator is needed for e^x.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · A neuron decides" data-time="9 min" data-title="Problem 1: step by step" data-scene="p1">
+  <span class="kicker">Problem 1 · Step by step</span>
+  <h2>At the average slope, the bias decides</h2>
+  <div class="scene"><svg class="fig" viewBox="0 0 900 600"></svg><div class="panel"><div class="ask"></div><div class="deriv"></div></div></div>
+  <div class="rail"></div>
+  <aside class="notes"><p>Pause at z = −1.21 and ask why it is so close to b: the block sits at the average slope and the average μ, so both standardised inputs are about 0. Expected wrong reading of the result: "a = 0.23 means 23 % of such blocks slide"; it is the neuron's confidence, and the decision is a &lt; 0.5. Transition: the inverse question in Your turn 1.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · A neuron decides" data-time="9 min" data-title="Your turn 1">
+  <span class="kicker">Problem 1 · Your turn</span>
+  <h2>When is the neuron undecided?</h2>
+  <div class="cols">
+    <div class="card amber"><p>Same neuron, slope $\theta = 30°$. Which friction coefficient $\mu$ makes the neuron exactly undecided, $a = 0.5$? Compare with the physics, $\tan 30°$.</p></div>
+    <div class="card blue"><h3>Hints</h3><ul><li>$a = 0.5$ means $z = 0$.</li><li>Solve for $s_\mu$, then undo the standardisation: $\mu = 0.50 + 0.23\,s_\mu$.</li></ul></div>
+  </div>
+  <div class="step"><span class="tag result">Answer</span><div class="res" style="margin-top:8px"><p>$s_\theta = 0.398$, $s_\mu = 0.356$, $\mu = 0.582$; physics: $\tan 30° = 0.577$. The neuron's line passes within 0.005 of the true boundary here.</p></div></div>
+  <aside class="notes"><p>z = 0 → s_μ = (14.51 × 0.398 − 1.32)/12.53 = 0.356; μ = 0.50 + 0.23 × 0.356 = 0.582. Common slip: the sign of b. 2 min.</p></aside>
+</section>
+
+<!-- P2 -->
+<section class="slide" data-track="lab" data-section="Problem 2 · Counting the parameters" data-time="9 min" data-title="Problem 2: question">
+  <span class="kicker">Problem 2 · Counting the MLP's parameters</span>
+  <h2>How many numbers does the network learn?</h2>
+  <div class="q">The pendulum network has one input, 10 tanh hidden units and one output. How many weights and biases does it have in total?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict · 1 min</span><p style="margin-top:10px">10? 31? 100? List the four kinds of parameters before counting.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px">Every input-to-hidden arrow is a weight $W_{1j}$; every hidden unit has a bias $b_{1j}$; every hidden-to-output arrow is a weight $W_{2j}$; the output has a bias $b_2$.</p></div>
+  </div>
+  <aside class="notes"><p>Predict 1 min, attempt 4 min. Common wrong answers: 10 (counting only hidden units) and 100 (guessing a square). Walk around and look for forgotten biases; do not correct yet, the scene counts layer by layer. One hidden layer only: there are no hidden-to-hidden weights. 9 min total problem.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Counting the parameters" data-time="9 min" data-title="Problem 2: step by step" data-scene="p2">
+  <span class="kicker">Problem 2 · Step by step</span>
+  <h2>One hidden layer of H units has 3H + 1 parameters</h2>
+  <div class="scene"><svg class="fig" viewBox="0 0 900 600"></svg><div class="panel"><div class="ask"></div><div class="deriv"></div></div></div>
+  <div class="rail"></div>
+  <aside class="notes"><p>Ask before each count is highlighted. Every hidden unit owns three parameters: one weight from the input, one bias and one weight to the output; the output adds one bias. Total 10 + 10 + 10 + 1 = 31 = 3H + 1 for H = 10. This matches the gradient check of the same 10-unit network, which nudges all 31 parameters. Check the formula on H = 3 (10 parameters) and H = 100 (301 parameters); the incline neuron of Problem 1 has only 2 weights and 1 bias, 3 parameters. Transition: scale the count in Your turn 2.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Counting the parameters" data-time="9 min" data-title="Problem 2: animation">
+  <span class="kicker">Problem 2 · Animation</span>
+  <h2>Count the four groups of parameters on a 1-10-1 network</h2>
+  <div class="cols w64">
+    <div class="vidbox"><video src="media/parameters.mp4" poster="media/parameters.jpg" playsinline preload="metadata" controls></video></div>
+    <div class="stack">
+      <p>The animation highlights each group in turn: $10$ input-to-hidden weights, $10$ hidden biases, $10$ hidden-to-output weights, $1$ output bias; total $31 = 3H+1$.</p>
+      <div class="card amber"><span class="tag check">Check</span><p style="margin-top:8px">$H=3$ gives $10$ parameters; $H=100$ gives $301$. The 10-unit network's gradient check nudges all $31$.</p></div>
+      <p class="small muted">Play/pause: click the video · <span class="key">R</span> replays from the start.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Play the 26 s animation after students attempt the count, or before the step-by-step scene as a model. It draws the 1-10-1 network and reveals the four groups: W₁ 10 weights (blue), b₁ 10 biases (gold), W₂ 10 weights (blue), b₂ 1 bias (gold); total 31 = 3H+1. Then it checks H = 3 (10), H = 100 (301), the gradient check (all 31 parameters), and the incline neuron (3). 2 min.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Counting the parameters" data-time="9 min" data-title="Your turn 2">
+  <span class="kicker">Problem 2 · Your turn</span>
+  <h2>Scale the count</h2>
+  <div class="cols">
+    <div class="card amber"><p>Same one-hidden-layer network. How many parameters for $H = 3$ hidden units (the next video's network)? For $H = 100$ (the large MLP in the validation table)? Which has more parameters: the 3-unit network or last week's incline neuron?</p></div>
+    <div class="card blue"><h3>Hints</h3><ul><li>Each hidden unit owns one input weight, one bias and one output weight.</li><li>Do not forget the single output bias $b_2$.</li><li>Last week's incline neuron has 2 weights and 1 bias.</li></ul></div>
+  </div>
+  <div class="step"><span class="tag result">Answer</span><div class="res" style="margin-top:8px"><p>$H = 3$: $3(3)+1 = 10$ parameters. $\ H = 100$: $3(100)+1 = 301$ parameters.</p><p>The 3-unit network has 10 parameters; the incline neuron has 3 parameters ($2$ weights $+ 1$ bias).</p></div></div>
+  <aside class="notes"><p>2 min. 3H + 1: common slip is 3H, forgetting the output bias. H = 3 gives 10; H = 100 gives 301; the incline neuron has only 3. Ask: why does the count grow linearly with H? Because each hidden unit adds exactly one weight from the input, one bias and one weight to the output. Link to the gradient check: the 10-unit network has 31 parameters, and all 31 were checked.</p></aside>
+</section>
+
+<!-- P3 -->
+<section class="slide" data-track="lab" data-section="Problem 3 · Backprop by hand" data-time="9 min" data-title="Problem 3: question">
+  <span class="kicker">Problem 3 · Backpropagation</span>
+  <h2>How does the loss change if we nudge $w_1$?</h2>
+  <div class="q">A network with one hidden tanh unit: $x = 1$, $w_1 = 0.5$, $b_1 = 0$, $w_2 = 2$, $b_2 = 0$, target $y = 1$, loss $L = (\hat y - y)^2$. Find $\partial L/\partial w_1$.</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict · 1 min</span><p style="margin-top:10px">Sign first: should $w_1$ go up or down to reduce the loss? Give a reason.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px">$h = \tanh(w_1x + b_1)$, $\hat y = w_2h + b_2$, $\dfrac{d}{dz}\tanh z = 1 - \tanh^2 z$. Four decimals.</p></div>
+  </div>
+  <aside class="notes"><p>Predict 1 min, attempt 4 min. Walk around and look for a missing (1 − h²); do not correct, the finite difference will. Expected sign guess: "up" without a reason.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 3 · Backprop by hand" data-time="9 min" data-title="Problem 3: step by step" data-scene="p3">
+  <span class="kicker">Problem 3 · Step by step</span>
+  <h2>Four factors, multiplied from the loss backwards</h2>
+  <div class="scene"><svg class="fig" viewBox="0 0 900 600"></svg><div class="panel"><div class="ask"></div><div class="deriv"></div></div></div>
+  <div class="rail"></div>
+  <aside class="notes"><p>Ask after the factor 2: what does the next edge multiply by? Expected wrong answer: tanh 0.5 instead of 1 − tanh² 0.5. Show the trap value before the finite difference. Also ∂L/∂w₂ = 2(ŷ − y)h = −0.0700; one step with η = 0.5 moves w₁ to 0.6192.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 3 · Backprop by hand" data-time="9 min" data-title="Your turn 3">
+  <span class="kicker">Problem 3 · Your turn</span>
+  <h2>A larger input flips the signs</h2>
+  <div class="cols">
+    <div class="card amber"><p>Same network, input $x = 2$ (target still $y = 1$). Compute $\hat y$, $\partial L/\partial w_2$ and $\partial L/\partial w_1$. Why did the signs flip?</p></div>
+    <div class="card blue"><h3>Hints</h3><ul><li>$h = \tanh 1 = 0.7616$.</li><li>The last factor is now $x = 2$.</li></ul></div>
+  </div>
+  <div class="step"><span class="tag result">Answer</span><div class="res" style="margin-top:8px"><p>$\hat y = 1.5232$, $\ \partial L/\partial w_2 = 0.7969$, $\ \partial L/\partial w_1 = 1.7578$: positive, because $\hat y$ now overshoots $y$.</p></div></div>
+  <aside class="notes"><p>2(ŷ − y) = 1.0464; × w₂ = 2; × (1 − 0.5800); × x = 2 gives 1.7578. Common slip: forgetting the final factor x. 2 min.</p></aside>
+</section>
+
+<!-- P4 -->
+<section class="slide" data-track="lab" data-section="Problem 4 · Choosing and reporting" data-time="9 min" data-title="Problem 4: question">
+  <span class="kicker">Problem 4 · Validation and test</span>
+  <h2>Which number goes in the report?</h2>
+  <div class="q">Validation accuracy: one neuron 0.775, MLP with 2 units 0.775, 5 units 0.750, 20 units 0.960, 100 units 0.980. The chosen model scores 0.955 on 200 test shots. Which model, which number, ± what?</div>
+  <div class="cols">
+    <div class="card"><span class="tag predict">Predict · 1 min</span><p style="margin-top:10px">0.980 or 0.955? And how sure are you of the second digit?</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:10px">Standard error of an accuracy $p$ on $n$ shots: $\sqrt{p(1-p)/n}$. Always “miss” on the same 200 test shots: 0.715.</p></div>
+  </div>
+  <aside class="notes"><p>Predict 1 min, attempt 3 min. Expected wrong answer: 0.980, "the best number we have". Ask what the validation set was used for.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 4 · Choosing and reporting" data-time="9 min" data-title="Problem 4: step by step" data-scene="p4">
+  <span class="kicker">Problem 4 · Step by step</span>
+  <h2>Choose on one set, report on another</h2>
+  <div class="scene"><svg class="fig" viewBox="0 0 900 600"></svg><div class="panel"><div class="ask"></div><div class="deriv"></div></div></div>
+  <div class="rail"></div>
+  <aside class="notes"><p>Ask before the test bar appears: higher or lower than 0.980? The winner of a selection tends to look better on the set that selected it. Ask at the end: what if we had chosen on the test set? Then no honest number would be left.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 4 · Choosing and reporting" data-time="9 min" data-title="Your turn 4">
+  <span class="kicker">Problem 4 · Your turn</span>
+  <h2>Choose the penalty</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>60 training shots, two hidden layers of 100 units, L2 penalty $\alpha$:</p>
+      <table>
+        <tr><th>$\alpha$</th><th>training</th><th>validation</th></tr>
+        <tr><td>$10^{-4}$</td><td>1.000</td><td>0.895</td></tr>
+        <tr><td>0.01</td><td>1.000</td><td>0.965</td></tr>
+        <tr><td>0.1</td><td>1.000</td><td>0.910</td></tr>
+        <tr><td>1</td><td>0.917</td><td>0.865</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div class="card amber"><p>Which $\alpha$ do you choose? What goes wrong at $\alpha = 1$?</p></div>
+      <div class="card blue"><h3>Hints</h3><ul><li>Choose on validation.</li><li>For $\alpha = 1$, compare training with the others.</li></ul></div>
+    </div>
+  </div>
+  <div class="step"><span class="tag result">Answer</span><div class="res" style="margin-top:8px"><p>$\alpha = 0.01$: validation 0.965, gap 0.035. At $\alpha = 1$ the network is too stiff: training drops to 0.917 and validation to 0.865 (underfitting).</p></div></div>
+  <aside class="notes"><p>Values from the executed notebook on this machine; with 60 shots they change with the seed and library version. More data is the cure that always helps. 2 min.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Wrap-up" data-time="4 min" data-title="Wrap-up">
+  <span class="kicker">Wrap-up</span>
+  <h2>The mistakes we met today, and the check that catches each</h2>
+  <table>
+    <tr><th>Mistake</th><th>Problem</th><th>The check that catches it</th></tr>
+    <tr><td>Raw degrees and μ fed into a neuron trained on standardised inputs</td><td>1</td><td>Physics: $\tan 25° = 0.466 \lt 0.50$, the block stays</td></tr>
+    <tr><td>Forgetting biases or hidden-to-output weights when counting parameters</td><td>2</td><td>Every hidden unit owns 3 numbers plus 1 output bias: $3H+1$; $H=10$ gives 31</td></tr>
+    <tr><td>Dropping the derivative of tanh</td><td>3</td><td>Finite difference: $-0.2383$, not $-0.3031$</td></tr>
+    <tr><td>Reporting the validation score</td><td>4</td><td>Test once, with its standard error: $0.955 \pm 0.015$</td></tr>
+  </table>
+  <aside class="notes"><p>Ask each row for the check before revealing it. Exit question: which check would catch a wrong gradient in your own code? (The finite difference.) 4 min.</p></aside>
+</section>
+
+</main>
+
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-laser" title="Laser pointer (L)">Laser</button>
+  <span class="laser-dots"><button data-laser="red" title="Red laser" style="background:#ff2d2d"></button><button data-laser="green" title="Green laser" style="background:#1fe35a"></button><button data-laser="blue" title="Blue laser" style="background:#3a86ff"></button></span>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-theme" title="Light / dark (D)">Dark</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch track</td></tr>
+  <tr><td>D</td><td>light / dark theme</td></tr><tr><td>L</td><td>laser pointer (dots: red / green / blue)</td></tr><tr><td>click the name</td><td>edit the instructor (Enter to save)</td></tr><tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>R</td><td>replay the step (scene slides)</td></tr><tr><td>S</td><td>half speed for scenes</td></tr></table></div>
+</div>
+
+<div id="laser"></div>
+<script>/* data from out/notebook.ipynb (appendix) */
+const W8 = {"shots":[[70.833,19.376,1],[71.451,23.458,0],[53.534,21.635,0],[46.491,13.378,0],[24.03,14.502,0],[46.363,23.103,0],[30.343,10.079,0],[18.812,22.318,0],[18.973,21.956,0],[66.082,17.019,1],[74.568,14.545,0],[19.931,14.176,0],[10.928,13.823,0],[28.454,16.676,1],[19.411,17.568,0],[23.204,18.302,1],[50.833,24.933,0],[39.561,21.89,0],[40.046,19.333,0],[24.393,24.834,0],[56.521,13.23,0],[30.266,12.403,0],[37.94,19.188,0],[42.439,10.659,0],[73.31,10.535,0],[27.245,17.723,1],[60.307,16.993,1],[31.656,23.758,0],[72.61,19.438,1],[37.586,17.712,0],[45.361,17.453,0],[71.405,13.713,0],[57.093,10.177,0],[16.605,12.886,0],[19.579,20.38,1],[79.351,13.009,0],[12.037,15.543,0],[31.061,10.056,0],[77.123,22.451,1],[11.057,12.317,0],[21.298,14.014,0],[24.936,23.205,0],[16.047,17.647,0],[43.037,22.707,0],[51.471,19.596,0],[32.283,21.127,0],[17.605,11.372,0],[66.767,18.117,1],[66.313,17.617,1],[49.347,23.07,0],[19.642,15.419,0],[47.934,18.973,0],[54.067,10.889,0],[39.98,15.814,1],[70.47,14.846,0],[37.303,12.253,0],[45.762,22.245,0],[17.99,15.692,0],[49.449,24.681,0],[63.651,18.85,1],[61.188,19.076,0],[27.989,19.57,0],[79.431,20.147,0],[60.395,12.262,0],[39.663,16.605,1],[39.044,13.593,0],[64.553,16.037,1],[22.298,11.451,0],[54.774,24.517,0],[60.319,13.225,0],[46.144,20.076,0],[71.124,14.506,0],[42.805,23.111,0],[42.542,19.933,0],[29.928,11.974,0],[74.356,22.676,1],[32.139,24.174,0],[58.669,23.559,0],[38.655,18.546,0],[75.48,12.182,0],[76.357,12.887,0],[12.102,23.919,1],[79.617,18.285,0],[52.346,12.708,0],[15.17,23.261,1],[44.792,19.624,0],[13.463,18.545,0],[48.423,15.644,1],[22.982,16.164,0],[35.756,13.592,0],[31.329,10.571,0],[52.155,23.143,0],[67.565,17.016,1],[75.558,18.215,0],[33.02,14.832,1],[49.878,21.27,0],[10.413,10.378,0],[36.051,15.583,1],[77.249,10.455,0],[18.319,11.843,0],[70.888,24.507,0],[55.675,19.866,0],[30.573,16.423,1],[64.471,17.856,1],[30.25,23.092,0],[72.637,15.163,0],[15.793,18.854,0],[18.33,20.255,1],[62.501,15.331,0],[41.442,17.786,0],[20.322,21.479,0],[45.94,23.638,0],[30.788,12.266,0],[48.452,24.001,0],[62.06,10.078,0],[69.979,21.295,1],[14.13,22.158,1],[51.465,12.051,0],[78.857,16.284,0],[42.186,22.229,0],[63.87,10.214,0],[16.808,19.427,1],[71.146,21.895,1],[50.744,17.695,0],[72.178,20.888,1],[65.098,13.396,0],[70.847,12.978,0],[14.011,15.447,0],[60.087,12.691,0],[23.789,15.191,0],[28.607,24.222,0],[32.735,18.6,0],[51.392,15.101,1],[53.95,14.073,0],[75.201,24.281,1],[10.89,16.667,0],[23.541,24.706,0],[35.34,17.733,0],[67.26,17.817,1],[48.494,23.448,0],[45.839,21.142,0],[63.213,18.71,1],[55.854,16.4,1],[30.29,23.173,0],[16.098,16.175,0],[42.361,23.841,0],[71.612,11.031,0],[51.87,16.45,1],[13.73,17.793,0],[40.805,24.264,0],[36.923,13.765,0],[50.77,22.091,0],[51.099,20.147,0],[76.593,20.756,0],[33.667,19.444,0],[38.567,24.573,0],[52.946,14.99,1],[72.047,15.974,0],[59.43,13.044,0],[42.962,10.761,0],[67.02,13.194,0],[43.971,23.732,0],[77.447,22.603,1],[29.775,11.686,0],[18.917,19.057,1],[68.128,17.188,1],[30.811,18.92,0],[69.318,19.889,1],[52.658,14.6,1],[45.627,24.42,0],[16.092,16.988,0],[65.042,19.422,1],[14.615,19.528,0],[77.561,12.758,0],[71.388,10.928,0],[31.208,16.173,1],[18.951,21.46,1],[71.997,22.228,1],[43.59,20.95,0],[18.741,11.698,0],[44.897,23.7,0],[27.277,22.031,0],[38.548,23.165,0],[54.817,17.85,0],[74.076,23.735,0],[66.065,10.7,0],[21.271,10.454,0],[43.414,10.303,0],[44.435,13.792,0],[79.264,13.729,0],[16.083,12.813,0],[45.754,18.506,0],[74.005,10.585,0],[37.919,18.856,0],[28.32,12.49,0],[48.915,20.168,0],[32.406,10.316,0],[74.896,14.659,0],[15.936,24.075,0],[24.47,18.076,1],[15.871,22.174,1],[59.832,19.87,0],[30.52,19.161,0],[73.012,12.869,0],[72.554,18.616,1],[75.547,10.595,0],[27.929,22.025,0],[10.046,24.401,1],[37.132,22.81,0],[77.379,10.761,0],[63.462,15.08,0],[14.176,14.77,0],[59.18,11.691,0],[74.194,19.399,1],[77.74,21.962,1],[60.119,14.706,0],[70.41,22.942,0],[68.919,21.957,0],[35.084,11.937,0],[16.933,21.503,1],[60.922,23.239,0],[19.584,12.959,0],[36.894,18.605,0],[79.702,19.581,0],[49.185,19.14,0],[46.522,11.444,0],[76.352,19.918,0],[29.883,19.479,0],[79.96,22.358,0],[73.839,22.053,1],[35.473,14.908,1],[32.907,20.831,0],[18.859,23.009,0],[74.095,23.394,1],[23.007,12.423,0],[10.629,10.401,0],[72.305,19.762,1],[51.868,13.22,0],[57.029,18.456,0],[61.32,24.172,0],[12.986,15.69,0],[16.43,13.792,0],[44.989,16.848,1],[13.518,19.859,0],[45.303,11.516,0],[61.544,15.709,1],[56.019,12.006,0],[53.165,19.937,0],[13.248,22.458,1],[26.566,15.653,0],[72.825,15.576,0],[18.625,18.093,1],[47.326,13.226,0],[13.503,13.711,0],[75.744,14.948,0],[22.009,16.861,1],[38.702,11.223,0],[48.275,21.291,0],[60.306,18.686,0],[75.622,14.495,0],[61.545,11.163,0],[34.316,21.448,0],[15.274,11.966,0],[59.518,11.998,0],[78.076,11.96,0],[11.191,11.219,0],[64.228,23.596,0],[22.33,14.039,0],[42.197,14.596,1],[46.585,22.492,0],[53.01,19.299,0],[79.268,12.807,0],[58.118,16.522,1],[37.467,23.259,0],[60.051,15.631,1],[42.671,20.663,0],[38.918,11.452,0],[35.596,20.91,0],[44.538,21.647,0],[29.683,22.387,0],[26.947,20.113,0],[20.393,15.561,0],[40.816,10.963,0],[30.528,17.782,1],[68.586,21.362,0],[69.353,12.863,0],[34.071,13.994,0],[53.34,18.042,0],[73.16,21.225,1],[35.141,23.449,0],[48.83,11.886,0],[41.049,12.764,0],[55.519,21.993,0],[77.184,19.668,0],[19.704,20.815,1],[77.577,24.952,1],[56.601,24.088,0],[65.711,22.645,0],[54.459,21.657,0],[70.922,15.925,0],[32.837,19.618,0],[59.563,12.767,0],[28.488,21.392,0],[45.606,21.365,0],[57.704,20.819,0],[24.079,16.672,1],[14.281,15.673,0],[65.366,16.297,1],[66.626,10.5,0],[56.597,22.665,0],[32.5,18.136,0],[56.072,15.813,1],[15.872,18.22,0],[56.376,20.825,0],[50.334,15.722,1],[53.204,22.46,0],[41.289,23.792,0],[25.761,15.811,0],[60.811,12.067,0],[42.489,21.406,0],[62.177,24.894,0],[35.493,12.22,0],[16.145,20.69,1],[47.972,22.38,0],[53.593,23.809,0],[74.524,11.851,0],[72.143,11.377,0],[14.0,24.818,1],[64.029,11.751,0],[28.295,12.652,0],[58.804,18.624,0],[36.564,16.694,1],[32.545,21.256,0],[44.18,12.858,0],[47.137,23.716,0],[58.614,13.258,0],[54.652,21.537,0],[57.478,11.014,0],[36.885,17.101,1],[57.414,10.488,0],[34.177,14.707,1],[52.527,14.683,1],[42.167,20.796,0],[49.396,16.825,1],[11.228,10.852,0],[44.915,24.93,0],[25.398,23.33,0],[37.007,23.745,0],[15.164,13.699,0],[55.983,15.912,1],[72.547,13.408,0],[34.822,11.874,0],[17.355,10.495,0],[53.419,17.55,0],[18.893,11.847,0],[72.413,12.645,0],[18.572,22.907,0],[35.331,17.264,1],[44.626,12.756,0],[18.251,20.048,1],[32.312,13.988,0],[29.27,17.904,1],[59.931,14.244,0],[79.039,17.742,0],[35.399,19.428,0],[65.35,18.043,1],[19.824,15.934,0],[50.594,21.862,0],[40.29,23.102,0],[30.173,12.691,0],[67.52,12.045,0],[62.25,11.698,0],[19.38,24.694,0],[30.469,24.124,0],[67.365,13.46,0],[79.47,24.549,1],[52.81,13.117,0],[71.019,17.597,0],[78.896,17.461,0],[61.838,23.724,0],[55.131,10.608,0],[25.487,14.73,0],[35.93,19.0,0],[53.649,10.996,0],[74.848,13.548,0],[31.129,16.976,1],[37.665,23.213,0],[11.557,21.414,0],[58.771,22.435,0],[41.05,21.416,0],[65.841,20.616,0],[26.356,22.745,0],[56.175,20.222,0],[57.116,21.035,0],[42.503,14.525,1],[23.202,12.515,0],[38.203,21.348,0],[62.153,12.488,0],[23.243,23.792,0],[16.303,18.95,0],[42.395,14.942,1],[26.416,24.05,0],[66.039,12.327,0],[67.207,17.717,1],[76.17,11.373,0],[68.783,24.481,0],[55.321,18.631,0],[23.094,22.055,0],[67.61,14.229,0],[60.967,22.027,0],[62.281,20.543,0],[58.82,19.655,0],[68.102,24.258,0],[30.849,16.502,1],[57.072,16.226,1],[46.211,20.382,0],[33.649,22.526,0],[32.879,15.026,1],[20.883,20.045,1],[44.407,13.136,0],[35.81,18.275,0],[39.506,21.538,0],[69.617,10.98,0],[57.706,20.918,0],[57.617,10.231,0],[78.883,24.375,1],[25.248,17.03,1],[45.553,16.136,1],[16.476,20.807,1],[37.495,17.849,0],[76.525,20.963,1],[16.014,11.271,0],[63.041,18.442,1],[70.58,18.372,1],[45.626,23.982,0],[65.833,10.594,0],[40.873,16.792,1],[34.735,19.466,0],[45.401,18.261,0],[23.632,11.112,0],[31.524,18.898,0],[31.376,13.333,0],[79.189,12.933,0],[33.461,23.18,0],[26.021,12.968,0],[75.784,16.814,0],[19.701,21.254,1],[77.606,20.61,0],[69.732,18.302,1],[55.294,22.106,0],[39.947,16.987,1],[23.807,19.306,1],[17.434,22.284,1],[17.257,20.171,1],[34.44,19.627,0],[38.5,16.092,1],[74.66,18.375,0],[47.536,15.941,1],[79.344,21.164,0],[60.462,15.706,1],[20.241,16.999,0],[48.75,21.332,0],[21.156,17.555,1],[12.744,15.07,0],[76.065,22.402,1],[33.65,15.714,1],[23.271,22.671,0],[17.125,21.779,1],[55.65,16.709,1],[42.28,20.693,0],[10.817,10.516,0],[60.063,15.847,1],[27.968,22.905,0],[64.639,18.693,1],[44.202,18.367,0],[47.491,19.971,0],[42.004,20.165,0],[57.319,18.754,0],[79.303,16.309,0],[65.851,12.752,0],[14.837,14.39,0],[44.636,14.394,1],[26.4,16.461,1],[17.168,24.986,0],[23.662,15.288,0],[27.368,16.711,1],[77.181,15.574,0],[62.141,18.721,1],[69.708,24.218,0],[58.918,23.336,0],[32.096,15.657,1],[37.377,14.004,0],[40.848,23.266,0],[30.539,17.408,1],[39.501,20.283,0],[63.983,11.099,0],[15.299,22.998,1],[29.36,14.694,0],[43.532,17.418,0],[57.336,12.97,0],[55.215,16.304,1],[60.749,22.421,0],[17.368,22.414,1],[22.653,17.105,1],[31.629,21.519,0],[29.718,16.871,1],[62.891,15.6,1],[79.532,18.188,0],[57.818,13.02,0],[12.313,14.748,0],[30.832,20.598,0],[66.212,21.558,0],[74.704,10.851,0],[51.644,20.992,0],[34.418,22.261,0],[34.858,16.678,1],[54.341,10.937,0],[70.493,20.244,1],[33.858,13.692,0],[23.349,19.65,1],[10.195,15.649,0],[19.623,19.557,1],[69.583,13.872,0],[53.721,17.148,1],[79.345,17.87,0],[14.862,19.465,0],[35.621,13.048,0],[65.7,24.431,0],[56.284,14.337,0],[14.667,14.59,0],[38.101,13.845,0],[54.634,11.012,0],[58.143,16.344,1],[41.618,21.578,0],[23.172,20.644,0],[77.615,12.934,0],[42.655,12.054,0],[60.214,14.821,0],[47.438,21.524,0],[15.649,17.321,0],[26.569,23.848,0],[14.412,19.846,0],[23.354,19.314,1],[24.013,21.515,0],[39.04,21.254,0],[32.519,15.158,1],[35.379,13.855,0],[67.182,16.564,0],[11.495,17.339,0],[17.238,12.126,0],[66.546,16.62,1],[47.378,19.597,0],[40.722,12.036,0],[28.712,12.071,0],[47.962,12.606,0],[25.509,14.25,0],[70.085,24.426,0],[67.683,10.387,0],[32.53,12.756,0],[11.715,12.476,0],[72.137,17.115,0],[30.907,10.226,0],[55.981,16.873,1],[70.071,12.444,0],[65.885,14.045,0],[70.375,21.887,0],[44.239,12.761,0],[68.961,19.257,1],[42.281,16.095,1],[28.467,16.264,1],[43.668,22.253,0],[33.478,12.414,0],[63.7,23.857,0],[68.22,23.402,0],[19.882,20.025,1],[21.51,10.742,0],[36.856,19.95,0],[42.43,19.005,0],[76.943,21.583,1],[75.918,13.207,0],[77.693,24.3,1],[61.083,23.293,0],[57.406,11.715,0],[28.927,14.728,0],[36.086,10.487,0],[10.188,22.464,0],[68.307,23.726,0],[29.326,24.847,0],[15.55,19.179,0],[32.091,19.99,0],[32.622,20.176,0],[60.679,18.552,1],[10.399,24.286,1],[26.101,19.118,1],[72.753,15.036,0],[69.841,17.693,1],[54.032,10.28,0],[49.126,20.862,0],[25.583,20.409,0],[71.257,16.316,0],[63.251,22.772,0],[45.905,21.333,0],[21.271,15.05,0],[25.109,11.162,0],[36.551,11.983,0],[33.179,12.764,0],[14.274,14.559,0],[38.446,16.713,1],[41.41,23.92,0],[30.096,14.176,0],[36.901,23.479,0],[33.266,20.207,0],[36.378,22.802,0],[53.332,16.049,1],[44.813,10.049,0],[23.831,21.805,0],[65.668,13.682,0],[45.923,12.137,0],[42.086,21.992,0],[59.934,20.295,0],[62.65,13.186,0],[69.434,14.014,0],[66.787,24.088,0],[56.831,14.028,0],[60.479,20.536,0],[20.999,11.943,0],[58.948,22.226,0],[27.812,11.764,0],[28.049,17.741,1],[18.409,10.528,0],[37.784,18.251,0],[11.391,22.699,1],[55.989,11.266,0],[62.367,14.114,0],[64.288,21.47,0],[19.02,19.121,1],[54.876,14.692,1],[68.681,19.434,1],[12.518,16.821,0],[23.536,22.935,0],[28.744,14.394,0],[42.339,21.366,0],[22.052,19.535,1],[47.721,21.106,0],[34.077,15.674,1],[55.858,20.874,0],[47.193,20.476,0],[58.041,15.812,1],[27.244,10.397,0],[59.495,24.444,0],[61.425,20.704,0],[60.538,13.071,0],[14.792,20.962,1],[76.231,14.18,0],[50.38,17.039,1],[29.062,22.898,0],[40.39,16.721,1],[46.232,14.32,1],[46.244,14.582,1],[27.357,11.155,0],[28.548,13.293,0],[35.451,14.067,0],[64.665,12.595,0],[40.621,10.946,0],[12.704,16.987,0],[41.655,13.216,0],[24.095,21.082,0],[10.869,23.838,1],[78.392,14.095,0],[30.56,18.584,0],[47.625,17.601,0],[35.074,11.127,0],[13.738,11.873,0],[73.062,23.272,0],[75.496,17.112,0],[23.05,22.069,0],[39.26,10.999,0],[36.155,18.922,0],[21.705,22.98,0],[56.316,23.006,0],[64.74,10.086,0],[63.179,17.826,1],[57.268,15.535,1],[11.224,21.401,0],[26.072,11.098,0],[46.022,13.974,0],[59.199,22.19,0],[37.05,17.043,1],[41.449,16.797,1],[68.85,24.528,0],[11.648,14.798,0],[28.801,10.626,0],[30.295,15.883,1],[79.495,12.301,0],[25.928,11.228,0],[13.298,18.518,0],[39.152,24.304,0],[55.467,18.691,0],[20.739,19.707,1],[68.779,14.854,0],[23.752,18.567,1],[59.3,21.284,0],[21.327,18.839,1],[71.721,22.042,1],[24.092,18.257,1],[61.195,12.972,0],[68.709,18.741,1],[27.846,17.364,1],[16.498,12.489,0],[51.03,19.287,0],[44.931,22.254,0],[43.552,12.026,0],[64.693,18.174,1],[42.418,21.005,0],[44.792,16.045,1],[44.108,14.051,1],[41.821,15.584,1],[38.401,18.125,0],[21.263,20.3,1],[30.672,18.388,0],[28.542,11.605,0],[27.373,22.268,0],[64.798,23.858,0],[17.983,11.519,0],[24.379,13.743,0],[46.849,12.605,0],[31.878,22.737,0],[26.811,23.654,0],[36.137,10.664,0],[45.141,14.986,1],[57.203,12.887,0],[78.056,17.043,0],[69.685,23.824,0],[40.099,11.053,0],[41.615,12.569,0],[39.1,17.305,1],[26.725,17.861,1],[76.624,21.183,1],[14.806,16.565,0],[24.346,12.117,0],[56.339,15.304,1],[51.269,24.731,0],[29.505,21.261,0],[75.587,11.745,0],[38.662,22.123,0],[51.738,14.664,1],[16.372,21.721,1],[72.362,10.191,0],[17.21,23.069,0],[37.583,12.435,0],[71.99,16.836,0],[76.15,19.926,0],[73.278,17.618,0],[67.932,12.481,0],[26.331,12.087,0],[12.23,14.268,0],[41.627,10.786,0],[14.423,13.248,0],[77.237,11.952,0],[10.573,16.972,0],[32.784,15.348,1],[24.23,18.802,1],[10.958,14.213,0],[44.935,10.509,0],[15.323,14.967,0],[72.996,21.328,1],[58.134,13.838,0],[35.9,16.068,1],[68.909,21.325,0],[65.78,16.1,0],[32.851,23.307,0],[69.306,23.771,0],[75.058,14.658,0],[53.392,21.039,0],[34.625,13.797,0],[73.041,12.093,0],[76.001,16.568,0],[34.31,19.037,0],[16.04,24.034,0],[70.747,12.189,0],[56.536,20.685,0],[26.24,17.132,1],[49.685,11.976,0],[31.574,24.59,0],[74.343,20.437,1],[33.948,11.933,0],[23.738,23.586,0],[13.025,11.546,0],[33.976,11.39,0],[79.261,14.973,0],[25.284,24.069,0],[42.064,10.495,0],[78.047,23.773,1],[10.47,19.174,0],[30.654,11.006,0],[67.483,18.529,1],[16.701,16.882,0],[74.981,18.46,0],[68.419,21.058,0],[20.014,20.179,1],[51.464,24.958,0],[48.885,12.35,0],[58.559,22.193,0],[31.479,16.166,1],[36.891,21.75,0],[26.856,23.377,0],[30.433,24.88,0],[22.301,13.991,0],[73.308,16.794,0],[72.12,24.142,0],[35.201,24.186,0],[58.525,15.593,1],[44.319,24.103,0],[29.655,16.088,1],[34.472,15.621,1],[77.561,21.349,0],[33.902,17.068,1],[50.507,16.723,1],[76.157,15.792,0],[30.832,16.492,1],[66.626,12.097,0],[17.986,10.916,0],[61.333,21.31,0],[66.468,18.467,1],[68.621,20.078,1],[78.254,22.035,0],[59.766,13.452,0],[78.405,13.507,0],[29.485,14.169,0],[46.509,14.559,1],[24.985,21.41,0],[15.847,15.613,0],[40.726,14.848,1],[60.378,19.545,0],[64.491,12.799,0],[11.189,11.596,0],[75.955,20.457,1],[27.306,21.347,0],[30.454,14.445,0],[68.269,19.541,1],[72.595,10.511,0],[61.551,16.065,1],[33.297,18.669,0],[42.399,13.801,0],[68.422,15.223,0],[35.012,19.143,0],[66.371,18.848,1],[64.741,12.313,0],[42.807,20.599,0],[72.759,11.2,0],[36.916,24.546,0],[62.494,13.035,0],[54.782,13.803,0],[33.188,13.005,0],[47.225,24.872,0],[52.423,14.299,1],[47.578,19.079,0],[17.75,24.86,0],[79.402,24.251,1],[77.662,10.635,0],[12.623,17.818,0],[76.1,19.02,0],[47.204,20.536,0],[18.799,15.039,0],[67.44,14.919,0],[40.308,10.064,0],[59.923,10.529,0],[67.906,18.251,1],[47.663,11.138,0],[13.477,13.037,0],[67.573,14.999,0],[58.583,11.057,0],[73.71,10.463,0],[28.91,23.904,0],[64.962,16.528,1],[71.118,13.073,0],[34.854,20.627,0],[38.713,10.142,0],[33.379,13.675,0],[10.401,24.411,1],[26.209,23.465,0],[33.208,19.539,0],[17.588,11.398,0],[63.589,14.771,0],[39.887,10.419,0],[49.775,13.288,0],[29.922,10.382,0],[35.224,11.892,0],[62.737,19.498,0],[42.887,11.507,0],[51.757,12.336,0],[39.588,23.542,0],[48.992,15.032,1],[72.815,14.995,0],[28.718,11.298,0],[46.334,21.939,0],[58.106,20.146,0],[16.075,18.207,0],[77.341,19.269,0],[44.913,11.506,0],[27.174,13.905,0],[63.23,18.755,1],[67.091,24.283,0],[54.143,22.257,0],[74.131,19.611,1],[16.224,17.782,0],[46.932,10.227,0],[62.002,23.361,0],[74.177,11.003,0],[54.901,11.936,0],[52.162,20.396,0],[37.176,22.182,0],[50.013,21.798,0],[48.836,16.786,1],[73.352,12.656,0],[67.897,10.53,0],[61.604,22.771,0],[74.665,24.665,0],[14.631,13.662,0],[63.873,22.991,0],[42.453,16.038,1],[62.626,14.67,0],[30.732,17.577,1],[42.714,10.123,0],[67.721,16.641,0],[12.463,12.993,0],[30.379,20.687,0],[44.192,17.539,0],[69.605,23.033,0],[28.902,23.45,0],[67.615,14.751,0],[27.118,14.206,0],[31.221,24.087,0],[48.767,17.56,0],[55.773,11.448,0],[71.605,10.688,0],[71.563,24.856,0],[27.511,18.687,1],[62.192,10.817,0],[54.45,17.669,0],[37.03,17.562,0],[64.323,16.531,1],[72.826,24.269,0],[43.544,24.232,0],[74.127,11.875,0],[18.933,12.276,0],[21.633,16.112,0],[63.494,22.51,0],[31.389,19.356,0],[50.976,20.947,0],[44.795,18.641,0],[20.205,13.151,0],[62.796,22.266,0],[61.9,10.21,0],[20.164,20.477,1],[28.184,12.915,0],[66.041,17.066,1],[73.856,24.627,0],[70.906,18.086,1],[45.13,10.854,0],[35.718,16.432,1],[41.168,19.904,0],[22.347,10.851,0],[44.719,13.79,0],[26.162,10.275,0],[21.336,18.101,1],[36.644,15.722,1],[14.475,17.555,0],[42.925,14.438,1],[58.73,19.852,0],[55.598,12.596,0],[78.268,23.6,1],[72.006,24.401,0],[54.363,17.395,1],[72.834,16.981,0],[41.111,22.894,0],[65.921,14.348,0],[29.914,22.047,0],[46.869,14.31,1],[78.591,20.799,0],[51.916,15.01,1],[45.475,19.039,0],[65.112,23.888,0],[31.865,10.815,0],[68.173,22.109,0],[11.298,18.128,0],[26.678,15.686,1],[22.407,15.254,0],[28.015,11.041,0],[76.187,13.876,0],[11.673,19.347,0],[30.912,11.464,0],[50.207,20.041,0],[59.216,24.434,0],[64.165,24.712,0],[36.83,23.339,0],[25.412,22.099,0],[69.665,12.669,0],[18.546,24.552,0],[14.552,13.041,0]],"shotScale":{"mt":45.36752075906977,"st":20.002921975663057,"mv":17.413093765272148,"sv":4.333425939348892},"lr":{"wt":0.014301951612630166,"wv":0.24897660797293775,"b":-1.174355634907411},"split":{"train":[787,683,616,691,972,248,932,858,607,913,447,888,663,462,469,556,436,443,178,429,732,952,837,407,381,503,778,802,586,157,422,546,205,592,935,611,79,330,350,536,524,570,67,414,811,28,686,68,812,448,746,104,391,595,639,454,649,804,390,470,206,813,21,951,890,734,869,792,401,56,130,126,745,626,887,397,17,377,936,965,781,694,550,134,662,597,838,234,685,488,882,896,992,733,96,814,877,532,434,29,617,93,641,340,23,914,238,841,209,603,72,718,307,696,35,232,64,908,934,318,428,967,677,396,92,528,998,581,829,728,222,41,78,687,356,170,32,59,884,798,394,741,810,799,3,479,430,304,985,88,836,226,689,849,806,76,508,166,881,58,453,604,472,871,726,7,979,52,392,768,572,588,335,647,201,831,968,371,321,646,594,708,759,329,223,563,19,217,850,140,872,917,820,879,621,526,559,774,805,602,664,48,775,83,464,534,388,246,851,368,650,258,516,619,901,441,555,449,842,197,674,915,828,355,288,959,75,527,589,82,105,357,870,277,161,660,658,651,944,199,493,657,898,510,184,652,343,839,221,345,750,575,853,739,631,730,61,978,256,402,293,848,475,38,123,194,714,930,13,815,807,747,233,348,446,514,809,667,207,659,854,369,176,280,188,121,656,765,460,326,417,966,817,86,793,880,296,645,203,620,477,525,973,440,579,761,119,964,947,16,208,374,540,282,632,179,600,894,954,977,847,363,486,393,735,43,81,250,338,827,158,24,107,843,928,99,931,25,960,682,857,816,770,933,287,937,756,89,561,416,189,376,970,803,675,127,505,425,905,347,36,983,731,313,642,259,260,868,962,410,724,124,120,610,220,633,605,265,690,66,794,156,991,891,725,835,474,4,87,825,361,162,997,539,274,541,684,512,387,165,547,699,720,409,577,845,554,227,53,511,471,406,502,171,808,907,924,963,451,893,421,549,606,228,257,33,218,712,476,506,168,487,117,281,285,164,294,938,538,358,341,94,628,110,752,885,609,57,334,655,163,749,585,519,190,721,830,700,136,182,354,439,994,151,426,548,237,131,551,729,543,198,622,956,530,612,364,852,680,920,484,336,701,822,235,445,116,111,491,742,863,266,846,212,360,889,762,109,63,138,323,353,948,373,912,139,333,167,777,423,242,591,564,727,640,155,98,12,521,748,177,2,0,379,766,976,716,897,473,210,352,995,49,801,465,74,427,797,284,200,328,153,704,303,911,668,969,544,263,18,865,195,764,861,590,100,779,833,840,80,180,6,737,219,46,574,537,670,10,981,463,398,147,380,50,73,292,70,133,875,824,771,84,567,400,152,480,711,149,910,302,442,940,225,565,431,243,444,866,943],"val":[375,289,404,535,509,573,268,598,566,125,895,676,314,763,522,786,365,344,186,433,383,20,95,941,174,106,325,229,903,450,290,507,39,953,533,308,51,269,169,723,552,192,9,515,455,669,498,593,399,560,370,216,309,856,754,438,22,618,705,599,291,518,349,461,337,988,185,118,15,224,955,47,500,634,146,172,719,286,517,629,878,702,542,324,692,297,562,128,681,900,244,929,327,772,322,821,800,949,459,482,114,665,112,961,40,211,782,160,69,661,91,253,791,916,143,974,504,181,671,855,405,301,113,437,342,743,950,275,925,490,129,715,332,359,707,241,159,305,183,273,276,468,42,339,245,703,627,557,695,755,11,420,193,776,478,571,213,132,613,415,187,867,818,709,85,135,584,191,254,919,62,26,90,980,71,37,899,673,499,137,102,346,921,984,411,678,300,697,115,744,173,419,623,625,637,148,44,892,154,758]},"spring":{"m1":0.5030703785055074,"m2":0.32224171326943674,"x1":197.1501314184024,"mx":126.1904507110176,"x2":49425.254791560954,"a":390.5337553106503,"b":0.6841673150962791,"Lmin":8.74051496030514,"etaMax":0.7888401042927038}};
+</script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+let STAGE_S = 1;   // current stage scale; canvases render at devicePixelRatio x STAGE_S (at least 2x: retina-sharp)
+function fit(){ const s = STAGE_S = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', () => { fit(); if (typeof redrawAll === 'function') redrawAll(); }); fit();
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+const TNAME = { lecture: 'Lecture · 2 h (+ 20 min break)', lab: 'Worked problems · 40 min' };   // map headings
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  for (const [sec, st] of SC) if (sec !== s) sceneReset(st);                 // stop scenes that are off screen
+  if (SC.has(s)) { const st = SC.get(s); sceneGoto(st, revealAll ? st.spec.steps.length : 0, false); }
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll(); mediaOnShow(s);
+}
+function fitPre(p){ let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 15) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const st = SC.get(cur());
+  if (st && st.k < st.spec.steps.length) { sceneGoto(st, st.k + 1, true); return; }
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) { hidden.classList.add('shown'); hidden.querySelectorAll('pre').forEach(fitPre); }
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const st = SC.get(cur());
+  if (st && st.k > 0) { sceneGoto(st, st.k - 1, false); return; }
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('#stage > .overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open);
+  $$('footer .btn').forEach(b => b.classList.toggle('on', open && b.id === 'b-' + id)); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${TNAME[t]}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea, [contenteditable]')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === 'l' || k === 'L') laser(!document.body.classList.contains('laser-on'));
+  else if (k === 'd' || k === 'D') setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') { $$('#stage > .overlay').forEach(x => x.classList.remove('open')); $$('footer .btn').forEach(b => b.classList.remove('on')); }
+  else if ((k === 'r' || k === 'R') && cur().querySelector('video')) { const v = cur().querySelector('video'); v.currentTime = 0; v.play(); }
+  else if ((k === 'r' || k === 'R') && SC.has(cur())) { const st = SC.get(cur()); sceneGoto(st, st.k, true); }
+  else if (k === 's' || k === 'S') SPEED = SPEED === 1 ? .5 : 1;
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = {};   // chart colours follow the theme tokens (see themeCOL)
+function themeCOL(){ const g = getComputedStyle(document.documentElement), v = n => g.getPropertyValue(n).trim();
+  Object.assign(COL, { ink: v('--text'), muted: v('--muted'), rule: v('--line'), blue: v('--concept'),
+    amber: v('--ask-line') || v('--ask'), green: v('--ok'), coral: v('--trap') }); }
+themeCOL();
+/* frame: the canvas keeps its logical size (the width/height attributes, e.g. 1000 x 560) for all drawing code, while its
+   backing store is k times larger, k = devicePixelRatio x stage scale, at least 2 and at most 4: sharp on retina and 4K screens.
+   Use f.W / f.H (logical size), never cv.width / cv.height, in widget code. */
+function frame(cv, pad){ const W = +(cv.dataset.w ||= cv.width), H = +(cv.dataset.h ||= cv.height);
+  const k = Math.min(4, Math.max(2, (window.devicePixelRatio || 1) * STAGE_S));
+  if (cv.width !== Math.round(W * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
+  const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H);
+  c.font = '22px "Instrument Sans", Arial, sans-serif'; c.lineWidth = 2;
+  return { c, W, H, x0: pad.l, y0: H - pad.b, w: W - pad.l - pad.r, h: H - pad.t - pad.b, pb: pad.b, pt: pad.t }; }
+/* map data coords -> pixels for a frame with ranges [xa,xb] x [ya,yb] */
+function scaler(f, xa, xb, ya, yb){ return { X: x => f.x0 + f.w * (x - xa) / (xb - xa), Y: y => f.y0 - f.h * (y - ya) / (yb - ya) }; }
+function axes2(f, S, xa, xb, ya, yb, xl, yl, xt, yt){ const c = f.c;
+  c.strokeStyle = COL.rule; c.lineWidth = 1; c.fillStyle = COL.muted; c.font = '18px "Instrument Sans", Arial, sans-serif';
+  xt.forEach(x => { c.beginPath(); c.moveTo(S.X(x), f.y0 - f.h); c.lineTo(S.X(x), f.y0); c.stroke(); c.textAlign = 'center'; c.fillText(x, S.X(x), f.y0 + 24); });
+  yt.forEach(y => { c.beginPath(); c.moveTo(f.x0, S.Y(y)); c.lineTo(f.x0 + f.w, S.Y(y)); c.stroke(); c.textAlign = 'right'; c.fillText(y, f.x0 - 8, S.Y(y) + 6); });
+  c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath();
+  const y0 = (ya <= 0 && yb >= 0) ? S.Y(0) : f.y0; c.moveTo(f.x0, y0); c.lineTo(f.x0 + f.w, y0); c.moveTo(f.x0, f.y0); c.lineTo(f.x0, f.y0 - f.h); c.stroke();
+  c.font = '20px "Instrument Sans", Arial, sans-serif'; c.textAlign = 'right'; c.fillText(xl, f.x0 + f.w, f.y0 + 50);
+  c.textAlign = 'left'; c.fillText(yl, f.x0 + 8, f.y0 - f.h - 10); c.textAlign = 'left'; }
+function curve(c, S, fn, xa, xb, color, width, dash){ c.strokeStyle = color; c.lineWidth = width || 3; c.setLineDash(dash || []);
+  c.beginPath(); for (let i = 0; i <= 400; i++) { const x = xa + (xb - xa) * i / 400, y = fn(x);
+    i ? c.lineTo(S.X(x), S.Y(y)) : c.moveTo(S.X(x), S.Y(y)); } c.stroke(); c.setLineDash([]); }
+const sup = n => String(n).replace('-', '⁻').replace('.5', '·⁵').split('').map(ch => ({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','·':'ᐧ'}[ch] ?? ch)).join('');
+const fx = (n) => (n > 0 ? '+' : '') + n;
+
+/* ---------- Week 8 figures and widgets. Data (W8) is generated by out/notebook.ipynb (same seeds as the lesson). ---------- */
+const FONT = s => `${s}px "Instrument Sans", Arial, sans-serif`;
+function clipTo(c, f){ c.save(); c.beginPath(); c.rect(f.x0, f.y0 - f.h, f.w, f.h); c.clip(); }
+function legend(c, items, x, y){ c.font = FONT(20); c.textAlign = 'left';
+  for (const [txt, col] of items) { c.fillStyle = col; c.fillText(txt, x, y); x += c.measureText(txt).width + 34; } }
+const vRange = (th, R) => Math.sqrt(9.81 * R / Math.sin(2 * th * Math.PI / 180));   // speed giving range R at angle th (deg)
+
+/* L03 · activations (figure, no controls) */
+function drawAct(){
+  const cv = $('#act-canvas'), f = frame(cv, { l: 70, r: 30, t: 66, b: 70 }), c = f.c;
+  const S = scaler(f, -4, 4, -1.2, 2);
+  axes2(f, S, -4, 4, -1.2, 2, 'z', 'a = φ(z)', [-4, -2, 0, 2, 4], [-1, 0, 0.5, 1, 2]);
+  clipTo(c, f);
+  curve(c, S, z => z > 0 ? 1 : 0, -4, 4, COL.muted, 3, [8, 7]);
+  curve(c, S, z => 1 / (1 + Math.exp(-z)), -4, 4, COL.blue, 4);
+  curve(c, S, Math.tanh, -4, 4, COL.amber, 4);
+  curve(c, S, z => Math.max(0, z), -4, 4, COL.ink, 3);
+  c.restore();
+  c.fillStyle = COL.blue; c.beginPath(); c.arc(S.X(0), S.Y(0.5), 7, 0, 7); c.fill();
+  legend(c, [['- - step', COL.muted], ['sigmoid', COL.blue], ['tanh', COL.amber], ['ReLU', COL.ink]], f.x0 + 10, 30);
+}
+
+/* L07 · one neuron on the target band */
+function drawNT(){
+  const wt = +$('#nt-wt').value, wv = +$('#nt-wv').value, b = +$('#nt-b').value, K = W8.shotScale;
+  $('#nt-wtv').textContent = wt.toFixed(2); $('#nt-wvv').textContent = wv.toFixed(2); $('#nt-bv').textContent = b.toFixed(2);
+  const z = (t, v) => wt * (t - K.mt) / K.st + wv * (v - K.mv) / K.sv + b;
+  let ok = 0, tp = 0, ph = 0;
+  for (const [t, v, y] of W8.shots) { const p = z(t, v) > 0 ? 1 : 0; ok += p === y; tp += p && y; ph += p; }
+  const acc = ok / W8.shots.length;
+  $('#nt-acc').textContent = acc.toFixed(3); $('#nt-tp').textContent = tp; $('#nt-ph').textContent = ph;
+  const vd = $('#nt-verdict'); vd.className = 'verdict ' + (acc > 0.8 ? 'ok' : 'bad');
+  vd.textContent = acc > 0.8 ? '✓ Above 0.80: clearly beats always “miss”' : '✗ At most 0.80: no better than always “miss” (0.761)';
+  const cv = $('#nt-canvas'), f = frame(cv, { l: 70, r: 30, t: 66, b: 70 }), c = f.c;
+  const S = scaler(f, 10, 80, 10, 25);
+  axes2(f, S, 10, 80, 10, 25, 'launch angle θ (°)', 'speed v (m/s)', [10, 20, 30, 40, 50, 60, 70, 80], [10, 15, 20, 25]);
+  clipTo(c, f);
+  c.fillStyle = COL.coral; c.globalAlpha = 0.13;                       // predicted "hit" side
+  for (let t = 10; t < 80; t += 1) for (let v = 10; v < 25; v += 0.25) if (z(t + 0.5, v + 0.125) > 0) c.fillRect(S.X(t), S.Y(v + 0.25), S.X(t + 1) - S.X(t) + 0.5, S.Y(v) - S.Y(v + 0.25) + 0.5);
+  c.globalAlpha = 1;
+  for (const [t, v, y] of W8.shots) { c.fillStyle = y ? COL.coral : COL.muted; c.globalAlpha = y ? 0.9 : 0.45; c.beginPath(); c.arc(S.X(t), S.Y(v), y ? 3.6 : 3, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  for (const R of [20, 30]) curve(c, S, t => vRange(t, R), 10, 80, COL.ink, 2, [7, 6]);
+  if (Math.abs(wv) > 1e-9) curve(c, S, t => K.mv + K.sv * (-(wt * (t - K.mt) / K.st + b) / wv), 10, 80, COL.blue, 4);
+  else if (Math.abs(wt) > 1e-9) { const t0 = K.mt + K.st * (-b / wt); c.strokeStyle = COL.blue; c.lineWidth = 4; c.beginPath(); c.moveTo(S.X(t0), f.y0); c.lineTo(S.X(t0), f.y0 - f.h); c.stroke(); }
+  c.restore();
+  legend(c, [['● hit', COL.coral], ['● miss', COL.muted], ['— boundary z = 0', COL.blue], ['- - R = 20 m, 30 m', COL.ink]], f.x0 + 10, 30);
+}
+['nt-wt', 'nt-wv', 'nt-b'].forEach(id => $('#' + id).oninput = drawNT);
+
+/* L12 · learning-rate lab: gradient descent on the exact spring loss (its five moments, from the notebook appendix) */
+const SP = W8.spring;
+const spL = (a, b) => a * a * SP.m2 + 2 * a * b * SP.m1 + b * b + SP.x2 - 2 * a * SP.mx - 2 * b * SP.x1;
+const spLam = (() => { const p = 2 * SP.m2, q = 2 * SP.m1, r = 2, m = (p + r) / 2, d = Math.sqrt(((p - r) / 2) ** 2 + q * q);
+  const lmax = m + d, lmin = m - d, ang = Math.atan2(lmax - p, q);   // eigenvector of lmax: (q, lmax - p)
+  return { lmin, lmax, ang }; })();
+function drawLR(){
+  const eta = +$('#lr-eta').value, n = +$('#lr-n').value;
+  $('#lr-etav').textContent = eta.toFixed(2); $('#lr-nv').textContent = n;
+  let a = 0, b = 0; const path = [[a, b]], loss = [spL(a, b)];
+  for (let i = 0; i < n; i++) { const ga = 2 * (a * SP.m2 + b * SP.m1 - SP.mx), gb = 2 * (a * SP.m1 + b - SP.x1);
+    a -= eta * ga; b -= eta * gb; path.push([a, b]); loss.push(spL(a, b)); }
+  const Ln = loss[n], fac = 1 - eta * spLam.lmax;
+  $('#lr-L').textContent = (Ln < 1e5 ? Ln.toPrecision(4) : Ln.toExponential(3).replace(/e\+?(-?\d+)/, (m, e) => ' × 10' + sup(e))) + ' mm²';
+  $('#lr-f').textContent = fac.toFixed(3);
+  const div = Math.abs(fac) >= 1, slow = !div && Ln > 1.1 * SP.Lmin, vd = $('#lr-verdict');
+  vd.className = 'verdict ' + (div || slow ? 'bad' : 'ok');
+  vd.textContent = div ? '✗ Diverges: η above 2/λmax = 0.789, every step overshoots further' :
+    slow ? `✗ Converges, but slowly: still ${(100 * (Ln / SP.Lmin - 1)).toFixed(0)} % above the minimum` : '✓ Converges: within 10 % of the minimum';
+  const cv = $('#lr-canvas'), F = frame(cv, { l: 80, r: 30, t: 66, b: 70 }), c = F.c;
+  // left: contours in the (a, b) plane
+  const f1 = { ...F, w: 400 }, S1 = scaler(f1, -20, 460, -120, 320);
+  axes2(f1, S1, -20, 460, -120, 320, 'slope a (mm/kg)', 'intercept b (mm)', [0, 200, 400], [-100, 0, 100, 200, 300]);
+  clipTo(c, f1);
+  c.strokeStyle = COL.muted; c.lineWidth = 1.2;
+  const ca = Math.cos(spLam.ang), sa = Math.sin(spLam.ang);
+  for (let k = 0; k < 9; k++) { const lev = 30 * Math.pow(3, k);   // L - Lmin = 1/2 (lmax u^2 + lmin w^2)
+    const ru = Math.sqrt(2 * lev / spLam.lmax), rw = Math.sqrt(2 * lev / spLam.lmin); c.beginPath();
+    for (let i = 0; i <= 160; i++) { const t = 2 * Math.PI * i / 160, u = ru * Math.cos(t), w = rw * Math.sin(t);
+      const A = SP.a + u * ca - w * sa, B = SP.b + u * sa + w * ca; i ? c.lineTo(S1.X(A), S1.Y(B)) : c.moveTo(S1.X(A), S1.Y(B)); } c.stroke(); }
+  c.strokeStyle = div ? COL.coral : COL.blue; c.lineWidth = 2.5; c.beginPath();
+  path.forEach(([A, B], i) => { const X = S1.X(Math.max(-1e5, Math.min(1e5, A))), Y = S1.Y(Math.max(-1e5, Math.min(1e5, B))); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke();
+  c.fillStyle = c.strokeStyle; path.slice(0, 60).forEach(([A, B]) => { if (Math.abs(A) < 1e4 && Math.abs(B) < 1e4) { c.beginPath(); c.arc(S1.X(A), S1.Y(B), 3.5, 0, 7); c.fill(); } });
+  c.restore();
+  c.fillStyle = COL.green; c.beginPath(); c.arc(S1.X(SP.a), S1.Y(SP.b), 8, 0, 7); c.fill();
+  // right: log10 of the loss per step
+  const f2 = { ...F, x0: 600, w: 370 }, ymax = Math.max(6, Math.ceil(Math.log10(Math.max(...loss.filter(Number.isFinite))))) , S2 = scaler(f2, 0, n, 0, ymax);
+  const yt = []; for (let y = 0; y <= ymax; y += ymax > 12 ? 5 : 1) yt.push(y);
+  axes2(f2, S2, 0, n, 0, ymax, 'step', 'log₁₀ (L / mm²)', [0, n], yt);
+  clipTo(c, f2);
+  c.strokeStyle = COL.green; c.setLineDash([6, 6]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(f2.x0, S2.Y(Math.log10(SP.Lmin))); c.lineTo(f2.x0 + f2.w, S2.Y(Math.log10(SP.Lmin))); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = div ? COL.coral : COL.blue; c.lineWidth = 3; c.beginPath();
+  loss.forEach((L, i) => { const Y = S2.Y(Math.min(400, Math.log10(L))); i ? c.lineTo(S2.X(i), Y) : c.moveTo(S2.X(i), Y); }); c.stroke();
+  c.restore();
+  legend(c, [['— path / loss', div ? COL.coral : COL.blue], ['● least squares', COL.green], ['- - minimum 8.74 mm²', COL.green]], F.x0, 30);
+}
+
+/* L22 · a small tanh MLP trained in the page (full batch, Adam, cross-entropy). Illustrative. */
+const ML = { H: 10, seed: 1, net: null, ep: 0, run: false, raf: 0 };
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const MLD = (() => { const tr = W8.split.train.map(i => W8.shots[i]), va = W8.split.val.map(i => W8.shots[i]);
+  const mt = tr.reduce((s, d) => s + d[0], 0) / tr.length, mv = tr.reduce((s, d) => s + d[1], 0) / tr.length;
+  const st = Math.sqrt(tr.reduce((s, d) => s + (d[0] - mt) ** 2, 0) / tr.length), sv = Math.sqrt(tr.reduce((s, d) => s + (d[1] - mv) ** 2, 0) / tr.length);
+  const S = d => [(d[0] - mt) / st, (d[1] - mv) / sv, d[2]];
+  return { tr, X: tr.map(S), V: va.map(S), mt, mv, st, sv }; })();
+function mlInit(){ const r = mulberry(ML.seed * 7919 + ML.H), g = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()), H = ML.H;
+  const P = { W1: Array.from({ length: 2 * H }, g), b1: Array.from({ length: H }, g), W2: Array.from({ length: H }, () => g() / Math.sqrt(H)), b2: [0] };
+  ML.net = { P, m: {}, v: {}, t: 0 }; for (const k in P) { ML.net.m[k] = P[k].map(() => 0); ML.net.v[k] = P[k].map(() => 0); } ML.ep = 0; }
+function mlOut(P, x, y){ const H = ML.H; let o = P.b2[0]; for (let j = 0; j < H; j++) o += P.W2[j] * Math.tanh(P.W1[2 * j] * x + P.W1[2 * j + 1] * y + P.b1[j]); return o; }
+function mlStep(){ const { P } = ML.net, H = ML.H, G = { W1: Array(2 * H).fill(0), b1: Array(H).fill(0), W2: Array(H).fill(0), b2: [0] }, N = MLD.X.length, h = new Array(H);
+  for (const [x, y, t] of MLD.X) { let o = P.b2[0];
+    for (let j = 0; j < H; j++) { h[j] = Math.tanh(P.W1[2 * j] * x + P.W1[2 * j + 1] * y + P.b1[j]); o += P.W2[j] * h[j]; }
+    const d = (1 / (1 + Math.exp(-o)) - t) / N; G.b2[0] += d;
+    for (let j = 0; j < H; j++) { G.W2[j] += d * h[j]; const dz = d * P.W2[j] * (1 - h[j] * h[j]); G.W1[2 * j] += dz * x; G.W1[2 * j + 1] += dz * y; G.b1[j] += dz; } }
+  const n = ML.net; n.t++; const lr = 0.03, b1 = 0.9, b2 = 0.999;
+  for (const k in P) for (let i = 0; i < P[k].length; i++) { n.m[k][i] = b1 * n.m[k][i] + (1 - b1) * G[k][i]; n.v[k][i] = b2 * n.v[k][i] + (1 - b2) * G[k][i] ** 2;
+    P[k][i] -= lr * (n.m[k][i] / (1 - b1 ** n.t)) / (Math.sqrt(n.v[k][i] / (1 - b2 ** n.t)) + 1e-8); }
+  ML.ep++; }
+const mlAcc = D => D.reduce((s, [x, y, t]) => s + ((mlOut(ML.net.P, x, y) > 0) === (t === 1)), 0) / D.length;
+const ML_MAX = 3000;
+function mlLoop(){ for (let i = 0; i < 10 && ML.ep < ML_MAX; i++) mlStep(); drawML();
+  if (ML.run && ML.ep < ML_MAX && cur().querySelector('#ml-canvas')) ML.raf = requestAnimationFrame(mlLoop); else mlStop(); }
+function mlStop(){ ML.run = false; cancelAnimationFrame(ML.raf); const b = $('#ml-train'); if (b) b.textContent = ML.ep >= ML_MAX ? 'Trained' : 'Train'; }
+$('#ml-train').onclick = () => { if (ML.run) { mlStop(); return; } if (ML.ep >= ML_MAX) mlInit(); ML.run = true; $('#ml-train').textContent = 'Pause'; mlLoop(); };
+$('#ml-reset').onclick = () => { mlStop(); ML.seed++; mlInit(); drawML(); };
+$('#ml-H').oninput = () => { mlStop(); ML.H = +$('#ml-H').value; mlInit(); drawML(); };
+function drawML(){
+  if (!ML.net) mlInit();
+  $('#ml-Hv').textContent = ML.H; $('#ml-ep').textContent = `${ML.ep} / ${ML_MAX}`;
+  const tr = mlAcc(MLD.X), va = mlAcc(MLD.V);
+  $('#ml-tr').textContent = tr.toFixed(3); $('#ml-va').textContent = va.toFixed(3);
+  const vd = $('#ml-verdict'); vd.className = 'verdict ' + (va > 0.9 ? 'ok' : 'bad');
+  vd.textContent = !ML.ep ? 'Press Train' : va > 0.9 ? '✓ Validation above 0.90: the network has found the band' : va > 0.8 ? '✗ Validation 0.80 to 0.90: the band is only roughly found' : '✗ Validation below 0.80: close to always “miss”';
+  const cv = $('#ml-canvas'), f = frame(cv, { l: 70, r: 30, t: 66, b: 70 }), c = f.c;
+  const S = scaler(f, 10, 80, 10, 25);
+  axes2(f, S, 10, 80, 10, 25, 'launch angle θ (°)', 'speed v (m/s)', [10, 20, 30, 40, 50, 60, 70, 80], [10, 15, 20, 25]);
+  clipTo(c, f);
+  c.fillStyle = COL.coral; c.globalAlpha = 0.16;
+  for (let t = 10; t < 80; t += 1) for (let v = 10; v < 25; v += 0.25)
+    if (mlOut(ML.net.P, (t + 0.5 - MLD.mt) / MLD.st, (v + 0.125 - MLD.mv) / MLD.sv) > 0) c.fillRect(S.X(t), S.Y(v + 0.25), S.X(t + 1) - S.X(t) + 0.5, S.Y(v) - S.Y(v + 0.25) + 0.5);
+  c.globalAlpha = 1;
+  for (const [t, v, y] of MLD.tr) { c.fillStyle = y ? COL.coral : COL.muted; c.globalAlpha = y ? 0.9 : 0.45; c.beginPath(); c.arc(S.X(t), S.Y(v), y ? 3.6 : 3, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  for (const R of [20, 30]) curve(c, S, t => vRange(t, R), 10, 80, COL.ink, 2, [7, 6]);
+  c.restore();
+  legend(c, [['● hit', COL.coral], ['● miss', COL.muted], ['■ predicted hit', COL.coral], ['- - R = 20 m, 30 m', COL.ink]], f.x0 + 10, 30);
+}
+
+function redrawAll(){ const s = cur();
+  if (s.querySelector('#act-canvas')) drawAct();
+  if (s.querySelector('#nt-canvas')) drawNT();
+  if (s.querySelector('#lr-canvas')) drawLR();
+  if (s.querySelector('#ml-canvas')) drawML(); else if (ML.run) mlStop(); }
+
+/* ---------- videos: pause when the slide is left; R restarts the video of the current slide.
+   In the single-file build the mp4 is a base64 block (script#vid-<name>), turned into a blob URL on first view. ---------- */
+function loadMedia(s){ s.querySelectorAll('video[data-vid]:not([src])').forEach(v => { const b = document.getElementById('vid-' + v.dataset.vid); if (!b) return;
+  const bin = atob(b.textContent.trim()), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  v.src = URL.createObjectURL(new Blob([u], { type: 'video/mp4' })); }); }
+function mediaOnShow(s){ $$('video').forEach(v => { if (!s.contains(v)) v.pause(); }); loadMedia(s); }
+
+/* ---------- editable fields: any element with data-edit="key" contenteditable.
+   Click, type, Enter. Saved per page in this browser; ?key=value in the URL overrides (e.g. ?instructor=...). ---------- */
+(() => { const q = new URLSearchParams(location.search), store = k => 'lesson:' + location.pathname + ':' + k;
+  const set = (k, v) => $$(`[data-edit="${k}"]`).forEach(e => { if (e.textContent !== v) e.textContent = v; });
+  $$('[data-edit]').forEach(e => { const k = e.dataset.edit, dflt = e.textContent;
+    let v = q.get(k); try { v = v || localStorage.getItem(store(k)); } catch (err) {}
+    if (v) set(k, v);
+    e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === 'Escape') { ev.preventDefault(); e.blur(); } });
+    e.addEventListener('blur', () => { const val = e.textContent.trim() || dflt; set(k, val);
+      try { localStorage.setItem(store(k), val); } catch (err) {} });
+  }); })();
+
+/* ---------- step scenes (worked-problem animations, no video). See references/animations.md.
+   A slide with data-scene="name" holds svg.fig + .panel(.ask,.deriv) + .rail; scene('name', {build(h), steps:[…]})
+   draws the figure once and lists the steps. → plays the next step, ← goes back (the scene is rebuilt and the
+   earlier steps applied instantly), R replays the current step, S toggles half speed.
+   Step keys (all optional; they run together, `after` runs next):
+     stage:'Setup|Model|Derive|Result|Check'   ask:'text'|null     clear:true (empties the panel lines)
+     show / hide / draw: id or [ids]            (anything named in show/draw starts hidden)
+     mark:{id:'concept|ask|ok|trap|faded'|null}  move:{id:[dx,dy]}   count:{id:{to, digits, pre, suf}}
+     zone:{id:halfWidth}      orbit:{id:{cx,cy,period,at,still}|false}   oscillate:{id:{amp,period,at,still}|false}
+     trace:{id:pathId | [pathId, ms]}
+     tex / note / box / ok / trap: 'text with $TeX$' or [..]  (panel lines, in the order written)
+     dur: ms (default 800)   after:{…another step…}   wait: ms before `after` (default dur) ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const RAIL = ['Setup', 'Model', 'Derive', 'Result', 'Check'];
+const EASE = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const SCENES = {}, SC = new Map();          // definitions by name; live state by <section>
+const scene = (name, spec) => SCENES[name] = spec;
+const lst = v => v == null ? [] : [].concat(v);
+let SPEED = 1;
+
+function tween(st, ms, fn){
+  if (ms <= 0) { fn(1); return; }
+  const job = { dead: false }, t0 = performance.now(), T = ms / SPEED; st.jobs.push(job);
+  const f = now => { if (job.dead) return; const p = Math.min(1, (now - t0) / T); fn(EASE(p)); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function mixTeX(el, s){          // "text with $math$" -> KaTeX (raw text until KaTeX has loaded)
+  el.innerHTML = '';
+  s.split(/(\$[^$]+\$)/).forEach(part => {
+    if (part.length > 1 && part[0] === '$' && part.endsWith('$') && window.katex) {
+      const span = document.createElement('span');
+      katex.render(part.slice(1, -1), span, { throwOnError: false }); el.appendChild(span);
+    } else el.appendChild(document.createTextNode(part));
+  });
+}
+
+/* drawing helpers handed to build(h): every helper is (id, geometry…, cls, parent) and returns the element */
+function sceneHelpers(svg){
+  const mk = (tag, attrs, cls, parent) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    (parent || svg).appendChild(e); return e;
+  };
+  const h = {
+    group: (id, cls, parent, transform) => mk('g', { id, transform }, cls, parent),
+    line: (id, x1, y1, x2, y2, cls = 'k-stroke c-text', parent) => mk('line', { id, x1, y1, x2, y2 }, cls, parent),
+    path: (id, d, cls = 'k-stroke c-text', parent) => mk('path', { id, d }, cls, parent),
+    circle: (id, cx, cy, r, cls = 'k-fill c-text', parent) => mk('circle', { id, cx, cy, r }, cls, parent),
+    rect: (id, x, y, width, height, cls = 'k-panel', parent) => mk('rect', { id, x, y, width, height, rx: 6 }, cls, parent),
+    // a combining arrow U+20D7 after a letter ("A\u20d7", "v\u20d7") marks a vector: the label becomes <g><text> and vecArrows() draws the arrow over that letter
+    text: (id, x, y, s, cls = 'c-text', parent, anchor = 'start') => {
+      if (!String(s).includes('\u20d7')) { const e = mk('text', { id, x, y, 'text-anchor': anchor }, cls, parent); e.textContent = s; return e; }
+      const idx = []; let clean = ''; for (const ch of String(s)) { if (ch === '\u20d7') idx.push(clean.length - 1); else clean += ch; }
+      const g = mk('g', { id }, cls, parent); g.dataset.vec = idx.join(',');
+      const e = mk('text', { x, y, 'text-anchor': anchor }, null, g); e.textContent = clean; return g; },
+    // arrow (x1,y1) -> (x2,y2): a line plus a filled head, both in currentColor
+    arrow(id, x1, y1, x2, y2, cls = 'c-concept', parent, w = 4){
+      const g = mk('g', { id }, cls, parent), a = Math.atan2(y2 - y1, x2 - x1), L = 18, W = 8;
+      const bx = x2 - L * Math.cos(a), by = y2 - L * Math.sin(a);
+      mk('line', { x1, y1, x2: bx, y2: by, 'stroke-width': w }, 'k-stroke', g);
+      mk('path', { d: `M${x2},${y2} L${bx - W * Math.sin(a)},${by + W * Math.cos(a)} L${bx + W * Math.sin(a)},${by - W * Math.cos(a)} Z` }, 'k-fill head', g);
+      return g;
+    },
+    // axes: data ranges -> pixel box [L,T,R,B], grid, ticks every xt / yt; returns {X, Y, sx, sy, clip}
+    axes({ x: [x0, x1], y: [y0, y1], box: [L, T, R, B], xt = 1, yt = 1, xlabel = '', ylabel = '' }){
+      const sx = (R - L) / (x1 - x0), sy = (B - T) / (y1 - y0), X = x => L + (x - x0) * sx, Y = y => B - (y - y0) * sy;
+      const g = mk('g', {}), ay = y0 <= 0 && y1 >= 0 ? Y(0) : B, axx = x0 <= 0 && x1 >= 0 ? X(0) : L;
+      for (let x = Math.ceil(x0 / xt) * xt; x <= x1 + 1e-9; x += xt) { mk('line', { x1: X(x), y1: T, x2: X(x), y2: B }, 'k-grid', g); if (Math.abs(x) > 1e-9) h.text(null, X(x), ay + 26, String(+x.toFixed(3)), 'k-tick', g, 'middle'); }
+      for (let y = Math.ceil(y0 / yt) * yt; y <= y1 + 1e-9; y += yt) { mk('line', { x1: L, y1: Y(y), x2: R, y2: Y(y) }, 'k-grid', g); if (Math.abs(y) > 1e-9) h.text(null, axx - 10, Y(y) + 6, String(+y.toFixed(3)), 'k-tick', g, 'end'); }
+      mk('line', { x1: L, y1: ay, x2: R, y2: ay }, 'k-axis', g); mk('line', { x1: axx, y1: T, x2: axx, y2: B }, 'k-axis', g);
+      if (xlabel) h.text(null, R - 4, ay - 12, xlabel, 'c-muted it', g, 'end');
+      if (ylabel) h.text(null, axx + 12, T + 20, ylabel, 'c-muted it', g);
+      const clip = mk('clipPath', { id: 'clip' + Math.random().toString(36).slice(2) }, null, mk('defs', {}));
+      mk('rect', { x: L, y: T, width: R - L, height: B - T }, null, clip);
+      return { X, Y, sx, sy, clip: `url(#${clip.id})` };
+    },
+    // y = f(x) on [a,b], clipped to the axes box
+    curve(id, ax, f, a, b, cls = 'k-stroke c-text', parent, n = 400){
+      let d = '';
+      for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = Math.max(-1e4, Math.min(1e4, ax.Y(f(x)))); d += (i ? 'L' : 'M') + ax.X(x).toFixed(1) + ',' + y.toFixed(1); }
+      const e = h.path(id, d, cls, parent); e.setAttribute('clip-path', ax.clip); return e;
+    },
+    // a label beside a point, pushed away from it in a compass direction (n, ne, e, se, s, sw, w, nw) so it never sits on the point or its line
+    tag(id, x, y, s, cls = 'c-text', dir = 'ne', parent, gap = 12){
+      const D = { n: [0, -1, 'middle'], s: [0, 1, 'middle'], e: [1, 0, 'start'], w: [-1, 0, 'end'], ne: [.7, -.7, 'start'], nw: [-.7, -.7, 'end'], se: [.7, .7, 'start'], sw: [-.7, .7, 'end'] }[dir];
+      return h.text(id, x + D[0] * gap, y + D[1] * gap + (D[1] > 0 ? 16 : D[1] === 0 ? 7 : 0), s, cls, parent, D[2]);
+    },
+    // shaded band |x - x0| < hw on the axes (animated by the `zone` key)
+    zone(id, ax, hw, T, B, x0 = 0){
+      const e = h.rect(id, ax.X(x0 - hw), T, 2 * hw * ax.sx, B - T, 'k-zone'); e.setAttribute('clip-path', ax.clip);
+      e.dataset.cx = ax.X(x0); e.dataset.sx = ax.sx; e.dataset.hw = hw; return e;
+    },
+  };
+  return h;
+}
+
+/* vector arrows over letters marked with U+20D7 in h.text labels; drawn when the slide is visible (glyphs can be measured) */
+function vecArrows(svg){
+  svg.querySelectorAll('g[data-vec]').forEach(g => {
+    g.querySelectorAll('.k-vec').forEach(e => e.remove()); const t = g.querySelector('text');
+    if (!t || !t.getNumberOfChars()) return; const fs = parseFloat(getComputedStyle(t).fontSize) || 22;
+    g.dataset.vec.split(',').forEach(i => { let r; try { r = t.getExtentOfChar(+i); } catch (e) { return; } if (!r.width) return;
+      const x1 = r.x + 0.22 * r.width, x2 = r.x + r.width + 0.06 * fs, y = r.y + 0.16 * fs, hd = 0.2 * fs;
+      const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('class', 'k-vec');
+      p.setAttribute('d', `M${x1},${y} L${x2},${y} M${x2 - hd},${y - 0.55 * hd} L${x2},${y} L${x2 - hd},${y + 0.55 * hd}`);
+      p.style.strokeWidth = (0.075 * fs).toFixed(2); g.appendChild(p); });
+  });
+}
+function sceneInit(sec){
+  const name = sec.dataset.scene, spec = SCENES[name], svg = sec.querySelector('.fig');
+  if (!spec) { console.warn(`scene: no scene('${name}', …) defined`); return; }
+  const t3 = spec.three ? t3Create(svg, spec) : null;   // 3D scene: three.js in a div.fig.fig3
+  if (!t3) spec.build(sceneHelpers(svg));
+  const hidden = new Set();
+  spec.steps.forEach(function walk(s){ lst(s.show).concat(lst(s.draw)).forEach(id => hidden.add(id)); if (s.after) walk(s.after); });
+  if (t3) t3.st = { spec, k: 0 };
+  sec.querySelector('.rail').innerHTML = RAIL.map(s => `<span data-stage="${s}">${s}</span>`).join('') + '<span class="hint"></span>';
+  SC.set(sec, { name, sec, spec, svg, t3, pristine: t3 ? null : svg.cloneNode(true), hidden, k: 0, jobs: [], timers: [], loops: {}, onMissing: null });
+}
+function scEl(st, id){
+  const e = st.t3 ? st.t3.objs[id]?.proxy : st.svg.querySelector('#' + CSS.escape(id));
+  if (!e && !st.t3?.dead) (st.onMissing || (m => console.warn(m)))(`scene ${st.name}: no element #${id}`);
+  return e;
+}
+function sceneReset(st){
+  st.jobs.forEach(j => j.dead = true); st.jobs = [];
+  st.timers.forEach(clearTimeout); st.timers = [];
+  Object.values(st.loops).forEach(j => j.dead = true); st.loops = {};
+  if (st.t3) { if (!st.t3.dead) t3Build(st.t3); } else st.svg.replaceChildren(...st.pristine.cloneNode(true).childNodes);
+  st.hidden.forEach(id => { const e = scEl(st, id); if (e) e.style.opacity = 0; });
+  if (!st.t3) vecArrows(st.svg);
+  st.sec.querySelector('.ask').innerHTML = ''; st.sec.querySelector('.deriv').innerHTML = '';
+  st.sec.querySelectorAll('.rail span[data-stage]').forEach(s => s.classList.remove('on', 'done'));
+}
+function scLine(st, s, kind, anim){
+  const d = document.createElement('div'); d.className = 'ln ' + (kind || '') + (anim ? ' enter' : ''); mixTeX(d, s);
+  st.sec.querySelector('.deriv').appendChild(d);
+}
+function scFade(st, id, to, ms){
+  const e = scEl(st, id); if (!e) return; const from = +(e.style.opacity === '' ? 1 : e.style.opacity);
+  tween(st, ms * .7, p => e.style.opacity = from + (to - from) * p);
+}
+function scDraw(st, id, ms){
+  const e = scEl(st, id); if (!e) return; e.style.opacity = 1;
+  const o3 = st.t3?.objs[id]; if (o3) { if (o3.grow) { o3.grow(0); tween(st, ms * 1.2, p => o3.grow(p)); } return; }
+  const strokes = e.matches('path,line,polyline,circle') && !e.classList.contains('k-fill') ? [e] : [...e.querySelectorAll('path:not(.head),line,polyline')];
+  const heads = [...e.querySelectorAll('.head')];
+  strokes.forEach(s => { s.setAttribute('pathLength', 1); s.style.strokeDasharray = '1 1'; s.style.strokeDashoffset = 1; });
+  heads.forEach(hd => hd.style.opacity = 0);
+  tween(st, ms * 1.2, p => {
+    strokes.forEach(s => s.style.strokeDashoffset = 1 - p);
+    heads.forEach(hd => hd.style.opacity = p > .85 ? (p - .85) / .15 : 0);
+    if (p === 1) strokes.forEach(s => { s.style.strokeDasharray = ''; s.removeAttribute('pathLength'); });
+  });
+}
+function scMove(st, id, [dx, dy, dz = 0], ms){
+  const e = scEl(st, id); if (!e) return;
+  const o3 = st.t3?.objs[id]?.obj; if (o3) { const b = o3.userData.p0 ?? (o3.userData.p0 = o3.position.clone()), from = o3.position.clone(), to = b.clone().add(new THREE.Vector3(dx, dy, dz));
+    tween(st, ms, p => o3.position.lerpVectors(from, to, p)); return; } const base = e.dataset.base ?? (e.dataset.base = e.getAttribute('transform') || '');
+  const ox = +(e.dataset.ox || 0), oy = +(e.dataset.oy || 0);
+  tween(st, ms, p => { const x = ox + (dx - ox) * p, y = oy + (dy - oy) * p; e.dataset.ox = x; e.dataset.oy = y; e.setAttribute('transform', `translate(${x},${y}) ${base}`); });
+}
+function scCount(st, id, c, ms){
+  const e = scEl(st, id); if (!e) return; const from = parseFloat(e.textContent.replace(/[^\d.\-]/g, '')) || 0, d = c.digits ?? 0;
+  tween(st, ms, p => e.textContent = (c.pre || '') + (from + (c.to - from) * p).toFixed(d) + (c.suf || ''));
+}
+function scZone(st, id, hw, ms){
+  const e = scEl(st, id); if (!e) return; const from = +e.dataset.hw, cx = +e.dataset.cx, s = +e.dataset.sx;
+  tween(st, ms * 1.2, p => { const w = from + (hw - from) * p; e.dataset.hw = w; e.setAttribute('x', cx - w * s); e.setAttribute('width', 2 * w * s); });
+}
+function scOrbit(st, id, o){
+  if (st.loops[id]) st.loops[id].dead = true; delete st.loops[id];
+  const e = scEl(st, id); if (!e || !o) return;
+  const set = deg => {
+    e.setAttribute('transform', `rotate(${-deg} ${o.cx} ${o.cy})`);
+    e.querySelectorAll('[data-ax]').forEach(u => u.setAttribute('transform', `rotate(${deg} ${u.dataset.ax} ${u.dataset.ay})`));  // labels stay upright
+  };
+  set(o.at || 0); if (o.still) return;
+  const job = { dead: false }, t0 = performance.now(); st.loops[id] = job;
+  const f = now => { if (job.dead) return; set((o.at || 0) + 360 * ((now - t0) / 1000 * SPEED) / o.period); requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function scOsc(st, id, o){          // horizontal oscillation of a group: dx = amp cos(2 pi t / period + at)
+  if (st.loops[id]) st.loops[id].dead = true; delete st.loops[id];
+  const e = scEl(st, id); if (!e || !o) return; const base = e.dataset.obase ?? (e.dataset.obase = e.getAttribute('transform') || '');
+  const set = ph => e.setAttribute('transform', `translate(${o.amp * Math.cos(ph)},0) ${base}`), ph0 = (o.at || 0) * Math.PI / 180;
+  set(ph0); if (o.still) return;
+  const job = { dead: false }, t0 = performance.now(); st.loops[id] = job;
+  const f = now => { if (job.dead) return; set(ph0 + 2 * Math.PI * ((now - t0) / 1000 * SPEED) / o.period); requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function scTrace(st, id, pathId, ms){
+  const e = scEl(st, id), p = scEl(st, pathId); if (!e || !p) return; const L = p.getTotalLength();
+  tween(st, ms, q => { const pt = p.getPointAtLength(q * L); e.setAttribute('transform', `translate(${pt.x},${pt.y})`); });
+}
+function sceneApply(st, s, anim){
+  const D = anim ? (s.dur || 800) : 0;
+  if (s.stage) { const i = RAIL.indexOf(s.stage);
+    st.sec.querySelectorAll('.rail span[data-stage]').forEach((x, j) => { x.classList.toggle('on', j === i); x.classList.toggle('done', j < i); }); }
+  if (s.clear) st.sec.querySelector('.deriv').innerHTML = '';
+  if ('ask' in s) { const a = st.sec.querySelector('.ask'); if (s.ask) mixTeX(a, s.ask); else a.innerHTML = ''; }
+  lst(s.show).forEach(id => scFade(st, id, 1, D));
+  lst(s.hide).forEach(id => scFade(st, id, 0, D));
+  lst(s.draw).forEach(id => scDraw(st, id, D));
+  for (const id in s.mark || {}) { const e = scEl(st, id); if (e) s.mark[id] ? e.setAttribute('data-mark', s.mark[id]) : e.removeAttribute('data-mark'); }
+  for (const id in s.move || {}) scMove(st, id, s.move[id], D);
+  if (s.view && st.t3 && (anim || st.t3.snap)) t3View(st, s.view, D);
+  for (const id in s.count || {}) scCount(st, id, s.count[id], D);
+  for (const id in s.zone || {}) scZone(st, id, s.zone[id], D);
+  for (const id in s.orbit || {}) scOrbit(st, id, s.orbit[id]);
+  for (const id in s.oscillate || {}) scOsc(st, id, s.oscillate[id]);
+  for (const id in s.trace || {}) { const [p, ms] = [].concat(s.trace[id]); scTrace(st, id, p, anim ? (ms || s.traceDur || 1800) : 0); }
+  Object.keys(s).filter(k => ['tex', 'note', 'box', 'ok', 'trap'].includes(k))
+    .forEach(k => lst(s[k]).forEach(t => scLine(st, t, k === 'tex' ? '' : k, anim)));
+  if (s.after) {
+    if (anim) st.timers.push(setTimeout(() => sceneApply(st, s.after, true), (s.wait ?? D) / SPEED));
+    else sceneApply(st, s.after, false);
+  }
+}
+function sceneGoto(st, k, anim){
+  sceneReset(st);
+  for (let i = 0; i < k; i++) sceneApply(st, st.spec.steps[i], anim && i === k - 1);
+  st.k = k;
+  if (st.t3 && !st.t3.dead) { st.t3.st = st; if (k === 0 || st.t3.snap) t3View(st, t3Home(st), 0); }   // audit: each step at its own view
+  st.sec.querySelector('.rail .hint').textContent = `step ${k} / ${st.spec.steps.length} · R replay · S slow` + (st.t3 ? ' · drag to turn' : '');
+}
+/* validation: play every scene to every step and report what a viewer would see as broken: missing elements,
+   KaTeX errors, panel overflow, text off the figure, text smaller than 18 px, labels on top of each other,
+   and lines running through labels. Every item must be fixed; the goal is ["sceneAudit: all scenes clean"]. */
+function sceneLayout(st){
+  if (st.t3) return st.t3.dead ? [] : t3Layout(st);
+  const out = [], svg = st.svg, k = svg.getBoundingClientRect().width / 900;
+  const shown = e => { for (let n = e; n && n !== svg; n = n.parentNode) if (n.style && n.style.opacity !== '' && +n.style.opacity < 0.5) return false; return true; };
+  const texts = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && shown(t)).map(t => {
+    const r = t.getBoundingClientRect(); return { t, r: { l: r.left, t: r.top, r: r.right, b: r.bottom }, panel: t.closest('g')?.querySelector(':scope > .k-panel') }; });
+  const inter = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  const area = a => (a.r - a.l) * (a.b - a.t);
+  texts.forEach(T => { const fs = parseFloat(getComputedStyle(T.t).fontSize); if (fs < 17 || (fs < 18 && !T.t.classList.contains('k-tick'))) out.push(`"${T.t.textContent}" is ${fs}px (labels at least 18 px)`); });
+  const labels = texts.filter(T => !T.t.classList.contains('k-tick'));
+  for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++)
+    if (inter(labels[i].r, labels[j].r) > 0.05 * Math.min(area(labels[i].r), area(labels[j].r))) out.push(`"${labels[i].t.textContent}" overlaps "${labels[j].t.textContent}"`);
+  const skip = ['k-grid', 'k-hide', 'k-zone', 'k-area', 'k-panel', 'k-soft', 'k-vec'];
+  const strokes = [...svg.querySelectorAll('path,line,polyline,circle')].filter(e => shown(e) && !e.closest('clipPath') &&
+    !skip.some(c => e.classList.contains(c)) && getComputedStyle(e).stroke !== 'none');
+  for (const s of strokes) {
+    let L = 0; try { L = s.getTotalLength(); } catch (e) { continue; }
+    const m = s.getScreenCTM(); if (!m || !L) continue;
+    const hit = new Set(), inset = 3 * k;
+    for (let d = 0; d <= L; d += 3) {
+      const p = s.getPointAtLength(d), x = m.a * p.x + m.c * p.y + m.e, y = m.b * p.x + m.d * p.y + m.f;
+      labels.forEach((T, i) => {
+        if (T.panel && (T.panel.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_PRECEDING)) return;   // the readout panel covers it
+        const r = T.r; if (x > r.l + inset && x < r.r - inset && y > r.t + inset && y < r.b - inset) hit.add(i); });
+    }
+    hit.forEach(i => out.push(`a line runs through "${labels[i].t.textContent}"`));
+  }
+  return out;
+}
+function sceneAudit(){
+  const out = [];
+  $$('section.slide[data-scene]').forEach(s => { if (!SC.has(s)) out.push(`scene ${s.dataset.scene}: not running (see the console for the error)`); });
+  for (const st of SC.values()) {
+    st.onMissing = m => out.push(m);
+    const was = st.sec.classList.contains('active'); st.sec.classList.add('active'); st.sec.style.animation = 'none';
+    const seen = new Set(); if (st.t3) st.t3.snap = true;
+    for (let k = 1; k <= st.spec.steps.length; k++) {
+      sceneGoto(st, k, false);
+      const p = st.sec.querySelector('.panel'), d = st.sec.querySelector('.deriv');
+      if (d.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 1) out.push(`scene ${st.name} step ${k}: panel text overflows`);
+      p.querySelectorAll('.katex').forEach(x => { if (x.getBoundingClientRect().right > p.getBoundingClientRect().right + 2) out.push(`scene ${st.name} step ${k}: formula "${x.textContent.slice(0, 30)}" runs past the panel; split it`); });
+      if (st.sec.querySelector('.panel .katex-error')) out.push(`scene ${st.name} step ${k}: KaTeX error`);
+      sceneLayout(st).forEach(m => { if (!seen.has(m)) { seen.add(m); out.push(`scene ${st.name} step ${k}: ${m}`); } });
+    }
+    st.svg.querySelectorAll('text').forEach(t => { const b = t.getBBox(); if (b.width && (b.x < 0 || b.y < 0 || b.x + b.width > 900 || b.y + b.height > 600)) out.push(`scene ${st.name}: text "${t.textContent}" leaves the figure`); });
+    if (st.t3) st.t3.snap = false;
+    st.onMissing = null; sceneReset(st); st.sec.style.animation = ''; if (!was) st.sec.classList.remove('active');
+  }
+  show(track, idx);
+  return out.length ? out : ['sceneAudit: all scenes clean'];
+}
+
+/* ---------- 3D step scenes (three.js r147: drag to rotate, wheel to zoom, double-click back to the step's view) ----------
+   A scene with three: true, view: {az, el, d, target: [x, y, z]}, build(t){…}, steps: […], on a slide whose figure is a
+   div.fig.fig3 instead of the svg (same panel and rail). Physics axes, z up; view angles in degrees (az from +x, el above
+   the xy plane), d = camera distance. Steps take the same keys (show / hide / draw / move:{id:[dx,dy,dz]} / count on a
+   label or hud / panel lines) plus view:{az, el, d, target}: the camera turns there when that step plays. ← / → keep the viewer's
+   own rotation unless the step sets a view.
+   t.axes({len, neg, grid, gridAt, id})  t.arrow(id, from, to, cls, {r, head})  t.line(id, a, b, cls, {dash, r})
+   t.poly(id, [pts], cls, {opacity})  t.sphere(id, at, r, cls)  t.arc(id, centre, u, w, deg, r, cls, {head, w})
+   t.label(id, at, 'text $TeX$', cls, dir, {gap})  t.hud(id, x, y, 'text', cls, {anchor, box})  t.group(id)
+   Every helper takes {parent: id or group} in its options. Labels follow the same rules as the 2D scenes (≥ 18 px, ≤ 5 words). */
+const T3VAR = { concept: 'concept', ask: 'ask-line', ok: 'ok', trap: 'trap', muted: 'muted', text: 'text', xi: 'ax-x', yj: 'ax-y', zk: 'ax-z' };
+const t3col = (cls, pastel = 0) => new THREE.Color(getComputedStyle(document.documentElement)
+  .getPropertyValue('--' + (T3VAR[((cls || '').match(/c-(\w+)/) || [0, 'text'])[1]] || 'text')).trim() || '#888')
+  .lerp(new THREE.Color(1, 1, 1), pastel);
+const T3PASTEL = 0.38;   // solids are drawn in pastel (the theme colour mixed with white); labels keep the full colour
+function t3Create(div, spec){
+  const s3 = { div, spec, objs: {}, snap: false };
+  try {
+    const R = new THREE.WebGLRenderer({ antialias: true });
+    R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * 1.25); R.setSize(900, 600, false);
+    Object.assign(R.domElement.style, { width: '900px', height: '600px' });
+    const L = new THREE.CSS2DRenderer(); L.setSize(900, 600);
+    Object.assign(L.domElement.style, { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' });
+    div.append(R.domElement, L.domElement);
+    const cam = new THREE.PerspectiveCamera(30, 1.5, 0.1, 400); cam.up.set(0, 0, 1);
+    const ctl = new THREE.OrbitControls(cam, R.domElement);
+    Object.assign(ctl, { enableDamping: true, dampingFactor: 0.12, enablePan: false, minDistance: 3, maxDistance: 80 });
+    Object.assign(s3, { R, L, cam, ctl });
+    R.domElement.addEventListener('dblclick', () => { const st = s3.st; if (st) t3View(st, t3Home(st), 600); });
+  } catch (e) { div.textContent = 'This 3D view needs WebGL.'; s3.dead = true; return s3; }
+  t3Build(s3); if (spec.view?.target) s3.ctl.target.set(...spec.view.target); t3Put(s3, spec.view || { az: -60, el: 25, d: 16 });
+  return s3;
+}
+function t3Home(st){ let v = st.spec.view; for (let i = 0; i < st.k; i++) if (st.spec.steps[i].view) v = { ...v, ...st.spec.steps[i].view }; return v; }
+function t3Build(s3){
+  if (s3.scene) s3.scene.traverse(o => { o.geometry?.dispose(); [].concat(o.material || []).forEach(m => m.dispose()); if (o.isCSS2DObject) o.element.remove(); });
+  const sc = s3.scene = new THREE.Scene();
+  sc.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--chart-bg').trim() || '#fff');
+  const hl = new THREE.HemisphereLight(0xffffff, 0x777777, 0.95); hl.position.set(0, 0, 1); sc.add(hl);
+  const dl = new THREE.DirectionalLight(0xffffff, 0.35); dl.position.set(4, -6, 9); sc.add(dl);
+  s3.objs = {}; s3.div.querySelectorAll('.hud3').forEach(e => e.remove());
+  s3.spec.build(t3Helpers(s3));
+}
+function t3Helpers(s3){
+  const V = a => new THREE.Vector3(a[0] || 0, a[1] || 0, a[2] || 0), Y = new THREE.Vector3(0, 1, 0);
+  const M = cls => new THREE.MeshLambertMaterial({ color: t3col(cls, T3PASTEL), transparent: true });
+  const orient = (g, A, dir) => { g.position.copy(A); if (dir.lengthSq() > 1e-12) g.quaternion.setFromUnitVectors(Y, dir.clone().normalize()); };
+  const reg = (id, obj, parent, grow, proxy) => {
+    (typeof parent === 'string' ? s3.objs[parent].obj : parent || s3.scene).add(obj);
+    if (!id) return obj;
+    if (!proxy) {
+      const mats = [], els = []; let v = 1;
+      obj.traverse(o => { [].concat(o.material || []).forEach(m => { m.userData.base = m.opacity; mats.push(m); }); if (o.isCSS2DObject) els.push(o.element); });
+      proxy = { style: { get opacity(){ return String(v); }, set opacity(x){ v = +x;
+        mats.forEach(m => m.opacity = m.userData.base * v); els.forEach(e => e.style.opacity = v); obj.visible = v > 0.01; } } };
+    }
+    s3.objs[id] = { obj, grow, proxy }; return obj;
+  };
+  const t = {
+    group: (id, o = {}) => reg(id, new THREE.Group(), o.parent),
+    arrow(id, a, b, cls = 'c-concept', o = {}){
+      const A = V(a), dir = V(b).sub(A), L = dir.length(), r = o.r ?? 0.06, hl = Math.min(o.head ?? 0.36, L * 0.5), m = M(cls), g = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 20), m), head = new THREE.Mesh(new THREE.ConeGeometry(r * 2.8, hl, 28), m);
+      g.add(shaft, head); orient(g, A, dir);
+      const set = p => { const s = Math.max(1e-3, (L - hl) * p); shaft.scale.y = s; shaft.position.y = s / 2; head.position.y = s + hl / 2; head.scale.setScalar(Math.max(1e-3, Math.min(1, p * 3))); };
+      set(1); return reg(id, g, o.parent, set);
+    },
+    line(id, a, b, cls = 'c-muted', o = {}){
+      const A = V(a), dir = V(b).sub(A), L = dir.length(), r = o.r ?? 0.022, m = M(cls), g = new THREE.Group();
+      const n = o.dash ? Math.max(1, Math.round(L / (2 * o.dash))) : 1, step = L / n, len = o.dash ? step / 2 : L, parts = [];
+      for (let i = 0; i < n; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 12), m); c.position.y = i * step + len / 2; parts.push(c); g.add(c); }
+      orient(g, A, dir);
+      const set = o.dash ? p => parts.forEach((c, i) => c.visible = p >= 1 || (i + 1) * step <= p * L + 1e-6)
+                         : p => { const c = parts[0]; c.scale.y = Math.max(1e-3, p); c.position.y = L * p / 2; };
+      return reg(id, g, o.parent, set);
+    },
+    poly(id, pts, cls = 'c-concept', o = {}){
+      const P = pts.map(V), pos = [];
+      for (let i = 1; i < P.length - 1; i++) pos.push(...P[0].toArray(), ...P[i].toArray(), ...P[i + 1].toArray());
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const mat = new THREE.MeshBasicMaterial({ color: t3col(cls, T3PASTEL), transparent: true, opacity: o.opacity ?? 0.3, side: THREE.DoubleSide, depthWrite: false });
+      return reg(id, new THREE.Mesh(geo, mat), o.parent);
+    },
+    sphere: (id, at, r, cls = 'c-text', o = {}) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 18), M(cls)); s.position.copy(V(at)); return reg(id, s, o.parent); },
+    arc(id, c, u, w, deg, r, cls = 'c-ok', o = {}){       // circular arc around c, starting along u and turning toward w
+      const C = V(c), U = V(u).normalize(), W = V(w), N = 48, pts = [];
+      W.sub(U.clone().multiplyScalar(W.dot(U))).normalize();
+      for (let i = 0; i <= N; i++) { const q = deg * Math.PI / 180 * i / N; pts.push(C.clone().addScaledVector(U, r * Math.cos(q)).addScaledVector(W, r * Math.sin(q))); }
+      const m = M(cls), g = new THREE.Group(), tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, o.w ?? 0.03, 10), m); g.add(tube);
+      let head = null;
+      if (o.head !== false) { head = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.28, 20), m); head.position.copy(pts[N]);
+        head.quaternion.setFromUnitVectors(Y, pts[N].clone().sub(pts[N - 1]).normalize()); g.add(head); }
+      const cnt = tube.geometry.index.count, set = p => { tube.geometry.setDrawRange(0, Math.ceil(cnt * p / 6) * 6); if (head) head.visible = p > 0.95; };
+      return reg(id, g, o.parent, set);
+    },
+    // a label beside a 3D point, pushed away from it in a compass direction on screen (n, ne, e, se, s, sw, w, nw)
+    label(id, at, s, cls = 'c-text', dir = 'ne', o = {}){
+      const D = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [.7, -.7], nw: [-.7, -.7], se: [.7, .7], sw: [-.7, .7], c: [0, 0] }[dir], gap = o.gap ?? 12;
+      const div = document.createElement('div'), span = document.createElement('span'); div.className = 'lab3'; span.className = cls;
+      mixTeX(span, String(s).replace(/([A-Za-z])\u20d7/g, '$\\vec{$1}$'));   // 'A\u20d7' → arrow via KaTeX, as in 2D labels
+      span.style.transform = `translate(${Math.sign(D[0]) * 50}%, ${Math.sign(D[1]) * 50}%) translate(${D[0] * gap}px, ${D[1] * gap}px)`; div.appendChild(span);
+      const obj = new THREE.CSS2DObject(div); obj.position.copy(V(at));
+      return reg(id, obj, o.parent, null, id ? span : null);
+    },
+    // fixed on screen (figure pixels 0…900 × 0…600): readouts that must not turn with the view
+    hud(id, x, y, s, cls = 'c-text', o = {}){
+      const e = document.createElement('div'); e.className = 'hud3 ' + cls + (o.box ? ' box3' : ''); if (id) e.id = id;
+      Object.assign(e.style, { left: x + 'px', top: y + 'px' }); if (o.anchor === 'end') e.style.transform = 'translateX(-100%)';
+      mixTeX(e, s); s3.div.appendChild(e); if (id) s3.objs[id] = { proxy: e }; return e;
+    },
+    axes(o = {}){
+      const L = [].concat(o.len ?? 4), len = [L[0], L[1] ?? L[0], L[2] ?? L[0]], n = o.neg ?? 0, g = new THREE.Group();
+      ['x', 'y', 'z'].forEach((nm, i) => { const a = [0, 0, 0], b = [0, 0, 0]; a[i] = -n; b[i] = len[i];
+        t.arrow(null, a, b, 'c-muted', { r: 0.016, head: 0.2, parent: g }); t.label(null, b, nm, 'c-muted it', 'ne', { parent: g }); });
+      if (o.grid) { const gh = new THREE.GridHelper(2 * o.grid, 2 * o.grid, t3col('c-muted'), t3col('c-muted'));   // xy plane, centred on o.gridAt
+        gh.rotation.x = Math.PI / 2; gh.position.set(...(o.gridAt || [0, 0]), 0); gh.material.transparent = true; gh.material.opacity = 0.3; g.add(gh); }
+      return reg(o.id, g);
+    },
+  };
+  return t;
+}
+function t3Sph(s3){ const o = s3.cam.position.clone().sub(s3.ctl.target), d = o.length();
+  return { az: Math.atan2(o.y, o.x) * 180 / Math.PI, el: Math.asin(Math.max(-1, Math.min(1, o.z / d))) * 180 / Math.PI, d }; }
+function t3Put(s3, { az, el, d }){ const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  s3.cam.position.set(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)).multiplyScalar(d).add(s3.ctl.target);
+  s3.cam.lookAt(s3.ctl.target); s3.ctl.update(); }
+function t3View(st, v, ms){
+  const s3 = st.t3; if (!s3 || s3.dead || !v) return;
+  const a = t3Sph(s3), b = { az: v.az ?? a.az, el: v.el ?? a.el, d: v.d ?? a.d }, daz = ((b.az - a.az) % 360 + 540) % 360 - 180;   // the short way round
+  const T0 = s3.ctl.target.clone(), T1 = v.target ? new THREE.Vector3(...v.target) : T0.clone();
+  tween(st, ms, p => { s3.ctl.target.lerpVectors(T0, T1, p); t3Put(s3, { az: a.az + daz * p, el: a.el + (b.el - a.el) * p, d: a.d + (b.d - a.d) * p }); });
+}
+function t3Render(st){ const s3 = st.t3; if (!s3 || s3.dead) return; s3.ctl.update(); s3.R.render(s3.scene, s3.cam); s3.L.render(s3.scene, s3.cam); }
+(function t3Loop(){ requestAnimationFrame(t3Loop); const s = cur(), st = s && SC.get(s); if (st?.t3) t3Render(st); })();
+// audit for 3D scenes, at the step's own view: labels ≥ 18 px, inside the figure, not on top of each other
+function t3Layout(st){
+  t3Render(st);
+  const out = [], box = st.svg.getBoundingClientRect(), shown = e => { let v = 1;
+    for (let n = e; n && n !== st.svg; n = n.parentElement) { if (n.style.display === 'none') return 0; if (n.style.opacity !== '') v *= +n.style.opacity; } return v; };
+  const els = [...st.svg.querySelectorAll('.lab3 > span, .hud3')].filter(e => e.textContent.trim() && shown(e) >= 0.5);
+  const R = els.map(e => e.getBoundingClientRect()), name = e => e.textContent.trim().slice(0, 40);
+  const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  els.forEach((e, i) => { const fs = parseFloat(getComputedStyle(e).fontSize), r = R[i];
+    if (fs < 18) out.push(`"${name(e)}" is ${fs}px (labels at least 18 px)`);
+    if (r.left < box.left - 1 || r.top < box.top - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1) out.push(`"${name(e)}" leaves the figure`); });
+  for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++)
+    if (inter(R[i], R[j]) > 0.05 * Math.min(R[i].width * R[i].height, R[j].width * R[j].height)) out.push(`"${name(els[i])}" overlaps "${name(els[j])}"`);
+  return out;
+}
+
+
+/* ---------- free-body diagrams in scenes ----------
+   fbdBox(h, id, cx, cy, w, hh, name, cls): the isolated object as a box (w = 0: a dot, the particle model)
+   force(h, id, b, ang, len, sym, agent, cls, o): an arrow leaving the box edge (or o.from) in direction ang
+     (degrees, 0 = right, 90 = up), len px long (proportional to the force), labelled at its tip with the symbol
+     (U+20D7 after a letter draws the vector arrow) and, below it, the agent ("floor on crate").
+     o.dash: a dashed component; o.lab: [dx, dy] extra label offset; o.anchor: text anchor; o.w: line width */
+function fbdBox(h, id, cx, cy, w, hh, name, cls = 'c-text', parent){
+  const g = h.group(id, cls, parent);
+  if (w) { h.rect(null, cx - w / 2, cy - hh / 2, w, hh, 'k-soft', g); if (name) h.text(null, cx, cy + 7, name, 'small c-text', g, 'middle'); }
+  else h.circle(null, cx, cy, 9, 'k-fill', g);
+  return { g, cx, cy, w, h: hh };
+}
+// symText: 'F\u20d7_g' -> F with a vector arrow and a subscript g (a smaller, lowered tspan)
+function symText(h, x, y, s, cls, parent, anchor){
+  const [base, sub] = String(s).split('_'), e = h.text(null, x, y, base, cls, parent, anchor);
+  if (sub) { const t = e.tagName === 'text' ? e : e.querySelector('text'), ts = document.createElementNS(SVGNS, 'tspan');
+    ts.setAttribute('dy', '7'); ts.setAttribute('font-size', '19'); ts.textContent = sub; t.appendChild(ts); }
+  return e;
+}
+function force(h, id, b, ang, len, sym, agent, cls = 'c-concept', o = {}){
+  const a = ang * Math.PI / 180, dx = Math.cos(a), dy = -Math.sin(a);
+  const t = b.w ? Math.min(Math.abs(dx) > 1e-6 ? b.w / 2 / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-6 ? b.h / 2 / Math.abs(dy) : 1e9) : 0;
+  const [x1, y1] = o.from || [b.cx + t * dx, b.cy + t * dy], x2 = x1 + len * dx, y2 = y1 + len * dy;
+  const g = h.group(id, cls, o.parent);
+  if (o.dash) {
+    const L = 16, W = 7, bx = x2 - L * dx, by = y2 - L * dy;
+    h.line(null, x1, y1, bx, by, 'k-dash', g);
+    h.path(null, `M${x2},${y2} L${bx + W * dy},${by - W * dx} L${bx - W * dy},${by + W * dx} Z`, 'k-fill', g);
+  } else h.arrow(null, x1, y1, x2, y2, null, g, o.w || 4);
+  const sc = o.plain ? 'small' : 'it';
+  if (sym && o.side) {                       // label beside the middle of the arrow: o.side = 1 right, -1 left
+    const [ox, oy] = o.lab || [0, 0], lx = (x1 + x2) / 2 + 14 * o.side + ox, ly = (y1 + y2) / 2 + oy;
+    symText(h, lx, ly + (agent ? -6 : 8), sym, sc, g, o.side > 0 ? 'start' : 'end');
+    if (agent) h.text(null, lx, ly + 24, agent, 'small', g, o.side > 0 ? 'start' : 'end');
+  } else if (sym && o.mid) {                        // label above (o.mid = 1) or below (o.mid = -1) the middle of the arrow
+    const [ox, oy] = o.lab || [0, 0], lx = (x1 + x2) / 2 + ox, ly = (y1 + y2) / 2 + oy, up = o.mid > 0;
+    symText(h, lx, up ? ly - (agent ? 44 : 14) : ly + 30, sym, sc, g, 'middle');
+    if (agent) h.text(null, lx, up ? ly - 12 : ly + 60, agent, 'small', g, 'middle');
+  } else if (sym) {
+    const [ox, oy] = o.lab || [0, 0], lx = x2 + 16 * dx + ox, ly = y2 + 16 * dy + oy;
+    const anchor = o.anchor || (dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle');
+    const up = dy < -0.35, down = dy > 0.35, y0 = up ? ly - (agent ? 32 : 2) : down ? ly + 22 : ly + (agent ? -4 : 8);
+    symText(h, lx, y0, sym, sc, g, anchor);
+    if (agent) h.text(null, lx, y0 + 30, agent, 'small', g, anchor);
+  }
+  return { g, x1, y1, x2, y2 };
+}
+
+/* ---------- scenes: one scene('<slide data-scene>', {build, steps}) per slide. Figure: viewBox 900 x 600. ---------- */
+const polyD = (ax, f, a, b, n = 200) => { let d = ''; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; d += (i ? 'L' : 'M') + ax.X(x).toFixed(1) + ',' + ax.Y(f(x)).toFixed(1); } return d; };
+
+/* L04 · the boundary of one neuron is a straight line (illustrative weights) */
+scene('s-line', {
+  build(h){
+    const ax = h.axes({ x: [10, 80], y: [10, 25], box: [90, 60, 860, 530], xt: 10, yt: 5, xlabel: 'θ (°)' });
+    h.text('sl-yl', 96, 44, 'v (m/s)', 'c-muted it');
+    const z0 = t => 12.5 + 9 / 70 * (t - 10);                       // the line z = 0; z = ±2 are shifted by ±3 m/s
+    const half = h.path('sl-half', `M${ax.X(10)},${ax.Y(z0(10))} L${ax.X(80)},${ax.Y(z0(80))} L${ax.X(80)},${ax.Y(25)} L${ax.X(10)},${ax.Y(25)} Z`, 'k-area c-concept');
+    half.setAttribute('clip-path', ax.clip);
+    h.curve('sl-zp', ax, t => z0(t) + 3, 10, 80, 'k-dash c-muted');
+    h.curve('sl-zm', ax, t => z0(t) - 3, 10, 80, 'k-dash c-muted');
+    h.curve('sl-z0', ax, z0, 10, 80, 'k-stroke c-concept');
+    h.tag('sl-lp', ax.X(14), ax.Y(z0(14) + 3), 'z = 2', 'c-muted', 'n');
+    h.tag('sl-lm', ax.X(66), ax.Y(z0(66) - 3), 'z = −2', 'c-muted', 's');
+    h.tag('sl-l0', ax.X(24), ax.Y(z0(24)), 'z = 0', 'c-concept', 'nw');
+    h.text('sl-a1', ax.X(22), ax.Y(23), 'a > 0.5', 'c-concept', null, 'middle');
+    h.text('sl-a0', ax.X(62), ax.Y(11), 'a < 0.5', 'c-muted', null, 'middle');
+    // the band of hits between R = 20 m and R = 30 m
+    const lo = t => vRange(t, 20), hi = t => Math.min(25.5, vRange(t, 30));
+    let d = polyD(ax, lo, 10, 80); for (let i = 200; i >= 0; i--) { const t = 10 + 70 * i / 200; d += 'L' + ax.X(t).toFixed(1) + ',' + ax.Y(hi(t)).toFixed(1); }
+    h.path('sl-band', d + 'Z', 'k-area c-ok').setAttribute('clip-path', ax.clip);
+    h.curve('sl-r20', ax, lo, 10, 80, 'k-stroke c-ok');
+    h.curve('sl-r30', ax, t => vRange(t, 30), 14.06, 75.94, 'k-stroke c-ok');   // the part with v ≤ 25 m/s
+    h.tag('sl-t20', ax.X(45), ax.Y(lo(45)), 'R = 20 m', 'c-ok', 's');
+    h.tag('sl-t30', ax.X(20), ax.Y(vRange(20, 30)), 'R = 30 m', 'c-ok', 'ne');
+    h.text('sl-m1', ax.X(45), ax.Y(23.4), 'too fast: miss', 'c-trap', null, 'middle');
+    h.text('sl-m2', ax.X(45), ax.Y(11), 'too slow: miss', 'c-trap', null, 'middle');
+  },
+  steps: [
+    { stage: 'Setup', ask: 'A sigmoid is curved. Can one sigmoid neuron draw a curved boundary in the (θ, v) plane?',
+      tex: '$z = w_\\theta s_\\theta + w_v s_v + b$' },
+    { stage: 'Model', draw: ['sl-zp', 'sl-zm'], show: ['sl-lp', 'sl-lm'], note: 'Lines of equal $z$ are parallel straight lines: $z$ is linear in $\\theta$ and $v$.' },
+    { stage: 'Derive', draw: 'sl-z0', show: 'sl-l0', tex: '$a = \\sigma(z) \\gt 0.5 \\iff z \\gt 0$' },
+    { stage: 'Derive', show: ['sl-half', 'sl-a1', 'sl-a0'], note: 'The shape of $\\sigma$ only sets how fast $a$ goes from 0 to 1 across the line. Where it switches is $z = 0$.' },
+    { stage: 'Result', clear: true, ask: null, hide: ['sl-zp', 'sl-zm', 'sl-lp', 'sl-lm', 'sl-a1', 'sl-a0'],
+      box: 'One neuron = one straight boundary: a half-plane.' },
+    { stage: 'Check', show: ['sl-band'], draw: ['sl-r20', 'sl-r30'], after: { show: ['sl-t20', 'sl-t30'] },
+      ok: 'Hits lie between the curves $R = 20$ m and $R = 30$ m.' },
+    { stage: 'Check', show: ['sl-m1', 'sl-m2'], hide: 'sl-half',
+      trap: 'Misses lie on both sides of the band. A single line can follow one edge at most.' },
+  ],
+});
+
+/* L11 · along the steep direction the error is multiplied by 1 - eta*lambda (notebook appendix) */
+scene('s-factor', {
+  build(h){
+    const ax = h.axes({ x: [-400, 400], y: [0, 210], box: [90, 40, 860, 520], xt: 100, yt: 50, xlabel: 'u', ylabel: 'L − Lₘᵢₙ (10³ mm²)' });
+    const L = u => 0.5 * 2.535 * u * u / 1000, P = u => [ax.X(u), ax.Y(L(u))];
+    h.curve('sf-par', ax, L, -400, 400, 'k-stroke c-concept');
+    const hops = (id, us, cls) => { h.path(id, 'M' + us.map(u => P(u).join(',')).join(' L'), 'k-thin ' + cls);
+      const g = h.group(id + '-pts', cls); us.slice(1).forEach(u => h.circle(null, ...P(u), 7, 'k-fill', g)); };
+    hops('sf-h5', [-184.1, 49.3, -13.2, 3.5], 'c-ok');
+    hops('sf-h9', [-184.1, 235.9, -302.4, 387.6], 'c-trap');
+    h.circle('sf-start', ...P(-184.1), 9, 'k-fill c-ask');
+    h.tag('sf-ls', ...P(-184.1), 'start', 'c-ask', 'sw', null, 16);
+    h.text('sf-l5', ax.X(-95), ax.Y(74), 'η = 0.5', 'c-ok', null, 'middle');
+    h.tag('sf-l9', ...P(387.6), 'η = 0.9', 'c-trap', 'nw', null, 16);
+  },
+  steps: [
+    { stage: 'Setup', show: ['sf-start', 'sf-ls'], draw: 'sf-par', ask: 'Steps of η = 0.5 and η = 0.9 along the steepest direction: for which do they grow?',
+      tex: '$L = L_{\\min} + \\tfrac12 \\lambda u^2,\\quad \\lambda = 2.535$' },
+    { stage: 'Model', tex: ['$\\dfrac{\\partial L}{\\partial u} = \\lambda u$', '$u \\leftarrow u - \\eta\\lambda u = (1 - \\eta\\lambda)\\,u$'] },
+    { stage: 'Derive', draw: 'sf-h5', show: ['sf-h5-pts', 'sf-l5'], dur: 1200, tex: '$\\eta = 0.5:\\ 1 - 0.5 \\times 2.535 = -0.268$',
+      note: 'Sign flips: a zigzag. Size shrinks: $-184.1 \\to 49.3 \\to -13.2$.' },
+    { stage: 'Derive', draw: 'sf-h9', show: ['sf-h9-pts', 'sf-l9'], dur: 1200, tex: '$\\eta = 0.9:\\ 1 - 0.9 \\times 2.535 = -1.282$',
+      note: 'Size grows: $-184.1 \\to 235.9 \\to -302.4$.' },
+    { stage: 'Result', clear: true, ask: null, box: 'Stable if $|1 - \\eta\\lambda| \\lt 1$, i.e. $\\eta \\lt 2/\\lambda_{\\max} = 0.789$' },
+    { stage: 'Check', ok: ['Shallow direction, $\\lambda = 0.109$, $\\eta = 0.5$: factor $0.945$, a slow crawl.', '$\\eta = 0.02$, steep direction: factor $0.949$, no zigzag, slow.'] },
+    { stage: 'Check', note: 'Particle in honey: $\\gamma\\dot u = -\\lambda u$. Euler step $\\Delta t$: $u \\leftarrow (1 - \\lambda\\Delta t/\\gamma)\\,u$, so $\\eta = \\Delta t/\\gamma$.',
+      trap: 'The particle itself never flies off. Only a too-long Euler step does.' },
+  ],
+});
+
+/* L18 · backpropagation = chain rule (symbols) */
+function chainFig(h, pre, vals, nodeVals){
+  const X = [80, 265, 450, 635, 820], Y = 300, r = 36, names = ['x', 'z', 'h', 'ŷ', 'L'];
+  X.forEach((x, i) => { h.circle(`${pre}-n${i}`, x, Y, r, 'k-soft'); h.text(`${pre}-t${i}`, x, Y + 9, names[i], 'c-text it', null, 'middle'); });
+  const fwd = ['w₁x + b₁', 'tanh', 'w₂h + b₂', '(ŷ − y)²'];
+  for (let i = 0; i < 4; i++) { h.arrow(`${pre}-f${i}`, X[i] + r + 4, Y, X[i + 1] - r - 4, Y, 'c-concept', null, 3);
+    h.text(`${pre}-fl${i}`, (X[i] + X[i + 1]) / 2, Y - 22, fwd[i], 'c-concept', null, 'middle'); }
+  h.circle(`${pre}-w`, 265, 110, 30, 'k-soft'); h.text(`${pre}-wt`, 265, 119, 'w₁', 'c-text it', null, 'middle');
+  h.arrow(`${pre}-fw`, 245, 142, 245, Y - r - 4, 'c-concept', null, 3);
+  const back = vals || ['× 2(ŷ − y)', '× w₂', '× (1 − h²)', '× x'];
+  if (nodeVals) nodeVals.forEach((v, i) => h.text(`${pre}-v${i}`, X[i], Y + r + 26, v, 'c-text small', null, 'middle'));
+  for (let i = 3; i >= 1; i--) { const y = Y + 86; h.arrow(`${pre}-b${i}`, X[i + 1] - r, y, X[i] + r, y, 'c-ask', null, 4);
+    h.text(`${pre}-bl${i}`, (X[i] + X[i + 1]) / 2, y + 44, back[3 - i], 'c-ask', null, 'middle'); }
+  h.arrow(`${pre}-b0`, 290, Y - r - 4, 290, 142, 'c-ask', null, 4);
+  h.tag(`${pre}-bl0`, 296, 190, back[3], 'c-ask', 'e');
+  return { X, Y };
+}
+scene('s-chain', {
+  build(h){ chainFig(h, 'sc'); },
+  steps: [
+    { stage: 'Setup', ask: 'If w₁ grows a little, how much does the loss L change? (∂L/∂w₁)',
+      tex: ['$z = w_1x + b_1,\\quad h = \\tanh z$', '$\\hat y = w_2h + b_2,\\quad L = (\\hat y - y)^2$'] },
+    { stage: 'Model', tex: '$\\dfrac{\\partial L}{\\partial w_1} = \\dfrac{\\partial L}{\\partial \\hat y}\\,\\dfrac{\\partial \\hat y}{\\partial h}\\,\\dfrac{\\partial h}{\\partial z}\\,\\dfrac{\\partial z}{\\partial w_1}$' },
+    { stage: 'Derive', draw: 'sc-b3', show: 'sc-bl3', tex: '$\\partial L/\\partial \\hat y = 2(\\hat y - y)$' },
+    { stage: 'Derive', draw: 'sc-b2', show: 'sc-bl2', tex: '$\\partial \\hat y/\\partial h = w_2$' },
+    { stage: 'Derive', draw: 'sc-b1', show: 'sc-bl1', tex: '$\\partial h/\\partial z = 1 - \\tanh^2 z = 1 - h^2$' },
+    { stage: 'Derive', draw: 'sc-b0', show: 'sc-bl0', tex: '$\\partial z/\\partial w_1 = x$' },
+    { stage: 'Result', clear: true, ask: null, box: ['$\\delta_2 = 2(\\hat y - y),\\quad \\delta_1 = w_2\\,\\delta_2\\,(1 - h^2)$'],
+      tex: '$\\dfrac{\\partial L}{\\partial w_2} = \\delta_2\\,h,\\qquad \\dfrac{\\partial L}{\\partial w_1} = \\delta_1\\,x$' },
+    { stage: 'Check', ok: ['$\\delta_2$ is computed once and reused for $w_2$, $b_2$ and $\\delta_1$: one backward pass costs about one forward pass.',
+      'Same rule as $\\frac{d}{dt}\\cos\\omega t = -\\omega\\sin\\omega t$: outer derivative times inner derivative.'] },
+  ],
+});
+
+/* L24 · 60 shots, 100 + 100 units, L2 penalty (values of the executed course notebook) */
+scene('s-over', {
+  build(h){
+    const ax = h.axes({ x: [0, 4], y: [0.8, 1.0], box: [100, 90, 860, 510], xt: 10, yt: 0.05 });
+    h.text('so-yl', 100, 60, 'accuracy', 'c-muted it');
+    const al = ['α = 10⁻⁴', 'α = 0.01', 'α = 0.1', 'α = 1'], tr = [1.000, 1.000, 1.000, 0.917], va = [0.895, 0.965, 0.910, 0.865];
+    const B = ax.Y(0.8), tg = h.group('so-tr', 'c-concept'), vg = h.group('so-va', 'c-ok');
+    al.forEach((s, i) => { const c = ax.X(i + 0.5);
+      h.rect(`so-t${i}`, c - 34, ax.Y(tr[i]), 30, B - ax.Y(tr[i]), 'k-fill', tg);
+      h.rect(`so-v${i}`, c + 4, ax.Y(va[i]), 30, B - ax.Y(va[i]), 'k-fill', vg);
+      h.text(null, c, B + 34, s, 'c-text', null, 'middle'); });
+    h.text('so-lg1', 520, 60, '■ training', 'c-concept'); h.text('so-lg2', 680, 60, '■ validation', 'c-ok');
+    const gap = (id, i, txt) => { const x = ax.X(i + 0.5) + 44; const g = h.group(id, 'c-trap');
+      h.line(null, x, ax.Y(tr[i]), x, ax.Y(va[i]), 'k-thin', g); h.line(null, x - 6, ax.Y(tr[i]), x + 6, ax.Y(tr[i]), 'k-thin', g); h.line(null, x - 6, ax.Y(va[i]), x + 6, ax.Y(va[i]), 'k-thin', g);
+      h.text(null, x + 10, (ax.Y(tr[i]) + ax.Y(va[i])) / 2 + 7, txt, 'small', g); };
+    gap('so-g0', 0, 'gap 0.105'); gap('so-g1', 1, 'gap 0.035');
+  },
+  steps: [
+    { stage: 'Setup', show: ['so-lg1', 'so-lg2'], ask: 'A big network gets all 60 training shots right (1.000). Will validation also be close to 1?',
+      note: 'Two hidden layers of 100 units; 60 shots, 14 of them hits; validation: the same 200 shots as before.' },
+    { stage: 'Model', tex: '$\\text{loss} + \\alpha \\sum w^2$', note: 'Large weights cost; the boundary stays smoother.' },
+    { stage: 'Derive', show: 'so-tr', tex: 'training: $1.000,\\ 1.000,\\ 1.000,\\ 0.917$' },
+    { stage: 'Derive', show: 'so-va', tex: 'validation: $0.895,\\ 0.965,\\ 0.910,\\ 0.865$' },
+    { stage: 'Derive', show: ['so-g0', 'so-g1'], tex: 'gap = training − validation: $0.105 \\to 0.035$' },
+    { stage: 'Result', clear: true, ask: null, box: 'Choose $\\alpha = 0.01$ on validation: $0.965$, gap $0.035$' },
+    { stage: 'Check', mark: { 'so-t3': 'trap', 'so-v3': 'trap' }, ok: 'At $\\alpha = 1$ both accuracies drop ($0.917$, $0.865$): too stiff, underfitting.',
+      trap: '“Training 1.000 means a perfect model”: at $\\alpha = 10^{-4}$ validation is $0.895$.', note: 'With 60 shots these numbers change with the random seed.' },
+  ],
+});
+
+/* P1 · the incline neuron at 25 deg, mu = 0.50 (notebook appendix) */
+scene('p1', {
+  build(h){
+    const ax = h.axes({ x: [0, 45], y: [0.1, 0.9], box: [90, 40, 860, 530], xt: 5, yt: 0.1, xlabel: 'θ (°)', ylabel: 'μ' });
+    const tanD = t => Math.tan(t * Math.PI / 180), w = [14.505, -12.530], b = -1.324, M = [24.95, 0.501], SD = [12.84, 0.234];
+    const nl = t => M[1] + SD[1] * (-(w[0] * (t - M[0]) / SD[0] + b) / w[1]);
+    h.curve('p1-tan', ax, tanD, 0, 45, 'k-dash c-muted');
+    h.curve('p1-nl', ax, nl, 0, 45, 'k-stroke c-concept');
+    h.tag('p1-ltan', ax.X(36), ax.Y(tanD(36)), 'μ = tan θ', 'c-muted', 'nw', null, 18);
+    h.tag('p1-lnl', ax.X(33), ax.Y(nl(33)), 'neuron: z = 0', 'c-concept', 'se', null, 16);
+    h.text('p1-st', ax.X(8), ax.Y(0.66), 'stays', 'c-text', null, 'middle');
+    h.text('p1-sl', ax.X(38), ax.Y(0.22), 'slides', 'c-text', null, 'middle');
+    h.circle('p1-P', ax.X(25), ax.Y(0.50), 10, 'k-fill c-ask');
+    h.tag('p1-lP', ax.X(25), ax.Y(0.50), '25°, μ = 0.50', 'c-ask', 'nw', null, 14);
+    h.line('p1-g', ax.X(25), ax.Y(0.1), ax.X(25), ax.Y(tanD(25)), 'k-dash c-ok');
+    h.circle('p1-gP', ax.X(25), ax.Y(tanD(25)), 7, 'k-fill c-ok');
+    h.tag('p1-lg', ax.X(25), ax.Y(tanD(25)), 'tan 25° = 0.466', 'c-ok', 'se', null, 16);
+    h.circle('p1-T', ax.X(5), ax.Y(0.8), 10, 'k-fill c-trap');
+    h.tag('p1-lT', ax.X(5), ax.Y(0.8), '5°, μ = 0.8: “slides”?', 'c-trap', 'e', null, 16);
+  },
+  steps: [
+    { stage: 'Setup', show: ['p1-ltan', 'p1-lnl', 'p1-st', 'p1-sl', 'p1-P', 'p1-lP'], draw: ['p1-tan', 'p1-nl'],
+      ask: '25° slope, μ = 0.50. Does the neuron say slides or stays?', tex: '$\\mathbf{w} = (14.51,\\ -12.53),\\quad b = -1.32$' },
+    { stage: 'Model', tex: ['$s = \\dfrac{\\text{value} - \\text{mean}}{\\text{std}}$', '$z = w_\\theta s_\\theta + w_\\mu s_\\mu + b,\\quad a = \\sigma(z)$'] },
+    { stage: 'Derive', tex: ['$s_\\theta = (25 - 24.9)/12.8 = 0.008$', '$s_\\mu = (0.50 - 0.50)/0.23 = 0$'] },
+    { stage: 'Derive', tex: ['$z = 14.51 \\times 0.008 - 1.32 = -1.21$', '$a = 1/(1 + e^{1.21}) = 0.23$'] },
+    { stage: 'Result', clear: true, ask: null, mark: { 'p1-P': 'ok', 'p1-lP': 'ok' }, box: '$a = 0.23 \\lt 0.5$: the block stays' },
+    { stage: 'Check', show: ['p1-g', 'p1-gP', 'p1-lg'], ok: ['Physics: $\\tan 25° = 0.466 \\lt 0.50$, so it stays.',
+      'The neuron switches at $26.1°$ for $\\mu = 0.50$ (true $26.6°$); 25° is below both.'] },
+    { stage: 'Check', show: ['p1-T', 'p1-lT'], trap: ['Raw units: $z = 14.51\\times25 - 12.53\\times0.50 - 1.32 = 355.2$, $a = 1.000$.',
+      'Then even 5° with $\\mu = 0.8$ “slides” ($z = 61.2$). Impossible.'] },
+  ],
+});
+
+/* P2 · counting the parameters of a 1-10-1 tanh network (notebook appendix; gradient check: 31) */
+scene('p2', {
+  build(h){
+    const Pin = [95, 300], Pout = [600, 300], HX = 350;
+    const hid = Array.from({ length: 10 }, (_, j) => [HX, 75 + 50 * j]);
+    const edgePts = (a, b, ra, rb) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+      return [a[0] + ra * dx / L, a[1] + ra * dy / L, b[0] - rb * dx / L, b[1] - rb * dy / L]; };
+    // base network: 1 input, 10 tanh hidden units, 1 output
+    const base = h.group('p2-base', 'c-muted');
+    hid.forEach(p => h.line(null, ...edgePts(Pin, p, 28, 16), 'k-thin', base));
+    hid.forEach(p => h.line(null, ...edgePts(p, Pout, 16, 28), 'k-thin', base));
+    h.circle('p2-in', Pin[0], Pin[1], 28, 'k-soft');
+    hid.forEach(p => h.circle(null, p[0], p[1], 16, 'k-soft'));
+    h.circle('p2-out', Pout[0], Pout[1], 28, 'k-soft');
+    h.text('p2-tx', Pin[0], Pin[1] + 8, 'x', 'c-text it', null, 'middle');
+    h.text('p2-ty', Pout[0], Pout[1] + 8, 'ŷ', 'c-text it', null, 'middle');
+    h.text('p2-lin', Pin[0], Pin[1] + 65, 'input', 'small c-muted', null, 'middle');
+    h.text('p2-lhid', HX, 34, '10 hidden units (tanh)', 'small c-muted', null, 'middle');
+    h.text('p2-lout', Pout[0], Pout[1] + 65, 'output', 'small c-muted', null, 'middle');
+    // highlighted layers (revealed one step at a time)
+    const w1 = h.group('p2-w1', 'c-concept'), w2 = h.group('p2-w2', 'c-ok'), b1 = h.group('p2-b1', 'c-ask'), b2 = h.group('p2-b2', 'c-ask');
+    hid.forEach(p => h.line(null, ...edgePts(Pin, p, 28, 16), 'k-thin', w1));
+    hid.forEach(p => h.line(null, ...edgePts(p, Pout, 16, 28), 'k-thin', w2));
+    hid.forEach(p => h.circle(null, p[0], p[1], 22, 'k-thin', b1));
+    h.circle(null, Pout[0], Pout[1], 35, 'k-thin', b2);
+    // counts on the right, clear of every edge
+    h.text('p2-c1', 655, 150, 'W₁: 10 weights', 'c-concept');
+    h.text('p2-c2', 655, 215, 'b₁: 10 biases', 'c-ask');
+    h.text('p2-c3', 655, 280, 'W₂: 10 weights', 'c-ok');
+    h.text('p2-c4', 655, 345, 'b₂: 1 bias', 'c-ask');
+    const tot = h.group('p2-total', 'c-text');
+    h.rect(null, 645, 405, 235, 72, 'k-soft', tot);
+    h.text(null, 762, 450, '10+10+10+1 = 31', 'c-text', tot, 'middle');
+  },
+  steps: [
+    { stage: 'Setup', ask: 'How many weights and biases does a 1-10-1 network have?',
+      tex: ['$h_j=\\tanh(W_{1j}x+b_{1j}),\\quad j=1,\\dots,10$', '$\\hat y=\\sum_{j=1}^{10}W_{2j}h_j+b_2$'] },
+    { stage: 'Derive', draw: 'p2-w1', show: 'p2-c1', tex: '$W_1$: one weight per hidden unit: $10$' },
+    { stage: 'Derive', draw: 'p2-b1', show: 'p2-c2', tex: '$b_1$: one bias per hidden unit: $10$' },
+    { stage: 'Derive', draw: 'p2-w2', show: 'p2-c3', tex: '$W_2$: one weight per hidden unit: $10$' },
+    { stage: 'Derive', draw: 'p2-b2', show: 'p2-c4', tex: '$b_2$: one bias for the output: $1$' },
+    { stage: 'Result', clear: true, ask: null, show: 'p2-total', box: '$10 + 10 + 10 + 1 = 31$ parameters',
+      tex: '$3H + 1$ for $H$ hidden units: $3(10)+1 = 31$' },
+    { stage: 'Check', ok: ['Matches the gradient check: all 31 parameters were nudged.',
+      '$H = 3$: $3(3)+1 = 10$; $\\ H = 100$: $3(100)+1 = 301$.',
+      'Incline neuron: $2$ weights $+ 1$ bias $= 3$ parameters.'] },
+  ],
+});
+
+/* P3 · backprop by hand (notebook appendix) */
+scene('p3', {
+  build(h){
+    chainFig(h, 'q', ['× (−0.1515)', '× 2', '× 0.7864', '× 1'], ['x = 1', 'z = 0.5', 'h = 0.4621', 'ŷ = 0.9242', 'L = 0.00574']);
+    h.tag('q-wv', 295, 110, 'w₁ = 0.5', 'c-text small', 'e');
+  },
+  steps: [
+    { stage: 'Setup', ask: 'Target y = 1, w₂ = 2. Should w₁ go up or down to lower L? How fast does L change?',
+      tex: ['$h = \\tanh 0.5 = 0.4621,\\quad \\hat y = 2h = 0.9242$', '$L = (0.9242 - 1)^2 = 0.00574$'] },
+    { stage: 'Model', tex: '$\\dfrac{\\partial L}{\\partial w_1} = 2(\\hat y - y)\\cdot w_2 \\cdot (1 - h^2) \\cdot x$' },
+    { stage: 'Derive', draw: 'q-b3', show: 'q-bl3', tex: '$2(\\hat y - y) = 2(0.9242 - 1) = -0.1515$' },
+    { stage: 'Derive', draw: 'q-b2', show: 'q-bl2', tex: '$\\times\\, w_2 = 2:\\quad -0.3031$' },
+    { stage: 'Derive', draw: 'q-b1', show: 'q-bl1', tex: '$\\times\\, (1 - 0.4621^2) = 0.7864:\\quad -0.2383$' },
+    { stage: 'Derive', draw: 'q-b0', show: 'q-bl0', tex: '$\\times\\, x = 1:\\quad -0.2383$' },
+    { stage: 'Result', clear: true, ask: null, box: '$\\partial L/\\partial w_1 = -0.2383$: raising $w_1$ lowers the loss' },
+    { stage: 'Check', ok: ['Finite difference: $[L(0.501) - L(0.499)]/0.002 = -0.2383$', 'Sign: $\\hat y = 0.924 \\lt y = 1$; a larger $w_1$ raises $\\hat y$, so $L$ falls.'] },
+    { stage: 'Check', mark: { 'q-bl1': 'trap', 'q-b1': 'trap' }, trap: 'Without $1 - h^2$: $-0.3031$, 27 % too large. The finite difference rejects it.' },
+  ],
+});
+
+/* P4 · choose on validation, report on test (notebook appendix) */
+scene('p4', {
+  build(h){
+    const ax = h.axes({ x: [0, 5], y: [0.7, 1.0], box: [90, 60, 700, 500], xt: 10, yt: 0.05 });
+    h.text('p4-yl', 90, 40, 'accuracy', 'c-muted it');
+    const names = ['neuron', '2', '5', '20', '100'], va = [0.775, 0.775, 0.750, 0.960, 0.980], B = ax.Y(0.7), g = h.group('p4-bars', 'c-concept');
+    names.forEach((s, i) => { const c = ax.X(i + 0.5) - 14; h.rect(`p4-b${i}`, c - 25, ax.Y(va[i]), 50, B - ax.Y(va[i]), 'k-fill', g);
+      h.text(null, c, B + 32, s, 'c-text', null, 'middle'); });
+    h.text('p4-cap', 395, 580, 'validation accuracy · MLP hidden units', 'c-muted small', null, 'middle');
+    h.line('p4-miss', ax.X(0), ax.Y(0.775), ax.X(5), ax.Y(0.775), 'k-dash c-muted');
+    h.tag('p4-lmiss', ax.X(5), ax.Y(0.775), 'always miss 0.775', 'c-muted', 'e', null, 10);
+    const tx = ax.X(4.5) + 26, Yt = ax.Y(0.955), g2 = h.group('p4-test', 'c-ok');
+    h.line(null, tx, ax.Y(0.970), tx, ax.Y(0.940), 'k-thin', g2); h.line(null, tx - 7, ax.Y(0.970), tx + 7, ax.Y(0.970), 'k-thin', g2); h.line(null, tx - 7, ax.Y(0.940), tx + 7, ax.Y(0.940), 'k-thin', g2);
+    h.circle(null, tx, Yt, 8, 'k-fill', g2);
+    h.tag('p4-ltest', ax.X(5), Yt, 'test 0.955 ± 0.015', 'c-ok', 'e', null, 10);
+    h.tag('p4-lval', ax.X(5), ax.Y(0.980), 'validation 0.980?', 'c-trap', 'e', null, 10);
+    h.line('p4-base', ax.X(0), ax.Y(0.715), ax.X(5), ax.Y(0.715), 'k-dash c-trap');
+    h.tag('p4-lbase', ax.X(5), ax.Y(0.715), 'miss, test 0.715', 'c-trap', 'e', null, 10);
+  },
+  steps: [
+    { stage: 'Setup', show: ['p4-bars', 'p4-cap', 'p4-miss', 'p4-lmiss'], ask: 'Which model? Which number goes in the report, ± what?' },
+    { stage: 'Model', mark: { 'p4-b4': 'ok' }, tex: 'Validation chooses: the tallest bar, 100 units ($0.980$).' },
+    { stage: 'Derive', show: ['p4-test', 'p4-ltest'], tex: 'Test set, opened once: $0.955$ on 200 shots' },
+    { stage: 'Derive', tex: '$\\text{SE} = \\sqrt{\\dfrac{0.955 \\times 0.045}{200}} = 0.015$' },
+    { stage: 'Result', clear: true, ask: null, box: 'Report: MLP, 100 hidden units, test accuracy $0.955 \\pm 0.015$' },
+    { stage: 'Check', show: ['p4-base', 'p4-lbase'], ok: ['Always “miss” on the same test shots: $0.715$. $0.955 - 0.715 = 0.240$, about 16 SE.',
+      'Validation and test differ by $0.025 \\approx 1.7$ SE: no alarm.'] },
+    { stage: 'Check', show: 'p4-lval', trap: 'Reporting $0.980$: the validation set chose the winner, so it flatters it.' },
+  ],
+});
+
+/* ---------- light / dark theme ---------- */
+function setTheme(t){ document.documentElement.dataset.theme = t; try { localStorage.setItem('lesson-theme', t); } catch (e) {}
+  const b = $('#b-theme'); if (b) b.textContent = t === 'dark' ? 'Light' : 'Dark'; themeCOL(); redrawAll();
+  for (const st of SC.values()) if (st.t3 && !st.t3.dead) sceneGoto(st, st.k, false); }
+$('#b-theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+/* ---------- laser pointer: L toggles; the dots choose red / green / blue (remembered) ---------- */
+const LASER = { red: '#ff2d2d', green: '#1fe35a', blue: '#3a86ff' };
+function laser(on, col){ const b = document.body;
+  if (on !== undefined) b.classList.toggle('laser-on', on);
+  if (col) { document.documentElement.style.setProperty('--laser', LASER[col]);
+    $$('.laser-dots button').forEach(x => x.classList.toggle('on', x.dataset.laser === col));
+    try { localStorage.setItem('lesson-laser', col); } catch (e) {} }
+  $('#b-laser').classList.toggle('on', b.classList.contains('laser-on')); }
+addEventListener('pointermove', e => { $('#laser').style.transform = `translate(${e.clientX}px,${e.clientY}px)`; });
+$('#b-laser').onclick = () => laser(!document.body.classList.contains('laser-on'));
+$$('.laser-dots button').forEach(x => x.onclick = () => laser(true, x.dataset.laser));
+(() => { let c; try { c = localStorage.getItem('lesson-laser'); } catch (e) {} laser(false, LASER[c] ? c : 'red'); })();
+
+/* ---------- phone remote (scripts/remote_server.py): opened with ?remote, the deck follows the phone ---------- */
+if (/^https?:$/.test(location.protocol) && new URLSearchParams(location.search).has('remote')) {
+  let X = innerWidth / 2, Y = innerHeight / 2, SX = X, SY = Y, raf = 0, drag = null;   // X, Y: target from the phone; SX, SY: drawn, eased each frame
+  const dot = () => { if (raf) return; const f = () => { SX += (X - SX) * 0.5; SY += (Y - SY) * 0.5;
+    $('#laser').style.transform = `translate(${SX}px,${SY}px)`; raf = Math.abs(X - SX) + Math.abs(Y - SY) > 0.3 ? requestAnimationFrame(f) : 0; };
+    raf = requestAnimationFrame(f); };
+  const fire = (type, el, C) => el.dispatchEvent(new C(type, { bubbles: true, cancelable: true, clientX: X, clientY: Y, button: 0,
+    buttons: /up$/.test(type) ? 0 : 1, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+  const slide = el => { if (!el || el.type !== 'range') return false;   // range sliders: set the value under the dot (synthetic drags do not move them)
+    const r = el.getBoundingClientRect(), f = Math.max(0, Math.min(1, (X - r.left) / r.width)), lo = +el.min || 0, hi = +(el.max || 100), st = +el.step || 1;
+    el.value = lo + Math.round(f * (hi - lo) / st) * st; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; };
+  fetch('/remote-info').then(r => r.json()).then(i => { const d = document.createElement('div'); d.id = 'remote-info';   // phone address + QR until the phone says hello
+    d.style.cssText = 'position:fixed;right:18px;bottom:70px;z-index:9999;background:#fff;color:#111;border-radius:14px;padding:14px;box-shadow:0 4px 24px rgba(0,0,0,.25);font:500 14px var(--sans);text-align:center;max-width:300px';
+    d.innerHTML = (i.qr || '') + '<div style="margin-top:6px;word-break:break-all"></div><div style="color:#666;margin-top:4px">Scan with the phone (same network)</div>';
+    d.children[i.qr ? 1 : 0].textContent = i.phone; document.body.appendChild(d); }).catch(() => {});
+  new EventSource('/events').onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'hello') document.getElementById('remote-info')?.remove();
+    if (m.t === 'move') { X = Math.max(0, Math.min(innerWidth, X + m.dx * innerWidth)); Y = Math.max(0, Math.min(innerHeight, Y + m.dy * innerHeight)); dot();
+      if (drag) { if (!slide(drag)) { fire('pointermove', drag, PointerEvent); fire('mousemove', drag, MouseEvent); } } }
+    else if (m.t === 'down') { drag = document.elementFromPoint(X, Y); if (drag && !slide(drag)) { fire('pointerdown', drag, PointerEvent); fire('mousedown', drag, MouseEvent); } }
+    else if (m.t === 'up') { const d = drag; drag = null; if (!d || d.type === 'range') return;
+      fire('pointerup', d, PointerEvent); fire('mouseup', d, MouseEvent); const e2 = document.elementFromPoint(X, Y); if (e2 && (e2 === d || d.contains(e2))) d.click(); }
+    else if (m.t === 'laser') { laser(!!m.on); dot(); }
+    else if (m.t === 'key') dispatchEvent(new KeyboardEvent('keydown', { key: m.k, bubbles: true })); };
+}
+
+/* ---------- start ---------- */
+$$('section.slide[data-scene]').forEach(sceneInit);
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+setTheme(document.documentElement.dataset.theme || 'light');
+// DOMContentLoaded, not load: formulas must not wait for large assets (a slow or cloud-only file would leave raw LaTeX)
+addEventListener('DOMContentLoaded', () => { if (SC.has(cur())) sceneGoto(SC.get(cur()), SC.get(cur()).k, false);   // KaTeX is ready now
+ if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+  redrawAll(); cur().querySelectorAll('pre').forEach(fitPre); });
+</script>
+</body>
+</html>
