@@ -1145,13 +1145,13 @@ function drawEmbed(){
   c.font = '21px Inter, Helvetica, sans-serif'; c.textBaseline = 'middle';
   const pos = {};
   clusters.forEach(cl => {
-    const offs = [[-68, -44], [58, -50], [-56, 46], [62, 46]];
+    const offs = [[-62, -46], [62, -46], [-62, 46], [62, 46]];   // a square: man→woman is parallel to king→queen
     cl.w.forEach((w, i) => {
       const x = cl.x + offs[i][0], y = cl.y + offs[i][1];
       pos[w] = [x, y];
       c.fillStyle = cl.c; c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fill();
-      c.fillStyle = COL.ink; c.textAlign = x > 850 ? 'right' : 'center';
-      c.fillText(w, x + (x > 850 ? -12 : 0), y + (x > 850 ? 0 : 22));
+      c.fillStyle = COL.ink; c.textAlign = 'center';
+      c.fillText(w, x, y + 22);   // every label sits below its dot, clear of the arrows
     });
   });
   function arrow(a, b, col){
