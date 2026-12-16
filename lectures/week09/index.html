@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEF3001 · Week 9 · Deep networks</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#1E2328; --muted:#6B7078; --rule:#D9D4C7; --shade:#E9E4D8;
+  --teal:#0F7C80; --amber:#C98A12; --coral:#D0553F; --indigo:#3A4F9A; --green:#3F8F4F;
+  --serif:"Source Serif 4",Georgia,serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shade);color:var(--ink);font-family:var(--sans);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--paper);transform-origin:center center;
+  display:grid;grid-template-rows:54px 1fr 58px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+header.bar,footer.bar{display:flex;align-items:center;gap:18px;padding:0 28px;font-size:17px}
+header.bar{border-bottom:1px solid var(--rule)}
+footer.bar{border-top:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--muted);text-transform:uppercase}
+.tracks{display:flex;gap:4px;margin-left:14px;background:var(--shade);border-radius:999px;padding:3px}
+.tracks button{border:0;background:none;padding:6px 18px;border-radius:999px;font:600 15px var(--sans);color:var(--muted);cursor:pointer}
+.tracks button.on{background:var(--ink);color:var(--paper)}
+.ctx{margin-left:auto;color:var(--muted);font-size:16px}
+.ctx b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 14px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.counter{font:600 16px var(--mono);min-width:86px;text-align:center}
+.progress{flex:1;height:4px;background:var(--shade);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--indigo);width:0;transition:width .25s}
+#deck{position:relative;overflow:hidden}
+section.slide{position:absolute;inset:0;padding:34px 72px 26px;display:none;flex-direction:column;gap:14px}
+section.slide.active{display:flex}
+.kicker{font:700 15px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+h1{font:700 60px/1.08 var(--serif);margin:0}
+h2{font:700 40px/1.14 var(--serif);margin:0}
+h3{font:600 23px var(--sans);margin:0 0 8px}
+p,li{font-size:24px;line-height:1.4;margin:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:7px}
+.muted{color:var(--muted)}
+.lead{font-size:27px;color:#3b4046}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;min-height:0}
+.cols.w64{grid-template-columns:1.25fr 1fr}
+.cols.w46{grid-template-columns:1fr 1.25fr}
+.cols>*,.cols3>*{min-width:0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 20px}
+.card.teal{border-left:6px solid var(--teal)} .card.amber{border-left:6px solid var(--amber)}
+.card.coral{border-left:6px solid var(--coral)} .card.indigo{border-left:6px solid var(--indigo)} .card.green{border-left:6px solid var(--green)}
+.q{font:600 31px/1.25 var(--serif);border-left:6px solid var(--amber);padding:4px 0 4px 20px}
+.tag{display:inline-block;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--shade);color:var(--muted)}
+.tag.predict{background:#F7E7C4;color:#7a5306}.tag.check{background:#DDEEDF;color:#2c6a39}.tag.model{background:#DEE3F3;color:#2d3f80}
+.tag.setup{background:#D8ECEC;color:#0b5d60}.tag.result{background:#1E2328;color:#F6F3EC}.tag.warn{background:#F6DCD6;color:#9b3524}
+pre{margin:0;font:400 19px/1.42 var(--mono);white-space:pre;overflow:auto;border-radius:10px;padding:12px 16px}
+pre.code{background:#FBFAF6;border:1px solid var(--rule)}
+pre.out{background:#1E2328;color:#EDE8DC}
+pre.out::before{content:"output";display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#9aa0a6;margin-bottom:4px}
+.kw{color:var(--indigo);font-weight:600}.str{color:var(--teal)}.com{color:#8a8f96;font-style:italic}.num{color:var(--amber)}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+table{border-collapse:collapse;font-size:21px;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+table.compact{font-size:18px}
+table.compact th,table.compact td{padding:5px 8px}
+table.mid{font-size:20px}
+table.mid th,table.mid td{padding:6px 9px}
+aside.notes{display:none}
+.stack{display:flex;flex-direction:column;gap:12px;min-height:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:4px}
+.pipe div{flex:1;background:var(--card);border:1px solid var(--rule);padding:13px 12px;font-size:19px;position:relative;margin-right:24px;border-radius:10px}
+.pipe div:last-child{margin-right:0}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:21px}
+.pipe b{display:block;font-size:20px;margin-bottom:3px}
+.pipe small{color:var(--muted);font-size:15px}
+.pipe .here{border:2px solid var(--indigo);background:#EEF1FA}
+.widget{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:9px}
+.widget label{font:600 17px var(--sans);display:flex;gap:10px;align-items:center}
+.widget input[type=range]{flex:1;accent-color:var(--indigo);height:26px}
+.widget label b{font-family:var(--mono);min-width:46px;text-align:right}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font:500 18px var(--mono)}
+.readout span:nth-child(odd){font-family:var(--sans);color:var(--muted);font-size:16px;align-self:center}
+canvas{width:100%;background:#FBFAF6;border:1px solid var(--rule);border-radius:10px;display:block}
+.big{font:700 44px var(--mono)}
+.ok{color:var(--green)} .bad{color:var(--coral)}
+video{height:610px;width:auto;max-width:100%;margin:0 auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px;display:block}
+.speeds{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;color:var(--muted)}
+.speeds .btn{padding:5px 12px;font-size:15px}
+.overlay{position:absolute;inset:54px 0 58px;background:rgba(246,243,236,.97);display:none;z-index:5;overflow:auto;padding:30px 60px}
+.overlay.open{display:block}
+#map .tcol{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+#map h3{font:700 27px var(--serif);margin-bottom:8px}
+#map .sec{font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin:11px 0 3px}
+#map a{display:flex;gap:12px;font-size:17px;padding:4px 8px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer;line-height:1.25}
+#map a:hover{background:var(--shade)} #map a.cur{background:#EEF1FA;font-weight:600}
+#map a i{font-style:normal;color:var(--muted);font:500 14px var(--mono);min-width:24px}
+#notes{top:auto;height:34%;border-top:3px solid var(--indigo);background:#FFFDF8;padding:16px 40px;font-size:20px;line-height:1.48}
+#notes h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--indigo)}
+#notes p,#notes li{font-size:20px}
+#help{inset:auto 0 58px auto;width:440px;height:auto;border-left:1px solid var(--rule);border-top:1px solid var(--rule);font-size:18px;background:rgba(246,243,236,.98)}
+#help td{font-size:18px;padding:5px 8px}
+.title-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;align-items:center;flex:1}
+.spacer{flex:1}
+.img{width:100%;height:auto;border:1px solid var(--rule);border-radius:10px;background:#FBFAF6;display:block}
+.mono{font-family:var(--mono)}
+.mathbig{font-size:29px;line-height:1.45;text-align:center}
+.mathmid{font-size:23px;line-height:1.4}
+.two-col-list{columns:2;column-gap:28px}
+.note-line{font-size:16px;color:var(--muted)}
+.libox{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.diagram-row{display:flex;align-items:center;gap:12px}
+.diagram-box{flex:1;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;text-align:center;font:600 20px var(--sans)}
+.diagram-box small{display:block;font:400 15px var(--sans);color:var(--muted);margin-top:4px}
+.diagram-op{font-size:24px;color:var(--muted)}
+@media print{html,body{overflow:visible;height:auto}}
+</style>
+</head>
+<body>
+<div id="stage">
+<header class="bar">
+  <span class="brand">FEF3001 · Week 9</span>
+  <div class="tracks"><button data-t="lecture">Lecture</button><button data-t="lab">Worked problems</button></div>
+  <span class="ctx" id="ctx"></span>
+</header>
+
+<main id="deck">
+
+<!-- ============================================================ LECTURE ============================================================ -->
+<section class="slide" data-track="lecture" data-section="Week 9 · Orientation" data-time="140 min" data-title="Title">
+  <div class="title-grid">
+    <div class="stack">
+      <span class="kicker">FEF3001 · Introduction to Artificial Intelligence · Fall 2026</span>
+      <h1>Deep networks: convolutions, sequences, graphs and attention</h1>
+      <p class="lead">Week 9 · CNNs, recurrent networks and LSTMs, graph networks, Transformers and LLMs</p>
+      <p style="margin-top:18px"><b>Prof. Dr. Bora Işıldak</b><br><span class="muted">Faculty of Arts and Sciences · Yıldız Technical University</span></p>
+      <p class="note-line" style="margin-top:12px">Notebook: <a href="notebook.ipynb">notebook.ipynb</a> · Colab copy: <a href="FEF3001_W9_Deep_Networks.ipynb">FEF3001_W9_Deep_Networks.ipynb</a></p>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Lecture · 120 min + 20 min break</h3><p style="font-size:21px">Acts 1–5: depth and vanishing gradients, convolutions, sequences and LSTMs, graphs and message passing, attention and Transformers.</p></div>
+      <div class="card teal"><h3>Worked problems · 60 min</h3><p style="font-size:21px">Four problems with step-by-step walkthroughs, one Manim animation each, and “Your turn” cells in the notebook.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>This is the merged Week 9 lesson: one 140-minute class plus the worked-problems track. Recall from last week: an MLP with one hidden layer, backpropagation as the chain rule, model size chosen on validation data, and an L2 penalty. From Week 7: gradient descent, classification, one neuron = logistic regression. Today we extend the MLP to structured data: depth, images, sequences, graphs and text. Every computed number in this deck is printed by out/notebook.ipynb.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 1 · Going deep" data-time="20 min" data-title="Why go deep?">
+  <span class="kicker">Act 1 · Going deep · 20 min</span>
+  <div class="q">If one hidden layer can already represent a flexible function, what does a second or third layer buy us?</div>
+  <p class="lead">Predict: for the same 28×28 input, which needs fewer parameters — one very wide hidden layer, or a stack of narrower layers?</p>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 1 min</span><p style="margin-top:8px">Write down which architecture you expect to have fewer parameters and why.</p></div>
+    <div class="card"><span class="tag">Last week</span><p style="margin-top:8px;font-size:22px">An MLP layer computes $a = \sigma(Wx + b)$; backpropagation applies the chain rule layer by layer.</p></div>
+  </div>
+  <aside class="notes"><p>Ask students to commit to a prediction before the next slide. Common guess: the wide network has fewer layers so fewer parameters. The next slide shows that width by itself is expensive because every hidden unit touches every input pixel.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 1 · Going deep" data-time="20 min" data-title="Depth composes features">
+  <span class="kicker">Act 1 · Going deep</span>
+  <h2>Depth composes features with fewer parameters</h2>
+  <div class="cols w64">
+    <div class="stack">
+      <p>Each layer builds new features from the features of the layer before it: simple local patterns first, combinations of them later.</p>
+      <p>For layer sizes $[n_0, n_1, \dots, n_k]$, the parameter count is</p>
+      <p class="mathbig">$\displaystyle \sum_{i=1}^{k}\big(n_{i-1}n_i + n_i\big)$</p>
+      <p style="font-size:21px" class="muted">Every layer has weights and one bias per unit. Depth adds nonlinear composition without one huge matrix.</p>
+    </div>
+    <div class="stack">
+      <table class="mid">
+        <tr><th>Architecture</th><th>Parameters</th></tr>
+        <tr><td>Wide: 784–512–10</td><td class="mono">407,050</td></tr>
+        <tr><td>Deep: 784–128–128–10</td><td class="mono">118,282</td></tr>
+      </table>
+      <div class="card indigo"><p style="font-size:22px">The wide network has <b>3.44×</b> as many parameters as the deeper stack, with the same input and output size.</p></div>
+      <p style="font-size:21px">Caveat: depth is not automatically better. The next question is whether a deep stack can actually be trained.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Numbers come from the notebook cell for MLP parameter counts: 784·512+512 + 512·10+10 = 407,050; 784·128+128 + 128·128+128 + 128·10+10 = 118,282; ratio 3.44. Ask students why the first layer of the wide network dominates. The caveat sets up the vanishing-gradient problem.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 1 · Going deep" data-time="20 min" data-title="The vanishing gradient">
+  <span class="kicker">Act 1 · Going deep</span>
+  <h2>The vanishing gradient: each sigmoid layer multiplies by at most 1/4</h2>
+  <div class="cols">
+    <div class="stack">
+      <p class="mathbig">$\sigma(z)=\dfrac{1}{1+e^{-z}},\qquad \sigma'(z)=\sigma(z)\big(1-\sigma(z)\big)$</p>
+      <p>The derivative is largest at $z=0$, where $\sigma'(0) = 0.2500$ (the exact bound is $1/4$).</p>
+      <p>Through $L$ sigmoid layers the gradient is multiplied by at most $(1/4)^L$.</p>
+      <p style="font-size:21px" class="muted">A ReLU unit has slope $1$ on its active side, so its factor stays $1$ while active.</p>
+    </div>
+    <div class="stack">
+      <table class="mid">
+        <tr><th>Layers $L$</th><th>Factor $(1/4)^L$</th></tr>
+        <tr><td>1</td><td class="mono">0.25</td></tr>
+        <tr><td>2</td><td class="mono">0.0625</td></tr>
+        <tr><td>3</td><td class="mono">0.015625</td></tr>
+        <tr><td>4</td><td class="mono">0.00390625</td></tr>
+        <tr style="background:#DDEEDF"><td>5</td><td class="mono"><b>0.0009765625</b> &lt; 10⁻³</td></tr>
+        <tr><td>10</td><td class="mono">9.54 × 10⁻⁷</td></tr>
+      </table>
+      <p style="font-size:20px" class="muted">First $L$ below $10^{-3}$: $L=5$ (rounding shown in Worked problem 2).</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Derive the derivative maximum: σ(1−σ) is a downward parabola in σ, peaked at σ=1/2, giving 1/4. Ask students to predict at which L the factor drops below 10^-3 before revealing the shaded row. Emphasise that 1/4 is a worst-case slope bound; actual products also include the weight matrices.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 1 · Going deep" data-time="20 min" data-title="Explorer: depth and gradient">
+  <span class="kicker">Act 1 · Interactive</span>
+  <h2>Explorer: gradient factor versus depth</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <label>layers L <input type="range" id="vg-L" min="1" max="20" step="1" value="5"> <b id="vg-Lv"></b></label>
+      <div class="readout">
+        <span>sigmoid factor $(1/4)^L$</span><span id="vg-sig"></span>
+        <span>ReLU active factor $1^L$</span><span id="vg-relu"></span>
+        <span>below $10^{-3}$?</span><span id="vg-verdict"></span>
+        <span>first L below $10^{-3}$</span><span>5</span>
+      </div>
+      <p class="muted" style="font-size:17px">The plot uses a logarithmic vertical axis. The amber line is the $10^{-3}$ threshold.</p>
+    </div>
+    <canvas id="vg-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>Move L from 1 upward. At L=4 the sigmoid factor is still above the threshold (0.0039); at L=5 it is 0.00098, below 10^-3. The ReLU line stays at 1 because this plot assumes the unit is active. Ask: what else can still shrink a gradient even with ReLU? (Small weights, or inactive units.)</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · Convolutional networks" data-time="30 min" data-title="Why convolution?">
+  <span class="kicker">Act 2 · Convolutional networks · 30 min</span>
+  <div class="q">A 28×28 image has 784 pixels. Why give every output unit its own weight for every pixel?</div>
+  <div class="cols">
+    <div class="card coral">
+      <h3>Dense layer on a 28×28 image</h3>
+      <ul style="font-size:21px">
+        <li>Each output unit needs 784 weights (one per pixel).</li>
+        <li>32 units: $784\times 32 + 32 =$ <b>25,120</b> parameters.</li>
+        <li>Each unit looks everywhere and shares nothing.</li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <h3>Convolution: local kernel, shared weights</h3>
+      <ul style="font-size:21px">
+        <li>8 filters of size 3×3 on one channel.</li>
+        <li>Each filter has $3\times 3$ weights + 1 bias, reused at every position.</li>
+        <li>Total: $8\times(9+1) =$ <b>80</b> parameters.</li>
+        <li><b>314×</b> fewer parameters than the dense layer.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Ask students to compute 784·32+32 and 8·(9+1). The two inductive biases: locality (a filter only sees a small patch) and weight sharing (the same filter is applied at every position). This is why a convolution is not just a smaller dense layer.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · Convolutional networks" data-time="30 min" data-title="1-D convolution on a spectrum">
+  <span class="kicker">Act 2 · Convolutional networks</span>
+  <h2>1-D convolution: smoothing and peak detection</h2>
+  <div class="cols w64">
+    <img class="img" src="assets/fig_spectrum.png" alt="Synthetic absorption spectrum, smoothed spectrum, and peak-kernel response">
+    <div class="stack">
+      <p style="font-size:21px">Synthetic noisy absorption spectrum: $n=120$ samples, two absorption peaks plus Gaussian noise.</p>
+      <ul style="font-size:20px">
+        <li>Smoothing kernel $(1/3, 1/3, 1/3)$ lowers the noise standard deviation from 0.0172 to 0.0099.</li>
+        <li>Peak kernel $(-1, 2, -1)$ on the smoothed signal gives maxima at $x=$ 3.03, 7.23 (max response 0.270).</li>
+        <li>Each valid 3-tap convolution removes 2 positions: 120 → 116.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>The point is that the same three weights are reused across the whole signal. Smoothing is a low-pass filter; the peak kernel is a discrete second difference (sign-flipped), so it responds strongly to narrow peaks and is near zero on flat regions. Numbers are printed in the notebook spectrum cell.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · Convolutional networks" data-time="30 min" data-title="2-D convolution: edge kernel">
+  <span class="kicker">Act 2 · Convolutional networks</span>
+  <h2>2-D convolution: an edge kernel finds the particle track</h2>
+  <div class="cols w64">
+    <img class="img" src="assets/fig_detector.png" alt="Synthetic detector image with a diagonal particle track and its edge response">
+    <div class="stack">
+      <p style="font-size:21px">Synthetic 64×64 detector image: diagonal particle track on a noisy background.</p>
+      <ul style="font-size:20px">
+        <li>3×3 edge kernel: centre 8, eight neighbours −1.</li>
+        <li>Valid convolution shrinks each side: $64-3+1=62$, so the feature map is 62×62.</li>
+        <li>Max edge response 4.59; 75 output pixels exceed 2.</li>
+        <li>The same nine weights are shared across all positions.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Point out that the edge kernel fires on both sides of the bright track (positive and negative lobes in the colour scale). The track is visible as a double edge. Ask students what a second layer could build from these edges (corners, segments, the track itself).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · Convolutional networks" data-time="30 min" data-title="Feature maps, stride, padding, pooling">
+  <span class="kicker">Act 2 · Convolutional networks</span>
+  <h2>Feature maps, stride, padding and pooling</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>A filter produces a <b>feature map</b>: its response at every position.</p>
+      <ul style="font-size:21px">
+        <li><b>Stride</b> $s$: step size between kernel positions.</li>
+        <li><b>Padding</b> $p$: zeros added at the border.</li>
+        <li><b>Pooling</b> (e.g. 2×2 max) halves each side.</li>
+      </ul>
+      <p class="mathbig">$\displaystyle \text{out}=\left\lfloor\frac{n-k+2p}{s}\right\rfloor+1$</p>
+    </div>
+    <div class="stack">
+      <table class="mid">
+        <tr><th>n</th><th>k</th><th>p</th><th>s</th><th>output</th></tr>
+        <tr><td>28</td><td>5</td><td>1</td><td>1</td><td class="mono">26</td></tr>
+        <tr><td>28</td><td>3</td><td>0</td><td>2</td><td class="mono">13</td></tr>
+        <tr><td>28</td><td>3</td><td>1</td><td>1</td><td class="mono">28</td></tr>
+        <tr><td>28</td><td>2</td><td>0</td><td>2</td><td class="mono">14 (pool)</td></tr>
+      </table>
+      <p style="font-size:20px" class="muted">The floor matters when $n-k+2p$ is not divisible by $s$: $(28-3)/2=12.5$, floor 12, plus 1 gives 13.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Do one formula by hand with the class: n=28, k=5, p=1, s=1 gives (28−5+2)/1+1=26. Then ask for n=28,k=3,p=0,s=2: floor(25/2)+1=13, not 13.5. Padding with stride 1 and odd k keeps the size: 28 with k=3,p=1.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · Convolutional networks" data-time="30 min" data-title="Explorer: convolution output size">
+  <span class="kicker">Act 2 · Interactive</span>
+  <h2>Explorer: output size and parameter counts</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <label>input n <input type="range" id="cv-n" min="8" max="40" step="1" value="28"> <b id="cv-nv"></b></label>
+      <label>kernel k <input type="range" id="cv-k" min="2" max="5" step="1" value="3"> <b id="cv-kv"></b></label>
+      <label>padding p <input type="range" id="cv-p" min="0" max="2" step="1" value="0"> <b id="cv-pv"></b></label>
+      <label>stride s <input type="range" id="cv-s" min="1" max="3" step="1" value="1"> <b id="cv-sv"></b></label>
+      <div class="readout">
+        <span>output side</span><span id="cv-out"></span>
+        <span>conv 8 filters</span><span id="cv-convp"></span>
+        <span>dense 32 units</span><span id="cv-densep"></span>
+        <span>dense / conv</span><span id="cv-ratio"></span>
+      </div>
+    </div>
+    <canvas id="cv-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>Start at n=28,k=3,p=0,s=1: output 26. Add padding p=1 to restore 28. Change stride to 2 to get 13 (floor). Watch the parameter ratio change with input size: dense parameters grow like n², while convolution parameters depend only on kernel size and number of filters.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · Convolutional networks" data-time="30 min" data-title="Small CNN versus MLP on digits">
+  <span class="kicker">Act 2 · Convolutional networks</span>
+  <h2>A small CNN matches an MLP with fewer parameters</h2>
+  <div class="cols w64">
+    <img class="img" src="assets/fig_digits.png" alt="Training curves and validation accuracy for the small CNN and MLP on 8x8 digits">
+    <div class="stack">
+      <p style="font-size:20px">scikit-learn 8×8 digits: 1797 images; train / validation / test = 1257 / 270 / 270.</p>
+      <table class="compact">
+        <tr><th>Model</th><th>Params</th><th>Val</th><th>Test</th></tr>
+        <tr><td>CNN: conv 8, pool, conv 16, pool, dense 32</td><td class="mono">3,658</td><td class="mono">98.9%</td><td class="mono">97.4%</td></tr>
+        <tr><td>MLP (last week): 64–64–10</td><td class="mono">4,810</td><td class="mono">98.5%</td><td class="mono">97.8%</td></tr>
+      </table>
+      <p style="font-size:19px">CNN parameter split: 80, 1168, 2080, 330 (conv 1, conv 2, dense 1, dense 2).</p>
+      <p style="font-size:19px" class="muted">Best validation epoch kept; test set used once. Differences are small on this tiny dataset.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Read the table honestly: the CNN has fewer parameters (3,658 vs 4,810) and slightly higher validation accuracy (98.9% vs 98.5%), while test accuracy is close (97.4% vs 97.8%, about one image apart on 270 test images). Do not oversell: on 8×8 digits the MLP is already a strong baseline; convolutions matter much more on larger images with local structure. All numbers are printed by the notebook cell.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 2 · Convolutional networks" data-time="30 min" data-title="Convolutional networks in context">
+  <span class="kicker">Act 2 · Convolutional networks</span>
+  <h2>Convolutional networks in context</h2>
+  <div class="stack">
+    <div class="card indigo"><h3>LeNet-5</h3><p style="font-size:22px">A convolutional network for digit recognition: LeCun et al., 1998.</p></div>
+    <div class="card teal"><h3>AlexNet</h3><p style="font-size:22px">Won the ImageNet 2012 challenge with a deep CNN: Krizhevsky, Sutskever &amp; Hinton, 2012.</p></div>
+    <div class="card"><h3>Limits and validity</h3><p style="font-size:21px">A convolution assumes that local patterns are useful and roughly translation-invariant. Weight sharing reduces parameters but also restricts the model; the output-size formula above tracks spatial dimensions only — channels are not counted in $n$.</p></div>
+  </div>
+  <aside class="notes"><p>These are the only historical facts for this act. The limit card connects back to the formula: n counts one spatial side, not the number of channels; a convolution layer with C_in input channels and F filters has F·(C_in·k·k + 1) parameters. We used C_in=1 earlier, so 8·(1·9+1)=80.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Sequences" data-time="25 min" data-title="Sequences and hidden state">
+  <span class="kicker">Act 3 · Sequences: recurrent networks and LSTM · 25 min</span>
+  <div class="q">How can a network read a sequence one step at a time without a fixed input size?</div>
+  <p class="lead">Carry a hidden state $h_t$ from step to step and reuse the same weights at every step.</p>
+  <p class="mathbig">$h_t = \tanh\big(W h_{t-1} + U x_t + b\big)$</p>
+  <div class="cols">
+    <div class="card"><h3>One step</h3><p style="font-size:21px">Read $x_t$, combine it with the past summary $h_{t-1}$, produce the new summary $h_t$.</p></div>
+    <div class="card"><h3>Prediction</h3><p style="font-size:21px">Ask before moving on: if the sequence is long, what happens to information from many steps ago?</p></div>
+  </div>
+  <aside class="notes"><p>Last week an MLP mapped one fixed vector to an output. Here the input is a sequence; the hidden state is a learned summary of the past. Notice the weights W, U, b do not depend on t: this is weight sharing across time. The prediction question sets up the long-memory failure two slides later.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Sequences" data-time="25 min" data-title="Damped oscillator example">
+  <span class="kicker">Act 3 · Sequences</span>
+  <h2>Example: predicting the next sample of a damped oscillator</h2>
+  <div class="cols w64">
+    <img class="img" src="assets/fig_oscillator.png" alt="Damped oscillator trajectory with RNN one-step prediction on the validation segment">
+    <div class="stack">
+      <p style="font-size:21px">Synthetic position $s(t)=e^{-\gamma t}\cos(\omega t)$ with $\gamma=0.15$, $\omega=1.2$, $\Delta t=0.1$, 200 samples.</p>
+      <ul style="font-size:20px">
+        <li>Train on the first 140 one-step transitions.</li>
+        <li>Validate on the next 40 transitions.</li>
+        <li>RNN hidden size 16; validation RMSE <b>0.0021</b>.</li>
+        <li>Persistence baseline $\hat s_{t+1}=s_t$: validation RMSE 0.0086.</li>
+        <li>Test RMSE on the last 19 steps: 0.0018.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Why is persistence a fair baseline? For a slowly changing signal, copying the last value is already decent, but it fails near steep zero crossings because it always lags. The RNN sees the history through h_t and learns the oscillator's update. All numbers are printed in the notebook oscillator cell; the architecture is a single-layer RNN with hidden size 16 and a linear readout.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Sequences" data-time="25 min" data-title="Long memory fails like depth">
+  <span class="kicker">Act 3 · Sequences</span>
+  <h2>Long memory fails for the same reason as depth</h2>
+  <p>Backpropagation through time multiplies by a recurrent factor at every step:</p>
+  <p class="mathbig">$\dfrac{\partial h_t}{\partial h_{t-1}} = \tanh'(\cdot)\,W \quad\Longrightarrow\quad \dfrac{\partial h_T}{\partial h_0} = \prod_{t=1}^{T}\dfrac{\partial h_t}{\partial h_{t-1}}$</p>
+  <div class="cols">
+    <div class="card coral"><span class="tag warn">Same product, longer chain</span><p style="margin-top:8px;font-size:22px">If each sigmoid factor is bounded by $1/4$, then over 20 steps the factor is at most $(1/4)^{20} = 9.09\times 10^{-13}$.</p></div>
+    <div class="card green"><span class="tag check">The LSTM idea</span><p style="margin-top:8px;font-size:22px">Add a cell state updated through gates, so information can flow along a more direct additive path.</p></div>
+  </div>
+  <aside class="notes"><p>Connect explicitly to Act 1: it is the same multiplicative chain, now along time instead of depth. The 9.09e-13 number is the worst-case sigmoid bound. Ask students what operation would avoid repeatedly multiplying by a small number. The additive cell-state update is the LSTM answer.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 3 · Sequences" data-time="25 min" data-title="LSTM gates">
+  <span class="kicker">Act 3 · Sequences</span>
+  <h2>LSTM: a cell state with forget, input and output gates</h2>
+  <div class="cols">
+    <div class="stack">
+      <p class="mathmid">$f_t=\sigma(W_f[h_{t-1},x_t]+b_f)$ &nbsp; forget valve</p>
+      <p class="mathmid">$i_t=\sigma(W_i[h_{t-1},x_t]+b_i)$ &nbsp; input valve</p>
+      <p class="mathmid">$g_t=\tanh(W_g[h_{t-1},x_t]+b_g)$ &nbsp; candidate</p>
+      <p class="mathmid">$o_t=\sigma(W_o[h_{t-1},x_t]+b_o)$ &nbsp; output valve</p>
+      <p class="mathmid">$c_t=f_t\odot c_{t-1}+i_t\odot g_t$</p>
+      <p class="mathmid">$h_t=o_t\odot\tanh(c_t)$</p>
+      <p class="note-line">Sigmoids act as valves between 0 (closed) and 1 (open). A GRU is a two-gate variant (named only). LSTM: Hochreiter &amp; Schmidhuber, 1997.</p>
+    </div>
+    <div class="stack">
+      <div class="card indigo">
+        <h3>One numeric step</h3>
+        <p style="font-size:19px">$h_{t-1}=0.50$, $x_t=1.00$, $c_{t-1}=0.80$; weight vectors and biases from the notebook cell.</p>
+        <table class="compact">
+          <tr><th>gate</th><th>pre-activation</th><th>value</th></tr>
+          <tr><td>$f_t$ (forget)</td><td class="mono">0.50</td><td class="mono">0.6225</td></tr>
+          <tr><td>$i_t$ (input)</td><td class="mono">0.80</td><td class="mono">0.6900</td></tr>
+          <tr><td>$g_t$ (candidate)</td><td class="mono">1.15</td><td class="mono">0.8178</td></tr>
+          <tr><td>$o_t$ (output)</td><td class="mono">0.75</td><td class="mono">0.6792</td></tr>
+        </table>
+        <p style="font-size:20px">$c_t = 0.6225\cdot 0.80 + 0.6900\cdot 0.8178 = \mathbf{1.0622}$</p>
+        <p style="font-size:20px">$h_t = 0.6792\cdot\tanh(1.0622) = 0.6792\cdot0.7865 = \mathbf{0.5342}$</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><p>Keep the gates conceptual: three sigmoid valves decide how much old cell state to forget, how much new candidate to write, and how much of the cell state to expose as the hidden output. The numeric example is computed step by step in the notebook: pre-activations f=0.50, i=0.80, g=1.15, o=0.75; sigmoid/tanh give 0.6225, 0.6900, 0.8178, 0.6792; c_t=1.0622; tanh(c_t)=0.7865; h_t=0.5342. Stress that this is one scalar illustration of the elementwise equations.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Break" data-time="20 min" data-title="Break">
+  <span class="kicker">Break · 20 min</span>
+  <div class="spacer"></div>
+  <h1 style="font-size:72px">Break · 20 min</h1>
+  <p class="lead">When we return: graphs and message passing, then attention, Transformers and LLMs.</p>
+  <div class="spacer"></div>
+  <aside class="notes"><p>Twenty-minute break. Optionally leave the notebook open at the graph section. After the break, Act 4 (15 min) and Act 5 (30 min).</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 4 · Graphs" data-time="15 min" data-title="Molecules as graphs">
+  <span class="kicker">Act 4 · Graphs · 15 min</span>
+  <div class="q">How do we feed a molecule to a network when atoms have different numbers of neighbours?</div>
+  <p class="lead">Represent it as a graph: atoms are nodes, bonds are edges, and the adjacency matrix records who is bonded to whom.</p>
+  <div class="cols">
+    <div class="stack">
+      <ul style="font-size:21px">
+        <li>Each node $i$ carries a feature vector $h_i$ (two features per carbon in our example).</li>
+        <li>The adjacency matrix has $A_{ij}=1$ if $i$ and $j$ are bonded, else $0$.</li>
+        <li>Butadiene: a chain of 4 carbons with 3 bonds.</li>
+      </ul>
+      <p style="font-size:20px" class="muted">Unlike an image grid or a sequence, a graph has no fixed ordering of its nodes.</p>
+    </div>
+    <div class="stack">
+      <p class="mathbig">$A=\begin{pmatrix}0&1&0&0\\1&0&1&0\\0&1&0&1\\0&0&1&0\end{pmatrix}$</p>
+      <p class="mathmid">$H=\begin{pmatrix}1&0\\0&1\\0&1\\1&0\end{pmatrix}$</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Draw the 4-carbon chain on the board and write the adjacency matrix with the class: carbon 1 touches carbon 2 only; carbon 2 touches 1 and 3; carbon 3 touches 2 and 4; carbon 4 touches 3. The feature matrix H has two features per carbon: alternating [1,0] and [0,1]. Note the symmetry of the molecule: ends C1 and C4 are equivalent, inner carbons C2 and C3 are equivalent.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 4 · Graphs" data-time="15 min" data-title="Message passing">
+  <span class="kicker">Act 4 · Graphs</span>
+  <h2>Message passing: each node updates from its neighbours</h2>
+  <p class="mathbig">$h_i' = \sigma\Big(\sum_{j\in N(i)} h_j\,W + b\Big)$ &nbsp;&nbsp; or in matrix form &nbsp;&nbsp; $H' = \sigma(A H W)$</p>
+  <table class="compact">
+    <tr><th>carbon</th><th>neighbour sum $(AH)_i$</th><th>after $W$</th><th>after sigmoid $h_i'$</th></tr>
+    <tr><td>C1</td><td class="mono">(0, 1)</td><td class="mono">(-0.40, 0.60)</td><td class="mono">(0.4013, 0.6457)</td></tr>
+    <tr><td>C2</td><td class="mono">(1, 1)</td><td class="mono">(0.40, 0.70)</td><td class="mono">(0.5987, 0.6682)</td></tr>
+    <tr><td>C3</td><td class="mono">(1, 1)</td><td class="mono">(0.40, 0.70)</td><td class="mono">(0.5987, 0.6682)</td></tr>
+    <tr><td>C4</td><td class="mono">(0, 1)</td><td class="mono">(-0.40, 0.60)</td><td class="mono">(0.4013, 0.6457)</td></tr>
+  </table>
+  <p style="font-size:19px" class="muted">Example weights $W=\begin{pmatrix}0.8&0.1\\-0.4&0.6\end{pmatrix}$ and zero bias; one round is worked by hand in Problem 3. A GNN learns such neighbour-based functions from data.</p>
+  <aside class="notes"><p>Walk through carbon 2 on the board: its neighbours are C1 and C3, so sum h1+h3 = [1,0]+[0,1] = [1,1]. Multiply [1,1]W = [0.8−0.4, 0.1+0.6] = [0.40, 0.70]. Apply sigmoid to get [0.5987, 0.6682]. Carbon 1 and 4 have neighbour sum [0,1], giving [−0.40, 0.60] and then [0.4013, 0.6457]. Notice the reflection symmetry survives.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 4 · Graphs" data-time="15 min" data-title="Hückel energies from eigenvalues">
+  <span class="kicker">Act 4 · Graphs</span>
+  <h2>Chemistry link: Hückel π-orbital energies from the adjacency eigenvalues</h2>
+  <p>Within Hückel theory, orbital energies are $\varepsilon_k = \alpha + \beta\lambda_k$, where $\lambda_k$ are the eigenvalues of $A$ and $\beta<0$. Electrons fill the largest $\lambda$ first (lowest energy).</p>
+  <table class="compact">
+    <tr><th>molecule</th><th>eigenvalues $\lambda$ of $A$</th><th>total occupied π energy</th></tr>
+    <tr><td>ethylene</td><td class="mono">+1.000000, -1.000000</td><td class="mono">2α + 2β</td></tr>
+    <tr><td>butadiene</td><td class="mono">+1.618034, +0.618034, -0.618034, -1.618034</td><td class="mono">4α + 4.472136β</td></tr>
+    <tr><td>benzene</td><td class="mono">+2.000000, +1.000000, +1.000000, -1.000000, -1.000000, -2.000000</td><td class="mono">6α + 8β</td></tr>
+  </table>
+  <div class="card teal"><p style="font-size:21px">These are computed, not quoted: the notebook diagonalises $A$ for each molecule and fills one electron per carbon (two per orbital). A GNN can learn neighbour-based functions like these from data, rather than using a fixed eigenvalue rule.</p></div>
+  <aside class="notes"><p>This connects the graph representation directly to a chemistry calculation the students can verify: for ethylene the adjacency eigenvalues are +1 and −1, giving levels α+β and α−β; two π electrons occupy α+β, total 2α+2β. Butadiene eigenvalues ±1.618034 and ±0.618034 (golden-ratio pair); four electrons fill the top two, total 4α+4.472136β. Benzene eigenvalues +2,+1,+1,−1,−1,−2; six electrons give 6α+8β. Only the symbols α and β are used; no numerical values are assigned to them.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Attention and Transformers" data-time="30 min" data-title="Attention: queries, keys, values">
+  <span class="kicker">Act 5 · Attention, Transformers and LLMs · 30 min</span>
+  <div class="q">When a sequence has many tokens, which earlier tokens should the current token use?</div>
+  <p class="lead">Attention scores every key against a query, turns the scores into weights, and returns a weighted average of the values.</p>
+  <div class="cols3">
+    <div class="card teal"><h3>1 · Scores</h3><p class="mathbig">$s_j=\dfrac{q\cdot k_j}{\sqrt{d}}$</p><p style="font-size:18px;margin-top:6px">One query $q$ compared with every key $k_j$; $d$ is the key dimension.</p></div>
+    <div class="card amber"><h3>2 · Weights</h3><p class="mathbig">$w_j=\dfrac{e^{s_j}}{\sum_l e^{s_l}}$</p><p style="font-size:18px;margin-top:6px">Softmax makes weights non-negative and summing to 1.</p></div>
+    <div class="card indigo"><h3>3 · Output</h3><p class="mathbig">$\sum_j w_j\,v_j$</p><p style="font-size:18px;margin-top:6px">Weighted average of the value vectors $v_j$.</p></div>
+  </div>
+  <p style="font-size:20px" class="muted">Predict: if one key vector is scaled up, what happens to its attention weight and to the output?</p>
+  <aside class="notes"><p>Queries, keys and values are learned linear projections of the token representations; in the worked example we take them as given vectors. Dividing by sqrt(d) keeps the dot-product variance from growing with dimension, so the softmax does not saturate too early. Ask for the prediction before the numeric example.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Attention and Transformers" data-time="30 min" data-title="Attention numeric example">
+  <span class="kicker">Act 5 · Attention, Transformers and LLMs</span>
+  <h2>One numeric example: 3 tokens, $d=2$</h2>
+  <div class="cols">
+    <div class="stack">
+      <table class="compact">
+        <tr><th>token</th><th>key $k_j$</th><th>value $v_j$</th></tr>
+        <tr><td>1</td><td class="mono">[1, 0]</td><td class="mono">[1, 0]</td></tr>
+        <tr><td>2</td><td class="mono">[0, 1]</td><td class="mono">[0, 1]</td></tr>
+        <tr><td>3</td><td class="mono">[1, 1]</td><td class="mono">[1, 1]</td></tr>
+      </table>
+      <p style="font-size:21px">Query $q=[1,0]$, dimension $d=2$, so $\sqrt d=\sqrt 2$.</p>
+      <div class="card indigo"><p style="font-size:19px">Because tokens 1 and 3 have the same key score, their weights are equal; token 2 has score 0.</p></div>
+    </div>
+    <div class="stack">
+      <table class="compact">
+        <tr><th>step</th><th>result</th></tr>
+        <tr><td>raw dot products $q\cdot k_j$</td><td class="mono">(1, 0, 1)</td></tr>
+        <tr><td>scaled scores $s_j$</td><td class="mono">0.7071, 0.0000, 0.7071</td></tr>
+        <tr><td>$\exp(s_j)$</td><td class="mono">2.0281, 1.0000, 2.0281</td></tr>
+        <tr><td>sum $\sum \exp(s_j)$</td><td class="mono">5.0562</td></tr>
+        <tr><td>weights $w_j$</td><td class="mono"><b>0.4011, 0.1978, 0.4011</b></td></tr>
+        <tr><td>output $\sum w_j v_j$</td><td class="mono"><b>[0.8022, 0.5989]</b></td></tr>
+      </table>
+      <p style="font-size:19px" class="muted">Weights sum to 1; the output is a convex combination of the value vectors. Full detail in Worked problem 4.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Walk through the arithmetic with the class: q·k = (1,0,1); divide by 1.4142 to get (0.7071,0,0.7071); exp gives (2.0281,1,2.0281); sum 5.0562; normalise to (0.4011,0.1978,0.4011). Output = 0.4011·[1,0] + 0.1978·[0,1] + 0.4011·[1,1] = [0.8022,0.5989]. All numbers printed by the notebook attention cell.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Attention and Transformers" data-time="30 min" data-title="Explorer: move the query">
+  <span class="kicker">Act 5 · Interactive</span>
+  <h2>Explorer: move the query and watch the attention weights</h2>
+  <div class="cols w46">
+    <div class="widget">
+      <label>$q_x$ <input type="range" id="att-qx" min="-2" max="2" step="0.05" value="1"> <b id="att-qxv"></b></label>
+      <label>$q_y$ <input type="range" id="att-qy" min="-2" max="2" step="0.05" value="0"> <b id="att-qyv"></b></label>
+      <div class="readout">
+        <span>query $q$</span><span id="att-q"></span>
+        <span>scores $s$</span><span id="att-s"></span>
+        <span>weights $w$</span><span id="att-w"></span>
+        <span>output</span><span id="att-o"></span>
+      </div>
+      <div class="row"><button class="btn" id="att-reset">Reset to q = (1, 0)</button><span class="note-line">Keys and values: [1,0], [0,1], [1,1]; $d=2$.</span></div>
+    </div>
+    <canvas id="att-canvas" width="1100" height="560"></canvas>
+  </div>
+  <aside class="notes"><p>At q=(1,0) the widget reproduces the slide values: weights (0.4011, 0.1978, 0.4011), output [0.8022, 0.5989]. Move q toward k2=[0,1] to make token 2 dominate; move q toward [1,1] to concentrate weight on token 3. Point out that the output vector always stays inside the triangle spanned by the value vectors because the weights are non-negative and sum to one.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Attention and Transformers" data-time="30 min" data-title="Transformer block">
+  <span class="kicker">Act 5 · Attention, Transformers and LLMs</span>
+  <h2>A Transformer block: attention, MLP and residual connections</h2>
+  <div class="cols">
+    <div class="stack">
+      <div class="card teal"><h3>Attention mixes across tokens</h3><p style="font-size:20px">Each position gathers information from other positions using queries, keys and values.</p></div>
+      <div class="card amber"><h3>MLP processes each position (last week)</h3><p style="font-size:20px">A small feed-forward network with a hidden layer and nonlinearity is applied to each token representation separately.</p></div>
+      <div class="card indigo"><h3>Residual connections</h3><p style="font-size:20px">Add the input back around each sub-layer: $x \leftarrow x + \mathrm{Attn}(\mathrm{LN}(x))$, then $x \leftarrow x + \mathrm{MLP}(\mathrm{LN}(x))$.</p></div>
+    </div>
+    <div class="stack">
+      <div class="diagram-row"><div class="diagram-box">Tokens + positional information<small>why positions must be added</small></div></div>
+      <div class="diagram-row"><div class="diagram-box" style="border-color:var(--indigo)">LayerNorm → Self-attention<small>weighted average of values</small></div><span class="diagram-op">+</span><div class="diagram-box" style="width:110px;flex:none">residual</div></div>
+      <div class="diagram-row"><div class="diagram-box" style="border-color:var(--amber)">LayerNorm → MLP<small>position-wise feed-forward</small></div><span class="diagram-op">+</span><div class="diagram-box" style="width:110px;flex:none">residual</div></div>
+      <div class="diagram-row"><div class="diagram-box">Stack blocks → output representations<small>Vaswani et al., 2017, “Attention Is All You Need”</small></div></div>
+      <p style="font-size:19px" class="muted">Attention alone is order-blind: permuting the input tokens only permutes the outputs, so positional vectors are added to the token embeddings.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>The residual path gives gradients and information a direct route through the block, echoing the additive idea in the LSTM cell state. The MLP here is the same kind of hidden-layer network as last week, applied position by position. Without positional information, self-attention has no notion of left versus right or first versus last, because it treats the input as a set of tokens.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Attention and Transformers" data-time="30 min" data-title="LLMs predict the next token">
+  <span class="kicker">Act 5 · Attention, Transformers and LLMs</span>
+  <h2>An LLM is a large Transformer trained to predict the next token</h2>
+  <div class="pipe">
+    <div><b>Context tokens</b><small>previous tokens + positions</small></div>
+    <div class="here"><b>Transformer blocks</b><small>attention + MLP + residuals</small></div>
+    <div><b>Next-token probabilities</b><small>softmax over vocabulary</small></div>
+    <div><b>Sample</b><small>temperature from Week 2</small></div>
+  </div>
+  <div class="cols">
+    <div class="stack">
+      <ul style="font-size:21px">
+        <li>Training objective at every position: predict the next token from the preceding tokens.</li>
+        <li>Generation repeats that prediction, feeding the sampled token back into the context.</li>
+        <li>Week 2 link: the temperature and the next-token wheel control how a token is drawn from the predicted distribution.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="card indigo"><h3>Scale fact</h3><p style="font-size:23px">GPT-3 has <b>175 billion</b> parameters (Brown et al., 2020).</p></div>
+      <div class="card"><p style="font-size:20px">The building block is still the Transformer of Vaswani et al., 2017; scaling the model and data is what changes capacity.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>One line to Week 2: the next-token wheel is exactly this predicted distribution; temperature reshapes it before sampling. Only the allowed scale fact is stated here: GPT-3, 175 billion parameters, Brown et al., 2020. Avoid adding other model names or parameter counts. Ask students to connect the block diagram to the previous slide: the stack is repeated Transformer blocks.</p></aside>
+</section>
+
+<section class="slide" data-track="lecture" data-section="Act 5 · Attention and Transformers" data-time="30 min" data-title="Recap: data type to network">
+  <span class="kicker">Act 5 · Attention, Transformers and LLMs</span>
+  <h2>Recap: match the network to the data</h2>
+  <table class="mid">
+    <tr><th>Data type</th><th>Example from today</th><th>Network</th><th>Key mechanism</th></tr>
+    <tr><td>Images / 2-D grids</td><td>detector image, 8×8 digits</td><td>CNN</td><td>local kernels, weight sharing, pooling</td></tr>
+    <tr><td>Sequences</td><td>damped oscillator</td><td>RNN / LSTM (or Transformer)</td><td>hidden state; gated cell state</td></tr>
+    <tr><td>Graphs</td><td>butadiene carbons</td><td>GNN</td><td>message passing over adjacency $A$</td></tr>
+    <tr><td>Text</td><td>next-token prediction</td><td>Transformer</td><td>attention over tokens + positional information</td></tr>
+  </table>
+  <div class="cols">
+    <div class="card green"><h3>Thread through all five acts</h3><p style="font-size:20px">Weight sharing, additive paths, and choosing architecture on validation data.</p></div>
+    <div class="card"><h3>Still from Weeks 6–8</h3><p style="font-size:20px">Regression and train/validation/test, gradient descent and classification, MLPs and backpropagation by the chain rule.</p></div>
+  </div>
+  <aside class="notes"><p>Close the lecture by asking students to fill the table before revealing each row. Emphasise that the choice of architecture encodes assumptions about the data: locality for images, order and state for sequences, permutation-invariant neighbour structure for graphs, and all-pairs content-based lookup for attention over text.</p></aside>
+</section>
+
+<!-- ============================================================ WORKED PROBLEMS ============================================================ -->
+<section class="slide" data-track="lab" data-section="Problem 1 · Convolution by hand" data-time="15 min" data-title="Problem 1: question">
+  <span class="kicker">Problem 1 · Notebook Part 1</span>
+  <h2>Convolution by hand</h2>
+  <div class="q">A 1-D signal $x=[1,4,2,0,3,1]$ meets the 3-tap kernel $w=[1,0,-1]$. What is the valid output sequence, and how many parameters does a small conv layer need on a 28×28 image?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px;font-size:21px">Guess the output length and the first output value before sliding the kernel. Then guess whether 8 filters of 3×3 or a dense layer of 32 units has fewer parameters on 28×28.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:8px;font-size:21px">$y_i=\sum_{j=0}^{2} w_j x_{i+j}$ (valid: no padding). Padding/stride cases $p=1,s=1$ and $p=0,s=2$. Conv layer: 8 filters, 3×3, one input channel; dense layer: 32 units on 28×28 pixels.</p></div>
+  </div>
+  <aside class="notes"><p>15-minute problem. Give students one minute to predict before revealing anything. The valid convention is the sliding dot product (cross-correlation) used by PyTorch Conv1d; we state the formula explicitly so there is no ambiguity about flipping the kernel. Then advance to the walkthrough.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · Convolution by hand" data-time="15 min" data-title="Problem 1: walkthrough">
+  <span class="kicker">Problem 1 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:22px">$y_i=\sum_{j=0}^{2} w_j x_{i+j}$; valid output length $n-k+1=6-3+1=4$.</span></div>
+      <div class="step card" style="padding:12px 16px">
+        <span class="tag">Slide the kernel</span>
+        <pre style="font-size:18px;padding:8px 10px;background:#FBFAF6;border:1px solid var(--rule);margin-top:8px">y1 = 1(1) + 0(4) + (-1)(2) = -1
+y2 = 1(4) + 0(2) + (-1)(0) =  4
+y3 = 1(2) + 0(0) + (-1)(3) = -1
+y4 = 1(0) + 0(3) + (-1)(1) = -1</pre>
+      </div>
+      <div class="step"><span class="tag">Length with padding and stride</span> <span style="font-size:21px">$p=1,s=1$: $(6-3+2)/1+1=6$. &nbsp; $p=0,s=2$: $\lfloor(6-3)/2\rfloor+1=2$.</span></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span><pre class="out" style="font-size:18px">y = [-1, 4, -1, -1]   length 4
+
+valid:      length 4
+p=1, s=1:   length 6
+p=0, s=2:   length 2</pre></div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:6px;font-size:20px">Conv: $8(3\cdot 3+1)=80$ params. Dense: $784\cdot 32+32=25,120$ params. Ratio 314×.</p></div>
+      <div class="step"><p style="font-size:19px" class="muted">The output shrinks by $k-1=2$ without padding; padding 1 keeps length 6; stride 2 skips positions and floors.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Reveal one step at a time with the right arrow. Common mistakes: flipping the kernel (we use the sliding dot product convention stated on the slide), writing y2 as 4 using wrong window, forgetting to add the bias in the parameter count, or using 784 weights per conv filter. Check: 80 vs 25,120 gives 314×. All outputs are printed by the notebook.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · Convolution by hand" data-time="15 min" data-title="Problem 1: animation">
+  <span class="kicker">Problem 1 · Animation</span>
+  <video src="media/p1_convolution.mp4" poster="media/p1_convolution.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after each window position and ask the class for the product sum before the answer appears. Pause near the end on the padding/stride and parameter-count checks. Use the speed buttons or the [ and ] keys to slow the animation.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 1 · Convolution by hand" data-time="15 min" data-title="Your turn 1">
+  <span class="kicker">Problem 1 · Your turn</span>
+  <h2>Output length with padding</h2>
+  <div class="cols">
+    <pre class="code"># n = 28, k = 5, p = 1, s = 1
+answer = None        # replace with your integer
+
+check("Your turn 1",
+      answer is not None
+      and answer == out_size(28, 5, 1, 1))</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Use $\lfloor(n-k+2p)/s\rfloor+1$.</li><li>Compute the numerator first; check whether it is divisible by $s$.</li><li>With $p=0$ the same formula gave length 4 for $n=6,k=3,s=1$.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Answer: 26. Common mistakes: forgetting the +1 after the floor (giving 25), or forgetting the 2p term (giving 24). The cell prints passed or not yet in the notebook. In Colab, replace None and run the cell.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Vanishing gradient" data-time="15 min" data-title="Problem 2: question">
+  <span class="kicker">Problem 2 · Notebook Part 2</span>
+  <h2>Vanishing gradient: how deep before it disappears?</h2>
+  <div class="q">How many sigmoid layers does it take for the worst-case gradient factor $(1/4)^L$ to drop below $10^{-3}$? How does that compare with an active ReLU?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px;font-size:21px">Guess $L$: is it below 4, equal to 5, or above 10? Explain whether you expect an active ReLU stack to suffer the same factor.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:8px;font-size:21px">For sigmoid, $\sigma'(z)\le 1/4$, so through $L$ layers the factor is at most $(1/4)^L$. Threshold: $10^{-3}$. For ReLU on the active side, slope is 1.</p></div>
+  </div>
+  <aside class="notes"><p>15-minute problem. Students often guess a very large L because vanishing gradients feel dramatic; the worst-case bound reaches 10^-3 already at L=5, while actual networks can sometimes do better because slopes need not all sit at the maximum. Ask them to predict the logarithm ratio before computing.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Vanishing gradient" data-time="15 min" data-title="Problem 2: walkthrough">
+  <span class="kicker">Problem 2 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">$\sigma(z)=1/(1+e^{-z})$, $\sigma'(z)=\sigma(1-\sigma)\le 1/4$. Through $L$ layers: factor $\le (1/4)^L$.</span></div>
+      <div class="step card" style="padding:10px 16px">
+        <span class="tag">Table</span>
+        <table class="compact" style="margin-top:4px">
+          <tr><th>L</th><th>(1/4)^L</th><th>L</th><th>(1/4)^L</th></tr>
+          <tr><td>1</td><td class="mono">0.25</td><td>4</td><td class="mono">0.00390625</td></tr>
+          <tr><td>2</td><td class="mono">0.0625</td><td style="background:#DDEEDF">5</td><td class="mono" style="background:#DDEEDF"><b>0.0009765625</b></td></tr>
+          <tr><td>3</td><td class="mono">0.015625</td><td>6</td><td class="mono">0.000244140625</td></tr>
+        </table>
+      </div>
+      <div class="step"><span class="tag">Solve the inequality</span> <span style="font-size:21px">$L>\dfrac{\log 1000}{\log 4}=4.9829$; $L$ is an integer, so round <b>up</b>.</span></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span><pre class="out" style="font-size:18px">L=4: (1/4)^4 = 0.00390625 > 1e-3
+L=5: (1/4)^5 = 0.0009765625 < 1e-3
+first L below 1e-3: L = 5
+ReLU active side: 1^L = 1.0</pre></div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:6px;font-size:20px">L=4 is still above the threshold, L=5 is below. Rounding 4.9829 up gives 5, not down to 4. ReLU keeps factor 1 only while active.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Walk through the inequality: log(1000)/log(4) = 6.9078/1.3863 = 4.9829. Because (1/4)^L is decreasing, (1/4)^L < 10^-3 requires L > 4.9829, so the smallest integer is 5. Verify both neighbours: L=4 gives 0.00390625, L=5 gives 0.0009765625. All values printed by notebook.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Vanishing gradient" data-time="15 min" data-title="Problem 2: animation">
+  <span class="kicker">Problem 2 · Animation</span>
+  <video src="media/p2_vanishing.mp4" poster="media/p2_vanishing.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause on the derivative curve and ask where the maximum slope is. Pause on the table at L=4 and L=5 and ask for the threshold test. Near the end, contrast the sigmoid factor with the ReLU active-side factor of 1.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 2 · Vanishing gradient" data-time="15 min" data-title="Your turn 2">
+  <span class="kicker">Problem 2 · Your turn</span>
+  <h2>Smallest L below the threshold</h2>
+  <div class="cols">
+    <pre class="code"># smallest integer L with (1/4)^L < 1e-3
+answer = None        # replace with your integer
+
+check("Your turn 2",
+      answer is not None
+      and answer == min_sig_layers)</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Take logarithms: $L > \log(1000)/\log(4)$.</li><li>Because the base $1/4$ is below 1, the inequality flips when you take logs.</li><li>Check $L=4$ and $L=5$ numerically.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Answer: 5. Common mistakes: rounding 4.9829 down to 4, or forgetting that L must be an integer number of layers. The check compares to min_sig_layers printed by the notebook.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 3 · Message passing" data-time="15 min" data-title="Problem 3: question">
+  <span class="kicker">Problem 3 · Notebook Part 3</span>
+  <h2>Message passing on butadiene</h2>
+  <div class="q">For the 4-carbon chain of butadiene with adjacency $A$, features $H$ and weights $W$, what are the updated node features after one round $H'=\sigma(AHW)$? What do the adjacency eigenvalues tell the chemist?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px;font-size:21px">Before computing, predict which carbons will end up with identical feature vectors. Then guess how many neighbouring carbons carbon 2 sums over.</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:8px;font-size:20px">$A=\begin{pmatrix}0&1&0&0\\1&0&1&0\\0&1&0&1\\0&0&1&0\end{pmatrix}$, $H=\begin{pmatrix}1&0\\0&1\\0&1\\1&0\end{pmatrix}$, $W=\begin{pmatrix}0.8&0.1\\-0.4&0.6\end{pmatrix}$; sigmoid applied entrywise.</p></div>
+  </div>
+  <aside class="notes"><p>15-minute problem. The molecule is a 4-carbon chain: C1–C2–C3–C4. Ask students to predict the symmetry before calculating: butadiene's ends C1 and C4 should match, and the inner carbons C2 and C3 should match. This gives a symmetry check on the arithmetic.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 3 · Message passing" data-time="15 min" data-title="Problem 3: walkthrough">
+  <span class="kicker">Problem 3 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">$h_i'=\sigma\big(\sum_{j\in N(i)}h_j W\big)$, i.e. $H'=\sigma(AHW)$.</span></div>
+      <div class="step"><span class="tag">1 · Neighbour sums</span> <span style="font-size:21px">$AH$ rows: C1 $h_2=(0,1)$; C2 $h_1+h_3=(1,1)$; C3 $h_2+h_4=(1,1)$; C4 $h_3=(0,1)$.</span></div>
+      <div class="step"><span class="tag">2 · Linear map</span> <span style="font-size:21px">$(0,1)W=(-0.40, 0.60)$ for C1, C4; $(1,1)W=(0.40, 0.70)$ for C2, C3.</span></div>
+      <div class="step"><span class="tag">3 · Sigmoid</span> <span style="font-size:21px">C1 = C4: $(0.4013,0.6457)$; C2 = C3: $(0.5987,0.6682)$.</span></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span><pre class="out" style="font-size:18px">H' =
+[[0.4013, 0.6457],
+ [0.5987, 0.6682],
+ [0.5987, 0.6682],
+ [0.4013, 0.6457]]</pre></div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:6px;font-size:19px">Reflection symmetry C1↔C4, C2↔C3 preserved; all entries lie in (0,1). Hückel eigenvalues: +1.618034, +0.618034, -0.618034, -1.618034; total π energy 4α + 4.472136β.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Work one row completely: carbon 2 neighbours are C1 and C3, so sum h1+h3 = [1,1]. Multiply by W: [1,1]·W = [0.4, 0.7]. Sigmoid gives [0.5987, 0.6682]. Carbon 1/4 neighbour sum is [0,1], giving [-0.4, 0.6] and then [0.4013, 0.6457]. The symmetry is the independent check. Connect to Hückel eigenvalues printed by the notebook: ±1.618034, ±0.618034, and total π energy 4α+4.472136β.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 3 · Message passing" data-time="15 min" data-title="Problem 3: animation">
+  <span class="kicker">Problem 3 · Animation</span>
+  <video src="media/p3_message_passing.mp4" poster="media/p3_message_passing.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after the neighbour sums and ask for carbon 2's vector before the linear map and sigmoid appear. Pause at the result to point out the two colour-coded boxes showing equivalent ends and equivalent inner carbons. At the end, connect the adjacency eigenvalues to the Hückel π levels.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 3 · Message passing" data-time="15 min" data-title="Your turn 3">
+  <span class="kicker">Problem 3 · Your turn</span>
+  <h2>Neighbour sum at carbon 2</h2>
+  <div class="cols">
+    <pre class="code"># using A_but and H_but from the notebook
+# compute the neighbour sum A h for carbon 2
+# (row index 1): a list/array of two numbers
+answer = None        # replace
+
+check("Your turn 3",
+      answer is not None
+      and np.allclose(answer, (A_but @ H_but)[1]))</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Carbon 2 is bonded to C1 and C3.</li><li>Add the two feature vectors component by component.</li><li>Row 1 of $AH$ is $A_{1,:}H$ (zero-based index 1).</li></ul></div>
+  </div>
+  <aside class="notes"><p>Answer: [1, 1]. Common mistakes: summing only one neighbour, weighting by degree, or taking column 2 of H instead of the neighbour sum. The check uses numpy allclose, so either a list [1, 1] or an array works.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 4 · Attention by hand" data-time="15 min" data-title="Problem 4: question">
+  <span class="kicker">Problem 4 · Notebook Part 4</span>
+  <h2>Attention by hand with three tokens</h2>
+  <div class="q">With query $q=[1,0]$, keys and values $[1,0]$, $[0,1]$, $[1,1]$, and $d=2$, what are the attention weights and the output? What changes if key 3 is scaled by 3?</div>
+  <div class="cols">
+    <div class="card amber"><span class="tag predict">Predict first · 2 min</span><p style="margin-top:8px;font-size:21px">Predict which token gets the largest weight. Are tokens 1 and 3 equal? If key 3 is multiplied by 3, does the output stay inside the triangle of values?</p></div>
+    <div class="card"><span class="tag setup">What you need</span><p style="margin-top:8px;font-size:21px">$s_j=q\cdot k_j/\sqrt d$, $w=\mathrm{softmax}(s)$, output $=\sum_j w_j v_j$. Tokens 1, 2, 3 have keys/values $[1,0]$, $[0,1]$, $[1,1]$. Scale factor for key 3: 3.</p></div>
+  </div>
+  <aside class="notes"><p>15-minute problem. Prediction first: because tokens 1 and 3 have the same dot product with q=[1,0], they should get equal weights; token 3 has a larger norm so scaling its key should increase its score and shift attention toward it. The output must remain a convex combination of values because softmax weights stay non-negative and sum to one.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 4 · Attention by hand" data-time="15 min" data-title="Problem 4: walkthrough">
+  <span class="kicker">Problem 4 · Walkthrough</span>
+  <div class="cols">
+    <div class="stack">
+      <div class="step"><span class="tag model">Model</span> <span style="font-size:21px">$s_j=q\cdot k_j/\sqrt d$, $w_j=e^{s_j}/\sum_l e^{s_l}$, output $=\sum_j w_j v_j$.</span></div>
+      <div class="step"><span class="tag">Scores</span> <span style="font-size:21px">$q\cdot k=(1,0,1)$; divide by $\sqrt 2$: $s=(0.7071, 0.0000, 0.7071)$.</span></div>
+      <div class="step"><span class="tag">Softmax</span> <span style="font-size:21px">$e^s=(2.0281, 1.0000, 2.0281)$; sum $=5.0562$; divide: $w=(0.4011, 0.1978, 0.4011)$.</span></div>
+      <div class="step"><span class="tag">Weighted average</span> <span style="font-size:21px">with $w=(0.4011, 0.1978, 0.4011)$: $\sum_j w_j v_j = ([0.8022, 0.5989])$.</span></div>
+    </div>
+    <div class="stack">
+      <div class="step"><span class="tag result">Result</span><pre class="out" style="font-size:18px">weights  = 0.4011, 0.1978, 0.4011
+output   = [0.8022, 0.5989]
+scale key 3 by 3:
+s'       = (0.7071, 0.0000, 2.1213)
+w'       = (0.1784, 0.0879, 0.7337)
+output'  = [0.9121, 0.8216]</pre></div>
+      <div class="step card green"><span class="tag check">Check</span><p style="margin-top:6px;font-size:19px">Weights sum to 1 before and after scaling (sum = 1.0000). Scaling key 3 raises its weight from 0.4011 to 0.7337; output stays in the convex hull of values.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Numbers printed by notebook: raw dot products (1,0,1); scaled scores (0.7071,0,0.7071); exps (2.0281,1,2.0281); sum 5.0562; weights (0.4011,0.1978,0.4011); output [0.8022,0.5989]. With k3 scaled to [3,3], scaled scores (0.7071,0,2.1213), weights (0.1784,0.0879,0.7337), output [0.9121,0.8216]. Notice w3 increases because its pre-softmax score rose without changing the others.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 4 · Attention by hand" data-time="15 min" data-title="Problem 4: animation">
+  <span class="kicker">Problem 4 · Animation</span>
+  <video src="media/p4_attention.mp4" poster="media/p4_attention.jpg" controls preload="metadata" playsinline></video>
+  <div class="speeds">speed <button class="btn" data-rate="0.5">0.5×</button><button class="btn" data-rate="0.75">0.75×</button><button class="btn on" data-rate="1">1×</button><button class="btn" data-rate="1.25">1.25×</button><button class="btn" data-rate="1.5">1.5×</button></div>
+  <aside class="notes"><p>Pause after the scores and ask students to do the softmax by hand before the weights appear. Pause on the bar chart to point out the equal weights of tokens 1 and 3. In the final check, ask why the weights still sum to 1 after scaling key 3.</p></aside>
+</section>
+
+<section class="slide" data-track="lab" data-section="Problem 4 · Attention by hand" data-time="15 min" data-title="Your turn 4">
+  <span class="kicker">Problem 4 · Your turn</span>
+  <h2>Weight of token 3 after scaling</h2>
+  <div class="cols">
+    <pre class="code"># after scaling key 3 by 3, give the new
+# attention weight of token 3 (3 decimals)
+answer = None        # replace
+
+check("Your turn 4",
+      answer is not None
+      and abs(float(answer)
+              - round(float(w_scaled[2]), 3)) < 1e-9)</pre>
+    <div class="card indigo"><h3>Hints</h3><ul style="font-size:21px"><li>Scaled score of token 3: $3/\sqrt 2\approx 2.1213$.</li><li>Exponentiate all three scores and divide token 3's value by their sum.</li><li>Round to 3 decimals, e.g. 0.xxx.</li></ul></div>
+  </div>
+  <aside class="notes"><p>Answer: 0.734 (full value 0.7337). Common mistakes: exponentiating the raw score 3 instead of the scaled score 2.1213, or normalising before exponentiating. The check compares against round(float(w_scaled[2]), 3) computed in the notebook.</p></aside>
+</section>
+
+</main>
+
+<footer class="bar">
+  <button class="btn" id="prev" title="Previous (←)">←</button>
+  <button class="btn" id="next" title="Next (→ / Space)">→</button>
+  <span class="counter" id="counter"></span>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn" id="b-map" title="Sitemap (M)">Map</button>
+  <button class="btn" id="b-notes" title="Speaker notes (N)">Notes</button>
+  <button class="btn" id="b-fs" title="Fullscreen (F)">Fullscreen</button>
+  <button class="btn" id="b-help" title="Keys (?)">?</button>
+</footer>
+
+<div class="overlay" id="map"><div class="tcol"><div id="map-lecture"></div><div id="map-lab"></div></div></div>
+<div class="overlay" id="notes"></div>
+<div class="overlay" id="help"><table>
+  <tr><td>→ Space PgDn</td><td>next step / slide</td></tr><tr><td>← PgUp</td><td>previous</td></tr>
+  <tr><td>Home / End</td><td>first / last slide</td></tr><tr><td>T</td><td>switch Lecture ↔ Worked problems</td></tr>
+  <tr><td>M</td><td>sitemap</td></tr><tr><td>N</td><td>speaker notes</td></tr><tr><td>F</td><td>fullscreen</td></tr>
+  <tr><td>K</td><td>play / pause video</td></tr><tr><td>[ ]</td><td>video slower / faster</td></tr></table></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- fit the 1600x900 stage to the window ---------- */
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- minimal Python highlighting for pre.code ---------- */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW = /^(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|try|except|None|True|False|pass|lambda)$/;
+$$('pre.code').forEach(p => {
+  p.innerHTML = p.textContent.replace(/(#.*$)|(f?"[^"\n]*"|f?'[^'\n]*')|\b(\d+\.?\d*(?:e-?\d+)?)\b|([A-Za-z_]\w*)|([\s\S])/gm,
+    (m, com, str, num, word, other) => com ? `<span class="com">${esc(com)}</span>` : str ? `<span class="str">${esc(str)}</span>`
+      : num ? `<span class="num">${num}</span>` : word ? (KW.test(word) ? `<span class="kw">${word}</span>` : word) : esc(other));
+});
+
+/* ---------- navigation ---------- */
+const all = $$('section.slide');
+const tracks = { lecture: all.filter(s => s.dataset.track === 'lecture'), lab: all.filter(s => s.dataset.track === 'lab') };
+let track = 'lecture', idx = 0;
+const cur = () => tracks[track][idx];
+
+function show(t, i, revealAll){
+  cur()?.querySelectorAll('video').forEach(v => v.pause());
+  track = t; idx = Math.max(0, Math.min(i, tracks[t].length - 1));
+  all.forEach(s => s.classList.remove('active'));
+  const s = cur(); s.classList.add('active');
+  s.querySelectorAll('.step').forEach(e => e.classList.toggle('shown', !!revealAll));
+  $$('.tracks button').forEach(b => b.classList.toggle('on', b.dataset.t === track));
+  $('#ctx').innerHTML = `<b>${s.dataset.section}</b> · ${s.dataset.time}`;
+  $('#counter').textContent = `${idx + 1} / ${tracks[track].length}`;
+  $('#prog').style.width = `${100 * (idx + 1) / tracks[track].length}%`;
+  const n = s.querySelector('aside.notes');
+  $('#notes').innerHTML = `<h4>Speaker notes · ${s.dataset.title}</h4>` + (n ? n.innerHTML : '<p class="muted">No notes.</p>');
+  s.querySelectorAll('pre').forEach(fitPre);
+  history.replaceState(null, '', `#${track}-${idx + 1}`);
+  buildMap(); redrawAll();
+}
+function fitPre(p){
+  p.style.fontSize = '';
+  let f = parseFloat(getComputedStyle(p).fontSize);
+  while (p.scrollWidth > p.clientWidth + 1 && f > 15) p.style.fontSize = (f -= 1) + 'px'; }
+function next(){
+  const hidden = cur().querySelector('.step:not(.shown)');
+  if (hidden) hidden.classList.add('shown');
+  else if (idx < tracks[track].length - 1) show(track, idx + 1);
+}
+function prev(){
+  const shown = cur().querySelectorAll('.step.shown');
+  if (shown.length) shown[shown.length - 1].classList.remove('shown');
+  else if (idx > 0) show(track, idx - 1, true);
+}
+function toggle(id){ const o = $('#' + id), open = !o.classList.contains('open');
+  $$('.overlay').forEach(x => x.classList.remove('open'));
+  o.classList.toggle('open', open); $('#b-' + id)?.classList.toggle('on', open);
+  $$('footer .btn').forEach(b => { if (b.id !== 'b-' + id) b.classList.remove('on'); }); }
+function fullscreen(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+function buildMap(){
+  for (const t of ['lecture', 'lab']) {
+    let h = `<h3>${t === 'lecture' ? 'Lecture · 120 min + 20 min break' : 'Worked problems · 60 min'}</h3>`, sec = '';
+    tracks[t].forEach((s, i) => {
+      if (s.dataset.section !== sec) { sec = s.dataset.section; h += `<div class="sec">${sec} · ${s.dataset.time}</div>`; }
+      h += `<a data-t="${t}" data-i="${i}" class="${t === track && i === idx ? 'cur' : ''}"><i>${i + 1}</i>${s.dataset.title}</a>`;
+    });
+    $('#map-' + t).innerHTML = h;
+  }
+}
+$('#map').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { show(a.dataset.t, +a.dataset.i); toggle('map'); } });
+$$('.tracks button').forEach(b => b.onclick = () => show(b.dataset.t, 0));
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#b-map').onclick = () => toggle('map'); $('#b-notes').onclick = () => toggle('notes');
+$('#b-help').onclick = () => toggle('help'); $('#b-fs').onclick = fullscreen;
+
+function video(){ return cur().querySelector('video'); }
+function setRate(v, r){ v.playbackRate = r;
+  v.closest('section').querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === r)); }
+$$('[data-rate]').forEach(b => b.onclick = () => setRate(b.closest('section').querySelector('video'), +b.dataset.rate));
+const RATES = [0.5, 0.75, 1, 1.25, 1.5];
+
+addEventListener('keydown', e => {
+  if (e.target.matches?.('input, textarea')) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(track, 0);
+  else if (k === 'End') show(track, tracks[track].length - 1, true);
+  else if (k === 't' || k === 'T') show(track === 'lecture' ? 'lab' : 'lecture', 0);
+  else if (k === 'm' || k === 'M') toggle('map');
+  else if (k === 'n' || k === 'N') toggle('notes');
+  else if (k === 'f' || k === 'F') fullscreen();
+  else if (k === '?') toggle('help');
+  else if (k === 'Escape') $$('.overlay').forEach(x => x.classList.remove('open'));
+  else if ((k === 'k' || k === 'K') && video()) { const v = video(); v.paused ? v.play() : v.pause(); }
+  else if ((k === '[' || k === ']') && video()) { const v = video(), i = RATES.indexOf(v.playbackRate);
+    setRate(v, RATES[Math.max(0, Math.min(RATES.length - 1, (i < 0 ? 2 : i) + (k === ']' ? 1 : -1)))]); }
+});
+
+/* ---------- canvas helpers ---------- */
+const COL = { ink:'#1E2328', muted:'#6B7078', rule:'#D9D4C7', teal:'#0F7C80', amber:'#C98A12', coral:'#D0553F', indigo:'#3A4F9A', green:'#3F8F4F' };
+function frame(cv, pad){ const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  c.font = '22px Inter, Helvetica, sans-serif'; c.lineWidth = 2;
+  return { c, x0: pad.l, y0: cv.height - pad.b, w: cv.width - pad.l - pad.r, h: cv.height - pad.t - pad.b, pb: pad.b }; }
+function axes(f, xl, yl){ const c = f.c; c.strokeStyle = COL.rule; c.beginPath();
+  c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  c.fillStyle = COL.muted; c.fillText(xl, f.x0 + f.w - c.measureText(xl).width, f.y0 + f.pb - 8);
+  c.save(); c.translate(f.x0 - 50, f.y0 - f.h / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(yl, 0, 0); c.restore(); }
+const fmtSci = x => { const [m, e] = x.toExponential(2).split('e'); return m + ' × 10' + String(+e).replace(/[-0-9]/g, c => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]); };
+function fmtFactor(x){ return x >= 1e-3 ? String(+x.toPrecision(4)) : fmtSci(x); }
+
+/* ---------- widget 1: vanishing gradient depth slider ---------- */
+function drawVG(){
+  const L = +$('#vg-L').value;
+  $('#vg-Lv').textContent = L;
+  const sig = Math.pow(0.25, L);
+  $('#vg-sig').textContent = fmtFactor(sig);
+  $('#vg-relu').textContent = '1';
+  const below = sig < 1e-3;
+  const vd = $('#vg-verdict');
+  vd.textContent = below ? 'yes' : 'no';
+  vd.className = below ? 'ok' : 'bad';
+  const cv = $('#vg-canvas'), f = frame(cv, { l: 110, r: 54, t: 54, b: 78 }), c = f.c;
+  const xmax = 20, ymin = -13, ymax = 0;
+  const px = l => f.x0 + f.w * (l - 1) / (xmax - 1);
+  const py = v => f.y0 - f.h * (Math.log10(v) - ymin) / (ymax - ymin);
+  // grid and y ticks
+  c.font = '20px Inter, Helvetica, sans-serif';
+  for (const e of [0, -3, -6, -9, -12]) {
+    const y = py(Math.pow(10, e));
+    c.strokeStyle = COL.rule; c.beginPath(); c.moveTo(f.x0, y); c.lineTo(f.x0 + f.w, y); c.stroke();
+    c.fillStyle = COL.muted; c.textAlign = 'right';
+    c.fillText(e === 0 ? '1' : '10' + sup(e), f.x0 - 10, y + 7);
+  }
+  c.textAlign = 'center';
+  for (const l of [1, 5, 10, 15, 20]) { c.fillStyle = COL.muted; c.fillText(String(l), px(l), f.y0 + 28); }
+  c.fillStyle = COL.muted; c.fillText('layers L', f.x0 + f.w / 2, f.y0 + 58);
+  // axes
+  c.strokeStyle = COL.muted; c.beginPath(); c.moveTo(f.x0, f.y0 - f.h); c.lineTo(f.x0, f.y0); c.lineTo(f.x0 + f.w, f.y0); c.stroke();
+  // threshold
+  const yt = py(1e-3);
+  c.strokeStyle = COL.amber; c.setLineDash([7, 5]); c.beginPath(); c.moveTo(f.x0, yt); c.lineTo(f.x0 + f.w, yt); c.stroke(); c.setLineDash([]);
+  c.fillStyle = COL.amber; c.textAlign = 'left'; c.fillText('threshold 10⁻³', f.x0 + 12, yt - 10);
+  // ReLU active line
+  c.strokeStyle = COL.green; c.lineWidth = 3; c.beginPath(); c.moveTo(px(1), py(1)); c.lineTo(px(xmax), py(1)); c.stroke();
+  c.fillStyle = COL.green; c.fillText('ReLU active: 1^L = 1', px(12), py(1) + 26);
+  // sigmoid curve
+  c.strokeStyle = COL.teal; c.lineWidth = 3.5; c.beginPath();
+  for (let l = 1; l <= xmax; l++) { const x = px(l), y = py(Math.pow(0.25, l)); l === 1 ? c.moveTo(x, y) : c.lineTo(x, y); }
+  c.stroke();
+  // current point
+  const cx = px(L), cy = py(sig);
+  c.strokeStyle = COL.indigo; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(cx, f.y0); c.lineTo(cx, cy); c.stroke(); c.setLineDash([]);
+  c.fillStyle = COL.indigo; c.beginPath(); c.arc(cx, cy, 8, 0, 7); c.fill();
+  c.textAlign = cx > f.x0 + f.w * 0.7 ? 'right' : 'left';
+  c.font = '600 21px Inter, Helvetica, sans-serif';
+  c.fillText(`L=${L}: (1/4)^L = ${fmtFactor(sig)}`, cx + (cx > f.x0 + f.w * 0.7 ? -14 : 14), Math.max(cy - 14, f.y0 - f.h + 22));
+  c.fillStyle = COL.teal; c.textAlign = 'left';
+  c.fillText('sigmoid: (1/4)^L', f.x0 + 12, f.y0 - f.h + 28);
+}
+function sup(e){ const map = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  return String(e).split('').map(ch => map[ch] || ch).join(''); }
+$('#vg-L') && ($('#vg-L').oninput = drawVG);
+
+/* ---------- widget 2: convolution output size ---------- */
+function drawCV(){
+  const n = +$('#cv-n').value, k = +$('#cv-k').value, p = +$('#cv-p').value, s = +$('#cv-s').value;
+  $('#cv-nv').textContent = n; $('#cv-kv').textContent = k; $('#cv-pv').textContent = p; $('#cv-sv').textContent = s;
+  const m = Math.floor((n - k + 2 * p) / s) + 1;
+  $('#cv-out').textContent = `${m} × ${m}  [floor((${n}−${k}+${2*p})/${s})+1]`;
+  const convp = 8 * (k * k + 1);
+  const densep = 32 * n * n + 32;
+  $('#cv-convp').textContent = String(convp);
+  $('#cv-densep').textContent = densep.toLocaleString('en-US');
+  $('#cv-ratio').textContent = (densep / convp).toFixed(1) + '×';
+  const cv = $('#cv-canvas'), c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.font = '22px Inter, Helvetica, sans-serif';
+  const maxSide = 300, cyMid = 315;
+  const cellIn = Math.min(maxSide / n, 44), sideIn = cellIn * n;
+  const cellOut = Math.min(maxSide / m, 44), sideOut = cellOut * m;
+  const ix = 60 + (370 - sideIn) / 2, iy = cyMid - sideIn / 2;
+  // input grid
+  c.fillStyle = '#FFFFFF'; c.fillRect(ix, iy, sideIn, sideIn);
+  c.strokeStyle = COL.rule; c.lineWidth = 1;
+  if (n <= 40) {
+    for (let i = 1; i < n; i++) { c.beginPath(); c.moveTo(ix + i * cellIn, iy); c.lineTo(ix + i * cellIn, iy + sideIn); c.stroke();
+      c.beginPath(); c.moveTo(ix, iy + i * cellIn); c.lineTo(ix + sideIn, iy + i * cellIn); c.stroke(); }
+  }
+  c.strokeStyle = COL.teal; c.lineWidth = 3; c.strokeRect(ix, iy, sideIn, sideIn);
+  // kernel footprint including any padding outside the border
+  const kx = ix - p * cellIn, ky = iy - p * cellIn;
+  c.fillStyle = 'rgba(201,138,18,0.28)'; c.fillRect(kx, ky, k * cellIn, k * cellIn);
+  c.strokeStyle = COL.amber; c.lineWidth = 3; c.strokeRect(kx, ky, k * cellIn, k * cellIn);
+  c.fillStyle = COL.muted; c.textAlign = 'center'; c.font = '21px Inter, Helvetica, sans-serif';
+  c.fillText(`input ${n} × ${n}`, ix + sideIn / 2, iy - 20);
+  c.fillStyle = COL.amber; c.fillText(`kernel ${k} × ${k}`, ix + sideIn / 2, iy + sideIn + 34);
+  // arrow
+  const ax0 = ix + sideIn + 28, ax1 = ax0 + 82, ay = cyMid;
+  c.strokeStyle = COL.muted; c.lineWidth = 3; c.beginPath(); c.moveTo(ax0, ay); c.lineTo(ax1, ay); c.stroke();
+  c.beginPath(); c.moveTo(ax1, ay); c.lineTo(ax1 - 18, ay - 12); c.lineTo(ax1 - 18, ay + 12); c.closePath(); c.fillStyle = COL.muted; c.fill();
+  c.fillStyle = COL.ink; c.font = '600 19px Inter, Helvetica, sans-serif';
+  c.fillText(`stride ${s}, padding ${p}`, (ax0 + ax1) / 2, ay - 26);
+  // output grid
+  const ox = 660 + (380 - sideOut) / 2, oy = cyMid - sideOut / 2;
+  c.fillStyle = '#FFFFFF'; c.fillRect(ox, oy, sideOut, sideOut);
+  c.strokeStyle = COL.indigo; c.lineWidth = 2;
+  if (m <= 45) {
+    for (let i = 1; i < m; i++) { c.beginPath(); c.moveTo(ox + i * cellOut, oy); c.lineTo(ox + i * cellOut, oy + sideOut); c.stroke();
+      c.beginPath(); c.moveTo(ox, oy + i * cellOut); c.lineTo(ox + sideOut, oy + i * cellOut); c.stroke(); }
+  }
+  c.strokeStyle = COL.indigo; c.lineWidth = 3; c.strokeRect(ox, oy, sideOut, sideOut);
+  c.fillStyle = COL.indigo; c.font = '600 26px Inter, Helvetica, sans-serif';
+  c.fillText(`output ${m} × ${m}`, ox + sideOut / 2, oy + sideOut + 40);
+  c.fillStyle = COL.muted; c.font = '19px Inter, Helvetica, sans-serif';
+  c.fillText('each cell is one filter response', ox + sideOut / 2, oy + sideOut + 68);
+  c.fillStyle = COL.teal; c.textAlign = 'left'; c.font = '19px Inter, Helvetica, sans-serif';
+  c.fillText('teal: input grid', 54, 46);
+  c.fillStyle = COL.amber; c.fillText('amber: kernel footprint', 54, 76);
+  c.fillStyle = COL.indigo; c.fillText('indigo: output feature map', 54, 106);
+}
+for (const id of ['cv-n', 'cv-k', 'cv-p', 'cv-s']) $('#' + id) && ($('#' + id).oninput = drawCV);
+
+/* ---------- widget 3: attention query explorer ---------- */
+const ATT_K = [[1, 0], [0, 1], [1, 1]];
+function drawATT(){
+  const qx = +$('#att-qx').value, qy = +$('#att-qy').value;
+  $('#att-qxv').textContent = qx.toFixed(2);
+  $('#att-qyv').textContent = qy.toFixed(2);
+  const scores = ATT_K.map(k => (qx * k[0] + qy * k[1]) / Math.SQRT2);
+  const exps = scores.map(v => Math.exp(v));
+  const ssum = exps.reduce((a, b) => a + b, 0);
+  const w = exps.map(v => v / ssum);
+  const out = [w[0] * 1 + w[2] * 1, w[1] * 1 + w[2] * 1];
+  $('#att-q').textContent = `[${qx.toFixed(2)}, ${qy.toFixed(2)}]`;
+  $('#att-s').textContent = `(${scores.map(v => v.toFixed(2)).join(', ')})`;
+  $('#att-w').textContent = `(${w.map(v => v.toFixed(3)).join(', ')})`;
+  $('#att-o').textContent = `[${out[0].toFixed(4)}, ${out[1].toFixed(4)}]`;
+  const cv = $('#att-canvas'), c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.font = '22px Inter, Helvetica, sans-serif';
+  // vector plane
+  const cx = 300, cy = 312, sc = 82;
+  c.strokeStyle = COL.rule; c.lineWidth = 2;
+  for (let t = -2; t <= 2; t++) {
+    c.beginPath(); c.moveTo(cx + t * sc, cy - 2 * sc); c.lineTo(cx + t * sc, cy + 2 * sc); c.stroke();
+    c.beginPath(); c.moveTo(cx - 2 * sc, cy - t * sc); c.lineTo(cx + 2 * sc, cy - t * sc); c.stroke();
+  }
+  c.strokeStyle = COL.muted; c.beginPath(); c.moveTo(cx - 2.25 * sc, cy); c.lineTo(cx + 2.25 * sc, cy); c.stroke();
+  c.beginPath(); c.moveTo(cx, cy + 2.25 * sc); c.lineTo(cx, cy - 2.25 * sc); c.stroke();
+  c.fillStyle = COL.muted; c.textAlign = 'left'; c.font = '20px Inter, Helvetica, sans-serif';
+  c.fillText('keys / values / query', 58, 52);
+  function arrow(x, y, color, lw){
+    const px = cx + x * sc, py = cy - y * sc;
+    const len = Math.hypot(px - cx, py - cy) || 1;
+    const ux = (px - cx) / len, uy = (py - cy) / len;
+    c.strokeStyle = color; c.lineWidth = lw; c.beginPath(); c.moveTo(cx, cy); c.lineTo(px, py); c.stroke();
+    c.fillStyle = color; c.beginPath();
+    c.moveTo(px, py); c.lineTo(px - 16 * ux + 8 * uy, py - 16 * uy - 8 * ux); c.lineTo(px - 16 * ux - 8 * uy, py - 16 * uy + 8 * ux); c.closePath(); c.fill();
+  }
+  arrow(1, 0, COL.teal, 3); arrow(0, 1, COL.teal, 3); arrow(1, 1, COL.teal, 3);
+  c.fillStyle = COL.teal; c.font = '18px Inter, Helvetica, sans-serif';
+  c.fillText('k1 = v1', cx + sc + 10, cy + 30);
+  c.fillText('k2 = v2', cx - 78, cy - sc - 12);
+  c.fillText('k3 = v3', cx + sc + 10, cy - sc - 8);
+  arrow(qx, qy, COL.coral, 4);
+  arrow(out[0], out[1], COL.indigo, 4);
+  c.fillStyle = COL.muted; c.font = '19px Inter, Helvetica, sans-serif';
+  c.fillText('coral = query q   ·   teal = keys and values   ·   indigo = output', 58, 532);
+  // weights bars
+  c.fillStyle = COL.ink; c.font = '600 21px Inter, Helvetica, sans-serif'; c.textAlign = 'left';
+  c.fillText('attention weights', 630, 62);
+  const bx = 724, bw = 260;
+  for (let i = 0; i < 3; i++) {
+    const y = 124 + i * 110;
+    c.fillStyle = COL.ink; c.font = '21px Inter, Helvetica, sans-serif';
+    c.fillText(`token ${i + 1}`, 620, y + 30);
+    c.fillStyle = '#FFFFFF'; c.fillRect(bx, y, bw, 44);
+    c.strokeStyle = COL.rule; c.lineWidth = 2; c.strokeRect(bx, y, bw, 44);
+    c.fillStyle = i === 2 ? COL.amber : COL.teal; c.fillRect(bx, y, bw * Math.max(0, w[i]), 44);
+    c.fillStyle = COL.ink; c.font = '600 20px Inter, Helvetica, sans-serif';
+    c.fillText(w[i].toFixed(3), bx + bw + 14, y + 30);
+  }
+  c.fillStyle = COL.muted; c.font = '18px Inter, Helvetica, sans-serif';
+  c.fillText(`sum of weights = ${w.reduce((a, b) => a + b, 0).toFixed(3)}`, 624, 496);
+}
+$('#att-qx') && ($('#att-qx').oninput = drawATT);
+$('#att-qy') && ($('#att-qy').oninput = drawATT);
+$('#att-reset') && ($('#att-reset').onclick = () => { $('#att-qx').value = 1; $('#att-qy').value = 0; drawATT(); });
+
+function redrawAll(){
+  const s = cur();
+  if (s.querySelector('#vg-canvas')) drawVG();
+  if (s.querySelector('#cv-canvas')) drawCV();
+  if (s.querySelector('#att-canvas')) drawATT();
+}
+
+/* ---------- start ---------- */
+const m = location.hash.match(/^#(lecture|lab)-(\d+)$/);
+show(m ? m[1] : 'lecture', m ? +m[2] - 1 : 0);
+addEventListener('load', () => { if (window.renderMathInElement) renderMathInElement(document.body, {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); redrawAll(); });
+</script>
+</body>
+</html>
