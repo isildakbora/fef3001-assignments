@@ -174,9 +174,10 @@ function adaptiveInv(g, w, h, B = 51, C = 15) {    // cv2.adaptiveThreshold(MEAN
   return bw;
 }
 
-// The four largest solid squares (omr.corner_squares). Contours are replaced by 8-connected components; a component's
-// area is that of its outer outline (holes filled), as cv2.contourArea of the outer contour; the squareness test is
-// the area / minimum-area-rectangle ratio (filled bubbles are discs: ratio about 0.79 < 0.88).
+// The four largest solid squares that lie on a rectangle of the block's shape (omr.corner_squares). Contours are
+// replaced by 8-connected components; a component's area is that of its outer outline (holes filled), as
+// cv2.contourArea of the outer contour; the squareness test is the area / minimum-area-rectangle ratio (filled bubbles
+// are discs: ratio about 0.79 < 0.88).
 function cornerSquares(gray, w, h) {
   const bw = adaptiveInv(blur5(gray, w, h), w, h);
   const lab = new Int32Array(w * h), stack = new Int32Array(w * h);
@@ -204,14 +205,23 @@ function cornerSquares(gray, w, h) {
     if (sq && lo < sq.area && sq.area < hi && sq.ratio > 0.7 && sq.ratio < 1.4 && sq.fill >= 0.88) cands.push(sq);
   }
   cands.sort((a, b) => b.area - a.area); cornerSquares.last = cands;   // kept for debugging
-  if (cands.length < 4 || cands[3].area < 0.45 * cands[0].area)
-    throw new Error('could not find the four black squares around the coding block: photograph the top half of page 1, flat and in focus');
-  const pts = cands.slice(0, 4).map(c => [c.cx, c.cy]);
-  const s = pts.map(p => p[0] + p[1]), d = pts.map(p => p[1] - p[0]);
-  const am = (a, f) => a.indexOf(f(...a));
-  const out = [pts[am(s, Math.min)], pts[am(d, Math.min)], pts[am(s, Math.max)], pts[am(d, Math.max)]];
-  if (new Set(out.map(p => p.join())).size < 4) throw new Error('the corner squares are ambiguous: hold the camera straight above the page');
-  return out;
+  // the four largest squares of similar size that also lie on a rectangle of the block's shape; a larger blob
+  // (the outline of a boxed table can pass the square test) is skipped instead of failing the whole sheet
+  const [[fx0, fy0], [fx1], [, fy2]] = S.FID, aspect = (fx1 - fx0) / (fy2 - fy0);
+  const am = (a, f) => a.indexOf(f(...a)), dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  for (let i = 0; i + 3 < cands.length; i++) {
+    const quad = cands.slice(i, i + 4);
+    if (quad[3].area < 0.45 * quad[0].area) continue;
+    const pts = quad.map(c => [c.cx, c.cy]);
+    const s = pts.map(p => p[0] + p[1]), d = pts.map(p => p[1] - p[0]);
+    const out = [pts[am(s, Math.min)], pts[am(d, Math.min)], pts[am(s, Math.max)], pts[am(d, Math.max)]];
+    if (new Set(out.map(p => p.join())).size < 4) continue;
+    const side = out.map((p, k) => dist(p, out[(k + 1) % 4]));     // top, right, bottom, left
+    const long = (side[0] + side[2]) / 2, short = (side[1] + side[3]) / 2;
+    const r = Math.max(long, short) / Math.max(Math.min(long, short), 1);
+    if (Math.abs(side[0] - side[2]) < 0.2 * long && Math.abs(side[1] - side[3]) < 0.2 * short && Math.abs(r / aspect - 1) < 0.3) return out;
+  }
+  throw new Error('could not find the four black squares around the coding block: photograph the top half of page 1, flat and in focus');
 }
 
 function squareness(lab, id, w, x0, y0, bw, bh) {
