@@ -178,8 +178,27 @@ function adaptiveInv(g, w, h, B = 51, C = 15) {    // cv2.adaptiveThreshold(MEAN
 // replaced by 8-connected components; a component's area is that of its outer outline (holes filled), as
 // cv2.contourArea of the outer contour; the squareness test is the area / minimum-area-rectangle ratio (filled bubbles
 // are discs: ratio about 0.79 < 0.88).
+// morphological opening with a (2r+1)^2 square: removes the thin printed lines that touch the corner squares in a
+// blurred photo (they would join the square into one non-square blob); squares and discs keep their shape
+function openBin(b, w, h, r) {
+  const pass = (src, keep, horiz) => {
+    const out = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = keep ? 1 : 0;
+      for (let k = -r; k <= r && v === (keep ? 1 : 0); k++) {
+        const xx = horiz ? x + k : x, yy = horiz ? y : y + k;
+        const s = xx < 0 || yy < 0 || xx >= w || yy >= h ? 0 : src[yy * w + xx];
+        if (keep ? !s : s) v = keep ? 0 : 1;
+      }
+      out[y * w + x] = v;
+    }
+    return out;
+  };
+  const er = pass(pass(b, true, true), true, false);
+  return pass(pass(er, false, true), false, false);
+}
 function cornerSquares(gray, w, h) {
-  const bw = adaptiveInv(blur5(gray, w, h), w, h);
+  const bw = openBin(adaptiveInv(blur5(gray, w, h), w, h), w, h, Math.max(1, Math.round(0.002 * Math.max(w, h))));
   const lab = new Int32Array(w * h), stack = new Int32Array(w * h);
   const M = Math.max(w, h), lo = (0.006 * M) ** 2, hi = (0.06 * M) ** 2;
   const cands = [];
@@ -209,8 +228,12 @@ function cornerSquares(gray, w, h) {
   // (the outline of a boxed table can pass the square test) is skipped instead of failing the whole sheet
   const [[fx0, fy0], [fx1], [, fy2]] = S.FID, aspect = (fx1 - fx0) / (fy2 - fy0);
   const am = (a, f) => a.indexOf(f(...a)), dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-  for (let i = 0; i + 3 < cands.length; i++) {
-    const quad = cands.slice(i, i + 4);
+  // every 4 of the 20 largest (filled bubbles can sit between the squares in size); the corner squares enclose the
+  // block, so the widest valid rectangle wins over one formed by bubbles inside it
+  const C = cands.slice(0, 20), n = C.length;
+  let best = null, bestSpan = 0.15 * M * 0.15 * M / aspect;
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) for (let e = c + 1; e < n; e++) {
+    const quad = [C[a], C[b], C[c], C[e]];
     if (quad[3].area < 0.45 * quad[0].area) continue;
     const pts = quad.map(c => [c.cx, c.cy]);
     const s = pts.map(p => p[0] + p[1]), d = pts.map(p => p[1] - p[0]);
@@ -219,8 +242,12 @@ function cornerSquares(gray, w, h) {
     const side = out.map((p, k) => dist(p, out[(k + 1) % 4]));     // top, right, bottom, left
     const long = (side[0] + side[2]) / 2, short = (side[1] + side[3]) / 2;
     const r = Math.max(long, short) / Math.max(Math.min(long, short), 1);
-    if (Math.abs(side[0] - side[2]) < 0.2 * long && Math.abs(side[1] - side[3]) < 0.2 * short && Math.abs(r / aspect - 1) < 0.3) return out;
+    // scale check: block length / square side is 182 / 6 = 30 on the sheet (blur and threshold make it 25-28)
+    const k = Math.max(long, short) / Math.sqrt(quad.reduce((t, q) => t + q.area, 0) / 4);
+    if (Math.abs(side[0] - side[2]) < 0.2 * long && Math.abs(side[1] - side[3]) < 0.2 * short && Math.abs(r / aspect - 1) < 0.3
+        && k > 18 && k < 42 && Math.abs(dist(out[0], out[2]) - dist(out[1], out[3])) < 0.1 * (long + short) && long * short > bestSpan) { best = out; bestSpan = long * short; }
   }
+  if (best) return best;
   throw new Error('could not find the four black squares around the coding block: photograph the top half of page 1, flat and in focus');
 }
 
